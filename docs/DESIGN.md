@@ -1,0 +1,165 @@
+# Driftlight Tactics — Design Doc (v0.1, for review)
+
+*Working title. Private game for friends. Godot 4.3, FFT-style 2.5D (3D height-map
+battlefields, 2D pixel sprites, 4-way rotatable isometric camera). Plays on desktop and phone (web build).*
+
+All names, characters and the world below are original. All numbers live in `data/*.json`
+and are meant to be tweaked.
+
+---
+
+## 1. World
+
+**The Drift** is what's left of a continent that shattered long ago: hundreds of floating isles
+hanging above an endless sea of grey mist called **the Hush**. Anything that falls into the Hush
+is forgotten — people, cities, even names.
+
+But some memories are too bright to fade. They crystallize as **driftlight shards**. A
+**Kindler** (the player) can relight a shard and call back the hero it remembers, as a
+**Lantern**: a living echo with their old skills, personality and grudges.
+
+The Hush is rising. Mist creatures (**the Hollow**) climb onto the isles, led by Wardens of the
+Hush who want the Drift to forget itself completely. The player gathers Lanterns, crosses the
+isles by skyferry, and pushes the mist back one isle at a time.
+
+Tone: hopeful adventure with a melancholy edge (lost memories), light banter between Lanterns.
+
+## 2. Combat rules
+
+Turn-based, on a grid of square tiles that have **height** (0–6 levels). Individual turns, ordered
+by **Initiative** (highest first), repeating in rounds.
+
+### Turn economy (Dofus-style)
+- **AP (Action Points)**, usually 6: spent on skills. Refilled each turn.
+- **MP (Movement Points)**, usually 3–4: 1 MP per tile moved. Refilled each turn.
+- AP and MP are separate: move-attack-move is allowed in any order.
+- **Lock (zone of control):** leaving a tile adjacent to a living enemy costs **+1 MP**.
+- **Jump:** each unit has a Jump stat; it can't step up or down more than Jump levels at once.
+  Climbing costs no extra MP.
+- Units can't pass through other units (allies included).
+
+### Skills
+Each skill has: AP cost, range (min–max), **line of sight** yes/no, **cast in straight line**
+yes/no, area (single / cross / circle / line), element, power range (e.g. 12–16), optional
+**cooldown** (turns) and effects (push, pull, status, heal, shield, teleport).
+
+### Line of sight (3D)
+A line is traced from the caster's eye (tile height + 1) to the target's center (tile height +
+0.5). It is blocked if it passes through a tile whose ground is higher than the line at that
+point, or through a tile holding another unit. So cliffs and pillars give real cover, and high
+ground sees over low obstacles.
+
+### Damage
+```
+base      = random(power_min..power_max) × (1 + attacker.Power / 100)
+mitigated = base × 100 / (100 + target.Defense)
+final     = mitigated × element × height × flank × crit × (1 − target resist%)
+```
+- **Elements:** Flame, Tide, Gale, Stone in a wheel — Tide > Flame > Gale > Stone > Tide.
+  Radiant and Umbral beat each other. Advantage ×1.25, disadvantage ×0.75. Each unit has an
+  attunement (its "defensive element") plus per-element resist %.
+- **Height:** +10% per level the attacker stands above the target, −10% per level below
+  (capped ±30%). Ranged skills get +1 max range when the caster is 2+ levels higher.
+- **Flanking (facing):** a unit faces the direction of its last move/action. Hits from the
+  side ×1.10, from behind ×1.25.
+- **Crit:** base 5% (unit Crit stat adds to it), ×1.5.
+- **Pushback:** pushed units slide tile by tile; hitting a wall, a cliff higher than 1 level or
+  a unit stops them and deals **collision damage** (8 per tile not travelled). Being pushed off a
+  ledge of 3+ levels deals fall damage (5 per level).
+- Heals scale with Power but ignore defense.
+
+### Statuses (first set)
+Burn (damage at turn start), Slow (−MP), Root (MP = 0), Haste (+AP), Shield (absorbs damage),
+Weaken (−25% damage dealt), Taunt (AI must target the taunter if it can).
+
+### Victory
+Defeat all enemies. Lose if all your Lanterns fall. Optional stage objectives for stars
+(e.g. "win in 6 rounds", "no Lantern falls").
+
+## 3. First roster
+
+5 classes: **Vanguard** (tank, control), **Striker** (melee damage), **Marksman** (long range),
+**Arcanist** (area magic), **Warden** (heal/support).
+
+| ★ | Name | Class | Element | Signature |
+|---|------|-------|---------|-----------|
+| 5 | **Seren Vale** | Warden | Radiant | Dawnbreak: heals allies and burns enemies in an area |
+| 5 | **Kaelo Thorne** | Striker | Umbral | Shadowstep: teleports behind a target, next hit is a backstab |
+| 4 | **Brakka Stoneheart** | Vanguard | Stone | Shield Bash (push 2) and Bulwark (shield + taunt) |
+| 4 | **Ilyse Marrow** | Arcanist | Tide | Undertow: pulls a target 2 tiles toward her |
+| 4 | **Corvin Ashby** | Marksman | Gale | Longshot (range 3–9) and Pinning Arrow (root) |
+| 4 | **Mira Flint** | Arcanist | Flame | Cinder Burst: area damage + burn |
+| 3 | **Tamsin Reed** | Striker | Stone | Quake: hits all adjacent tiles |
+| 3 | **Odo Brine** | Warden | Tide | Bubble: small shield on an ally |
+| 3 | **Pell Harrow** | Marksman | Flame | Flare Shot: cheap ranged hit |
+
+**Enemies (the Hollow):** Mist Hound (fast melee), Hollow Archer (ranged), Bog Shaman (heals
+Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the first boss
+**Mistwarden Ghal**.
+
+## 4. Pulls ("Kindling") and pity
+
+- Currency: **Glints**, earned only by playing. **No real money, no store, no purchase code
+  anywhere.**
+- 1 kindle = 100 Glints, 10 kindles = 1000 Glints.
+- Earned: first clear of a stage 300, replays 40, daily first win 200, account level-up 200.
+  New save starts with 2000 (20 kindles).
+
+**Odds (shown in-game on the banner screen, together with your current pity counter):**
+
+| Rarity | Base rate | Pity |
+|--------|-----------|------|
+| 5★ | 1.0% | Soft pity from kindle 50: +6% per kindle. Hard pity: guaranteed by kindle 70 |
+| 4★ | 10% | Guaranteed at least one every 10 kindles |
+| 3★ | rest | — |
+
+- With pity, the effective ("consolidated") 5★ rate is about 2.5% — the simulation in
+  `tools/simulate.gd` measures it and the screen shows both numbers.
+- **Featured banner:** a 5★ has a 50% chance to be the featured Lantern; if it isn't, the next
+  5★ is guaranteed featured. Pity carries over between banners of the same type.
+- **Duplicates** raise a Lantern's **Echo rank** (max 5): each rank +4% to HP/Power/Defense,
+  rank 3 also −1 cooldown on the signature skill. Duplicates past rank 5 become 
+  **Shards** (3★ 5, 4★ 20, 5★ 100) — 300 Shards buy any 5★ from the standard pool, so bad luck
+  is capped.
+- Kindle history is kept in the save and visible in-game.
+
+## 5. Progression
+
+- **Lantern level** 1–40, from XP earned in fights (all deployed Lanterns get XP).
+  HP/Power/Defense grow 5% of base per level. AP/MP/Jump don't grow with level.
+- **Echo rank** from duplicates (above).
+- **Skill tiers** (later): spend materials dropped by stages to raise a skill's power.
+- **Account level** from stage clears; unlocks campaign chapters and gives Glints.
+- **Campaign:** chapters of 5–8 stages, each a handcrafted isle map with fixed enemies;
+  3 stars per stage from objectives. Replays farm XP and Glints.
+- Saves are local (in the browser on the web build). Optional later: sync saves through the
+  Discord bot's website so friends can compare rosters.
+
+## 6. First playable slice (what gets built first)
+
+1. **Main menu:** Campaign, Kindle (summon), Roster, Team.
+2. **3 campaign stages** with height and cover:
+   *Ferry Ruins* (tutorial, mostly flat), *Cliffside Steps* (height matters),
+   *Ghal's Spire* (boss).
+3. **Battle screen:** 3D height-map arena, sprite units, tap a unit/tile to move, skill bar,
+   AP/MP display, turn order bar, range/area highlight, damage preview, 4-way camera rotation,
+   zoom, end turn. Works with touch and mouse.
+4. **Enemy AI:** greedy — picks the best reachable skill/target by expected damage, uses height
+   and flanking, healers heal when allies are low.
+5. **Kindle screen:** standard + featured banner, 1×/10× kindles, odds table, pity counters,
+   history.
+6. **Roster/Team:** list owned Lanterns with level and Echo rank, pick up to 4 for battle.
+7. **Placeholder art:** generated pixel sprites (one per character/enemy, color-coded by element)
+   and simple colored tile blocks.
+8. **Automated tests + headless fight simulations** (balance numbers per stage).
+9. **Web build** playable on a phone, hostable as static files on the Windows VPS.
+
+**Not in the slice:** story cutscenes, audio, skill tiers, multiplayer/PvP, cloud saves.
+
+## 7. Open questions for you
+
+1. Happy with the working title, world, and names? (All easy to change.)
+2. Gacha generosity: base 1% / hard pity 70 / 20 free kindles to start — more or less generous?
+3. Should friends eventually be able to fight each other (async PvP) or co-op? That changes
+   whether saves need a server.
+4. Party size: 4 Lanterns per fight OK?
