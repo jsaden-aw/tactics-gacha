@@ -63,21 +63,26 @@ your-site.example {
 }
 ```
 
-**Current VPS setup (Caddy):** `C:\caddy\Caddyfile` serves the game at
-`https://159.195.236.147.sslip.io/play/` and everything else goes to the bot's site on port 8080:
+**Current VPS setup (Caddy):** `C:\caddy\Caddyfile` serves the game on its own subdomain,
+`https://driftlight.159.195.236.147.sslip.io/` (sslip.io resolves any name containing the IP).
+A separate origin keeps the installed Driftlight app apart from the Nebulizer app (whose app
+scope covers the whole main site) and gives the game its own browser storage. The old
+`/play/` path redirects there. Everything else goes to the bot's site on port 8080:
 ```
 159.195.236.147.sslip.io {
-    redir /play /play/
-    handle_path /play/* {
-        @hidden path /.git /.git/*
-        respond @hidden 404
-        root * C:/sites/driftlight
-        header Cache-Control no-cache
-        file_server
-    }
+    redir /play https://driftlight.159.195.236.147.sslip.io/
+    redir /play/* https://driftlight.159.195.236.147.sslip.io/
     handle {
         reverse_proxy 127.0.0.1:8080
     }
+}
+
+driftlight.159.195.236.147.sslip.io {
+    @hidden path /.git /.git/*
+    respond @hidden 404
+    root * C:/sites/driftlight
+    header Cache-Control no-cache
+    file_server
 }
 ```
 Apply changes with `C:\caddy\caddy.exe reload --config C:\caddy\Caddyfile`. The previous
