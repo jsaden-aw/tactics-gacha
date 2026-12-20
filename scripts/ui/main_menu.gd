@@ -12,7 +12,7 @@ func _ready() -> void:
 	center.add_child(v)
 	add_child(center)
 
-	var title := UIKit.label("Driftlight Tactics", 54, UIKit.ACCENT)
+	var title := UIKit.label("Driftlight", 54, UIKit.ACCENT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
 	var sub := UIKit.label("Isles above the Hush", 22, UIKit.MUTED)

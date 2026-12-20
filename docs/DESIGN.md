@@ -1,6 +1,6 @@
-# Driftlight Tactics — Design Doc (v0.1, for review)
+# Driftlight — Design Doc (v0.2)
 
-*Working title. Private game for friends. Godot 4.3, FFT-style 2.5D (3D height-map
+*Private game for friends. Godot 4.3, FFT-style 2.5D (3D height-map
 battlefields, 2D pixel sprites, 4-way rotatable isometric camera). Plays on desktop and phone (web build).*
 
 All names, characters and the world below are original. All numbers live in `data/*.json`
@@ -23,6 +23,10 @@ Hush who want the Drift to forget itself completely. The player gathers Lanterns
 isles by skyferry, and pushes the mist back one isle at a time.
 
 Tone: hopeful adventure with a melancholy edge (lost memories), light banter between Lanterns.
+
+**Mood / art direction: dusk.** Relaxed evening feel: warm low sun, long shadows, violet mist
+below the isles, lanterns and driftlight shards glowing. Calm music. (Current placeholder art is
+bright daytime; the art pass will move it to dusk.)
 
 ## 2. Combat rules
 
@@ -133,8 +137,19 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 - **Account level** from stage clears; unlocks campaign chapters and gives Glints.
 - **Campaign:** chapters of 5–8 stages, each a handcrafted isle map with fixed enemies;
   3 stars per stage from objectives. Replays farm XP and Glints.
-- Saves are local (in the browser on the web build). Optional later: sync saves through the
-  Discord bot's website so friends can compare rosters.
+- Saves are local (in the browser on the web build) for now; co-op (below) will move them to a
+  small server so your roster can join friends' sessions.
+
+## 5b. Co-op (decided)
+
+- **Mainly single player.** The campaign, pulls and progression are solo.
+- **Co-op dungeons and raids with friends. No PvP.**
+- Proposed: each player brings **2 Lanterns** into co-op (2 friends = squad of 4; a 4-player raid
+  = 8 Lanterns vs. a big boss). Each player controls their own Lanterns; turn order is shared.
+- Needs a small online server. Plan: run it on the Windows VPS next to the Discord bot (accounts
+  could log in with Discord). Single player keeps working offline.
+- Co-op rewards: dungeon/raid-only materials and Glints, so it's worth playing together but never
+  required.
 
 ## 6. First playable slice (what gets built first)
 
@@ -157,10 +172,13 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 
 **Not in the slice:** story cutscenes, audio, skill tiers, multiplayer/PvP, cloud saves.
 
-## 7. Open questions for you
+## 7. Decisions so far
 
-1. Happy with the working title, world, and names? (All easy to change.)
-2. Gacha generosity: base 1% / hard pity 70 / 20 free kindles to start — more or less generous?
-3. Should friends eventually be able to fight each other (async PvP) or co-op? That changes
-   whether saves need a server.
-4. Party size: 4 Lanterns per fight OK?
+| Topic | Decision |
+|-------|----------|
+| Name | **Driftlight** |
+| Look | FFT-style 2.5D (3D height terrain, 2D pixel sprites, rotating isometric camera) |
+| Mood | Dusk / relaxed evening |
+| Multiplayer | Single player first, co-op dungeons/raids later, no PvP |
+| Party size | 4 Lanterns in single player; proposed 2 per player in co-op |
+| Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 200, first clears 300, replays 40), 20 free at start |

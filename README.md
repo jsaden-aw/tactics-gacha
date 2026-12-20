@@ -1,6 +1,6 @@
-# Driftlight Tactics (working title)
+# Driftlight
 
-Private turn-based tactics + character-collecting game for friends. Godot 4.3, FFT-style 2.5D.
+Private turn-based tactics + character-collecting game (dusk-toned, FFT-style) for friends. Godot 4.3, FFT-style 2.5D.
 In-game currency only — no real money anywhere.
 
 - Design doc: [docs/DESIGN.md](docs/DESIGN.md)
