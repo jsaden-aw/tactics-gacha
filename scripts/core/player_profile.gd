@@ -6,6 +6,8 @@ const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 1
 
 var glints := 0
+var gold := 0                   # earned from fights / selling; buys shop items and talent resets
+var consumables: Dictionary = {} # shop item id -> count
 var shards := 0
 var owned: Dictionary = {}      # id -> {"level": int, "xp": int, "echo": int}
 var team: Array = []            # ids, deploy order
@@ -27,6 +29,7 @@ static func new_game() -> PlayerProfile:
 	var p := PlayerProfile.new()
 	var eco: Dictionary = DataDB.config().economy
 	p.glints = int(eco.starting_glints)
+	p.gold = int(eco.get("starting_gold", 0))
 	for id in eco.starting_roster:
 		p.owned[id] = {"level": 1, "xp": 0, "echo": 0}
 		p.team.append(id)
@@ -43,7 +46,8 @@ func party() -> Array:
 	var out := []
 	for id in team:
 		if owned.has(id):
-			out.append({"id": id, "level": int(owned[id].level), "echo": int(owned[id].echo)})
+			out.append({"id": id, "level": int(owned[id].level), "echo": int(owned[id].echo),
+				"talents": owned[id].get("talents", {})})
 	return out
 
 
@@ -186,6 +190,8 @@ func grant_battle_rewards(stage_id: String, won: bool, rounds: int, kos: int, de
 			account_level += 1
 			res.glints += int(eco().account_level_up)
 			res.account_level_up = true
+	res["gold"] = int(round(xp * float(eco().get("story_gold_per_xp", 1.0))))
+	gold += res.gold
 	glints += res.glints
 	return res
 
@@ -198,9 +204,13 @@ func is_unlocked(stage_id: String) -> bool:
 
 # ---------------------------------------------------------------- labyrinth / HP / materials
 
-func max_hp_of(id: String) -> int:
+func unit_of(id: String) -> BattleUnit:
 	var o: Dictionary = owned[id]
-	return BattleUnit.from_def(id, int(o.level), int(o.echo)).max_hp
+	return BattleUnit.from_def(id, int(o.level), int(o.echo), BattleUnit.Team.PLAYER, o.get("talents", {}))
+
+
+func max_hp_of(id: String) -> int:
+	return unit_of(id).max_hp
 
 
 func current_hp(id: String) -> int:
@@ -266,7 +276,7 @@ func sell(item: String, count: int) -> int:
 	materials[item] = have - count
 	if materials[item] <= 0:
 		materials.erase(item)
-	glints += g
+	gold += g
 	return g
 
 
@@ -307,10 +317,11 @@ func reach_floor(floor_id: String) -> void:
 func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var cfg := Labyrinth.rewards_cfg()
 	var xp := 0
-	var res := {"xp": 0, "glints": 0, "drops": {}, "levels": {}}
+	var res := {"xp": 0, "glints": 0, "gold": 0, "drops": {}, "levels": {}}
 	for e in enemies:
 		xp += int(e.get("level", 1)) * int(cfg.get("xp_per_enemy_level", 10))
 		res.glints += int(cfg.get("glints_per_enemy", 4))
+		res.gold += int(e.get("level", 1)) * int(cfg.get("gold_per_enemy_level", 6))
 		for d in DataDB.unit_def(e.id).get("drops", []):
 			if rng.randf() < float(d.get("chance", 0.5)):
 				res.drops[d.item] = int(res.drops.get(d.item, 0)) + 1
@@ -321,9 +332,104 @@ func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumber
 			if lv > 0:
 				res.levels[id] = lv
 	glints += res.glints
+	gold += res.gold
 	for item in res.drops:
 		add_material(item, res.drops[item], true)
 	return res
+
+
+# ---------------------------------------------------------------- shop & consumables
+
+static func shop_items() -> Dictionary:
+	return DataDB.load_json("items.json").get("shop", {})
+
+
+func buy(item: String, count: int = 1) -> bool:
+	var d: Dictionary = shop_items().get(item, {})
+	if d.is_empty() or count <= 0:
+		return false
+	var cost := int(d.price) * count
+	if gold < cost:
+		return false
+	gold -= cost
+	consumables[item] = int(consumables.get(item, 0)) + count
+	return true
+
+
+## Uses a consumable. target_id is the Lantern for single-target items.
+## Returns {ok, msg, return_town?, ward_steps?}
+func use_item(item: String, target_id: String = "") -> Dictionary:
+	if int(consumables.get(item, 0)) <= 0:
+		return {"ok": false, "msg": "You don't have any."}
+	var e: Dictionary = shop_items().get(item, {}).get("effect", {})
+	var res := {"ok": true, "msg": ""}
+	if e.has("heal_one_pct"):
+		if not owned.has(target_id) or current_hp(target_id) <= 0:
+			return {"ok": false, "msg": "Choose a Lantern who is still standing."}
+		if current_hp(target_id) >= max_hp_of(target_id):
+			return {"ok": false, "msg": "Already at full HP."}
+		hp[target_id] = mini(max_hp_of(target_id), current_hp(target_id) + int(ceil(max_hp_of(target_id) * int(e.heal_one_pct) / 100.0)))
+		res.msg = "%s feels better." % DataDB.unit_def(target_id).name
+	elif e.has("heal_all_pct"):
+		heal_team_fraction(int(e.heal_all_pct) / 100.0)
+		res.msg = "The team feels better."
+	elif e.has("revive_pct"):
+		if not owned.has(target_id) or current_hp(target_id) > 0:
+			return {"ok": false, "msg": "Choose a fallen Lantern."}
+		hp[target_id] = maxi(1, int(ceil(max_hp_of(target_id) * int(e.revive_pct) / 100.0)))
+		res.msg = "%s gets back up!" % DataDB.unit_def(target_id).name
+	elif e.has("ward_steps"):
+		if expedition.is_empty():
+			return {"ok": false, "msg": "Use it in the Labyrinth."}
+		expedition["ward"] = int(expedition.get("ward", 0)) + int(e.ward_steps)
+		res["ward_steps"] = int(e.ward_steps)
+		res.msg = "A calming smoke spreads. Monsters keep away for a while."
+	elif e.has("return_town"):
+		if expedition.is_empty():
+			return {"ok": false, "msg": "Use it in the Labyrinth."}
+		res["return_town"] = true
+		res.msg = "The lantern flares and carries you home."
+	consumables[item] = int(consumables[item]) - 1
+	if consumables[item] <= 0:
+		consumables.erase(item)
+	return res
+
+
+# ---------------------------------------------------------------- talents
+
+func talents_of(id: String) -> Dictionary:
+	if not owned[id].has("talents"):
+		owned[id]["talents"] = {}
+	return owned[id].talents
+
+
+func learn_talent(id: String, talent_id: String) -> String:
+	if not owned.has(id):
+		return "not owned"
+	var cls: String = DataDB.unit_def(id).get("class", "")
+	var t := talents_of(id)
+	var why := Talents.can_learn(cls, int(owned[id].level), t, talent_id)
+	if why != "":
+		return why
+	var full := current_hp(id) >= max_hp_of(id)
+	t[talent_id] = int(t.get(talent_id, 0)) + 1
+	if full:
+		hp.erase(id)
+	return ""
+
+
+func reset_talents(id: String) -> bool:
+	var t := talents_of(id)
+	if t.is_empty():
+		return false
+	var cost := Talents.reset_cost(t)
+	if gold < cost:
+		return false
+	gold -= cost
+	owned[id]["talents"] = {}
+	if hp.has(id):
+		hp[id] = mini(int(hp[id]), max_hp_of(id))
+	return true
 
 
 # ---------------------------------------------------------------- persistence
@@ -332,7 +438,8 @@ func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "glints": glints, "shards": shards, "owned": owned, "team": team,
 		"pity": pity, "history": history, "cleared": cleared, "account_level": account_level,
 		"account_xp": account_xp, "last_daily_win": last_daily_win, "materials": materials, "hp": hp,
-		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest}
+		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest,
+		"gold": gold, "consumables": consumables}
 
 
 static func from_dict(d: Dictionary) -> PlayerProfile:
@@ -342,7 +449,10 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	for id in d.get("owned", {}):
 		if DataDB.characters().has(id):   # drop ids removed from data
 			var o: Dictionary = d.owned[id]
-			p.owned[id] = {"level": int(o.get("level", 1)), "xp": int(o.get("xp", 0)), "echo": int(o.get("echo", 0))}
+			var tal := {}
+			for k in o.get("talents", {}):
+				tal[k] = int(o.talents[k])
+			p.owned[id] = {"level": int(o.get("level", 1)), "xp": int(o.get("xp", 0)), "echo": int(o.get("echo", 0)), "talents": tal}
 	for id in d.get("team", []):
 		if p.owned.has(id):
 			p.team.append(id)
@@ -364,6 +474,9 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.lab_maps = d.get("lab_maps", {})
 	p.lab_chests = d.get("lab_chests", {})
 	p.deepest = int(d.get("deepest", 0))
+	p.gold = int(d.get("gold", DataDB.config().economy.get("starting_gold", 0)))
+	for k in d.get("consumables", {}):
+		p.consumables[k] = int(d.consumables[k])
 	if p.team.is_empty() and not p.owned.is_empty():
 		p.team.append(p.owned.keys()[0])
 	return p

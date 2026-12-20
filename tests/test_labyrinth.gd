@@ -152,13 +152,14 @@ func test_profile_haul_hp_inn_and_market() -> void:
 	p.start_dive("b1")
 	var res := p.grant_encounter_rewards([{"id": "shard_golem", "level": 3}], ["tamsin_reed"], rng)
 	assert_eq(res.xp, 30)
+	assert_eq(res.gold, 18, "gold per enemy level")
 	assert_true(p.materials.is_empty(), "drops go to the dive haul first")
 	p.expedition.haul["mist_fur"] = 2
-	var g := p.glints
+	var g := p.gold
 	p.end_dive(true)
 	assert_eq(int(p.materials["mist_fur"]), 2, "haul kept when walking out")
 	assert_eq(p.sell("mist_fur", 5), 12, "sells what you have")
-	assert_eq(p.glints, g + 12)
+	assert_eq(p.gold, g + 12, "selling pays Gold")
 	p.start_dive("b1")
 	p.add_material("hush_core", 1, true)
 	p.end_dive(false)

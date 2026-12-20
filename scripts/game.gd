@@ -4,11 +4,14 @@ extends Node
 var profile: PlayerProfile
 var rng := RandomNumberGenerator.new()
 var selected_stage := ""
+var selected_char := ""      # talents screen
 var last_result: Dictionary = {}
 var lab: Labyrinth = null
 ## Set before switching to the battle scene for a labyrinth fight:
 ## {enemies: [{id, level}], foe: index or -1, seed: int, floor: id}
 var pending_encounter: Dictionary = {}
+var full_auto := false      # battle: AI plays your Lanterns too (kept between fights)
+var battle_speed := 1       # battle animation speed: 1, 2 or 3
 
 
 func _ready() -> void:
@@ -42,6 +45,7 @@ func lab_resume() -> Labyrinth:
 		lab.pos = Vector2i(int(ex.pos[0]), int(ex.pos[1]))
 		lab.facing = int(ex.get("facing", 2))
 	lab.danger = int(ex.get("danger", 0))
+	lab.ward = int(ex.get("ward", 0))
 	var foes: Dictionary = ex.get("foes", {})
 	if foes.has(ex.floor):
 		lab.load_foe_state(foes[ex.floor])
@@ -56,6 +60,7 @@ func lab_save_state() -> void:
 	ex["pos"] = [lab.pos.x, lab.pos.y]
 	ex["facing"] = lab.facing
 	ex["danger"] = lab.danger
+	ex["ward"] = lab.ward
 	var foes: Dictionary = ex.get("foes", {})
 	foes[lab.floor_id] = lab.foe_state()
 	ex["foes"] = foes

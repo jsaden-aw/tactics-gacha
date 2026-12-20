@@ -56,7 +56,9 @@ static func damage_multiplier(attacker: BattleUnit, attacker_pos: Vector2i, atta
 	var hm := height_mult(attacker_height, target_height)
 	var side := flank_side(attacker_pos, target.pos, target.facing)
 	var fm := flank_mult(side)
-	m *= em * hm * fm
+	if side == "back":
+		fm += attacker.back_bonus
+	m *= em * hm * fm * (1.0 + attacker.dmg_bonus)
 	m *= 1.0 - target.resist_for(element)
 	if attacker.has_status("weaken"):
 		m *= float(DataDB.combat_cfg().get("weaken_multiplier", 0.75))
@@ -64,4 +66,4 @@ static func damage_multiplier(attacker: BattleUnit, attacker_pos: Vector2i, atta
 
 
 static func heal_multiplier(caster: BattleUnit) -> float:
-	return 1.0 + caster.power / 100.0
+	return (1.0 + caster.power / 100.0) * (1.0 + caster.heal_bonus)

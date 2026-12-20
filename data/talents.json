@@ -1,0 +1,78 @@
+{
+  "_doc": "Talent trees per class. A Lantern gets 1 point every points_every_levels levels. Tiers unlock after spending tier_requirements[tier-1] points in the tree. per_rank effects are multiplied by the rank. Effect keys: hp_pct, power, defense, mp, ap, crit, initiative, jump (stats); dmg_pct (all damage dealt %), heal_pct (healing and shields %), range (+max range of skills that reach 2+), start_shield (shield at battle start), regen (HP healed at turn start), status_dur (+turns on burn/slow/root/weaken you apply), back_pct (extra % when hitting from behind), lifesteal_pct (% of damage dealt healed back). Reset costs Gold: base + per_point x points spent.",
+  "points_every_levels": 2,
+  "tier_requirements": [0, 3, 6],
+  "reset_cost": {"base": 100, "per_point": 25},
+  "trees": {
+    "vanguard": {
+      "branches": ["Bulwark", "Retribution", "Command"],
+      "talents": [
+        {"id": "iron_skin", "name": "Iron Skin", "desc": "+6% max HP per rank.", "branch": 0, "tier": 1, "max": 3, "per_rank": {"hp_pct": 6}},
+        {"id": "heavy_hands", "name": "Heavy Hands", "desc": "+4% damage per rank.", "branch": 1, "tier": 1, "max": 3, "per_rank": {"dmg_pct": 4}},
+        {"id": "steady_feet", "name": "Steady Feet", "desc": "+2 initiative per rank.", "branch": 2, "tier": 1, "max": 3, "per_rank": {"initiative": 2}},
+        {"id": "stone_wall", "name": "Stone Wall", "desc": "+5 defense per rank.", "branch": 0, "tier": 2, "max": 3, "per_rank": {"defense": 5}},
+        {"id": "brutal_blows", "name": "Brutal Blows", "desc": "+3 power per rank.", "branch": 1, "tier": 2, "max": 3, "per_rank": {"power": 3}},
+        {"id": "rally", "name": "Rally", "desc": "Start every battle with an 8-point shield per rank.", "branch": 2, "tier": 2, "max": 3, "per_rank": {"start_shield": 8}},
+        {"id": "unbreakable", "name": "Unbreakable", "desc": "Heal 4 HP at the start of each turn per rank.", "branch": 0, "tier": 3, "max": 2, "per_rank": {"regen": 4}},
+        {"id": "juggernaut", "name": "Juggernaut", "desc": "+6% damage and +1 jump per rank.", "branch": 1, "tier": 3, "max": 2, "per_rank": {"dmg_pct": 6, "jump": 1}},
+        {"id": "warlord", "name": "Warlord", "desc": "+1 AP.", "branch": 2, "tier": 3, "max": 1, "per_rank": {"ap": 1}}
+      ]
+    },
+    "striker": {
+      "branches": ["Assassin", "Duelist", "Shadow"],
+      "talents": [
+        {"id": "ambusher", "name": "Ambusher", "desc": "+8% damage from behind per rank.", "branch": 0, "tier": 1, "max": 3, "per_rank": {"back_pct": 8}},
+        {"id": "keen_edge", "name": "Keen Edge", "desc": "+3 power per rank.", "branch": 1, "tier": 1, "max": 3, "per_rank": {"power": 3}},
+        {"id": "light_step", "name": "Light Step", "desc": "+3 initiative per rank.", "branch": 2, "tier": 1, "max": 3, "per_rank": {"initiative": 3}},
+        {"id": "cruelty", "name": "Cruelty", "desc": "+4% crit chance per rank.", "branch": 0, "tier": 2, "max": 3, "per_rank": {"crit": 4}},
+        {"id": "bloodthirst", "name": "Bloodthirst", "desc": "Heal 5% of damage dealt per rank.", "branch": 1, "tier": 2, "max": 3, "per_rank": {"lifesteal_pct": 5}},
+        {"id": "swift", "name": "Swift", "desc": "+1 MP.", "branch": 2, "tier": 2, "max": 1, "per_rank": {"mp": 1}},
+        {"id": "executioner", "name": "Executioner", "desc": "+8% damage per rank.", "branch": 0, "tier": 3, "max": 2, "per_rank": {"dmg_pct": 8}},
+        {"id": "survivor", "name": "Survivor", "desc": "+10% max HP per rank.", "branch": 1, "tier": 3, "max": 2, "per_rank": {"hp_pct": 10}},
+        {"id": "shadow_dance", "name": "Shadow Dance", "desc": "+1 AP.", "branch": 2, "tier": 3, "max": 1, "per_rank": {"ap": 1}}
+      ]
+    },
+    "marksman": {
+      "branches": ["Sniper", "Hunter", "Ranger"],
+      "talents": [
+        {"id": "eagle_eye", "name": "Eagle Eye", "desc": "+3% crit chance per rank.", "branch": 0, "tier": 1, "max": 3, "per_rank": {"crit": 3}},
+        {"id": "draw_strength", "name": "Draw Strength", "desc": "+3 power per rank.", "branch": 1, "tier": 1, "max": 3, "per_rank": {"power": 3}},
+        {"id": "hardened", "name": "Hardened", "desc": "+5% max HP per rank.", "branch": 2, "tier": 1, "max": 3, "per_rank": {"hp_pct": 5}},
+        {"id": "far_sight", "name": "Far Sight", "desc": "+1 range on ranged skills.", "branch": 0, "tier": 2, "max": 1, "per_rank": {"range": 1}},
+        {"id": "hunters_mark", "name": "Hunter's Mark", "desc": "Burn, slow, root and weaken you apply last 1 turn longer.", "branch": 1, "tier": 2, "max": 1, "per_rank": {"status_dur": 1}},
+        {"id": "evasive", "name": "Evasive", "desc": "+4 defense per rank.", "branch": 2, "tier": 2, "max": 3, "per_rank": {"defense": 4}},
+        {"id": "deadeye", "name": "Deadeye", "desc": "+8% damage per rank.", "branch": 0, "tier": 3, "max": 2, "per_rank": {"dmg_pct": 8}},
+        {"id": "flanker", "name": "Flanker", "desc": "+10% damage from behind per rank.", "branch": 1, "tier": 3, "max": 2, "per_rank": {"back_pct": 10}},
+        {"id": "quickdraw", "name": "Quickdraw", "desc": "+1 AP.", "branch": 2, "tier": 3, "max": 1, "per_rank": {"ap": 1}}
+      ]
+    },
+    "arcanist": {
+      "branches": ["Destruction", "Control", "Warding"],
+      "talents": [
+        {"id": "focus", "name": "Focus", "desc": "+3 power per rank.", "branch": 0, "tier": 1, "max": 3, "per_rank": {"power": 3}},
+        {"id": "elemental_mastery", "name": "Elemental Mastery", "desc": "+4% damage per rank.", "branch": 1, "tier": 1, "max": 3, "per_rank": {"dmg_pct": 4}},
+        {"id": "mana_ward", "name": "Mana Ward", "desc": "Start every battle with a 6-point shield per rank.", "branch": 2, "tier": 1, "max": 3, "per_rank": {"start_shield": 6}},
+        {"id": "reach", "name": "Reach", "desc": "+1 range on ranged skills.", "branch": 0, "tier": 2, "max": 1, "per_rank": {"range": 1}},
+        {"id": "lingering_magic", "name": "Lingering Magic", "desc": "Burn, slow, root and weaken you apply last 1 turn longer.", "branch": 1, "tier": 2, "max": 1, "per_rank": {"status_dur": 1}},
+        {"id": "arcane_armor", "name": "Arcane Armor", "desc": "+4 defense per rank.", "branch": 2, "tier": 2, "max": 3, "per_rank": {"defense": 4}},
+        {"id": "overload", "name": "Overload", "desc": "+8% damage per rank.", "branch": 0, "tier": 3, "max": 2, "per_rank": {"dmg_pct": 8}},
+        {"id": "spellweave", "name": "Spellweave", "desc": "+1 AP.", "branch": 1, "tier": 3, "max": 1, "per_rank": {"ap": 1}},
+        {"id": "endurance", "name": "Endurance", "desc": "+10% max HP per rank.", "branch": 2, "tier": 3, "max": 2, "per_rank": {"hp_pct": 10}}
+      ]
+    },
+    "warden": {
+      "branches": ["Mending", "Light", "Sanctuary"],
+      "talents": [
+        {"id": "gentle_light", "name": "Gentle Light", "desc": "+8% healing and shields per rank.", "branch": 0, "tier": 1, "max": 3, "per_rank": {"heal_pct": 8}},
+        {"id": "faith", "name": "Faith", "desc": "+3 power per rank (boosts heals and damage).", "branch": 1, "tier": 1, "max": 3, "per_rank": {"power": 3}},
+        {"id": "sturdy", "name": "Sturdy", "desc": "+6% max HP per rank.", "branch": 2, "tier": 1, "max": 3, "per_rank": {"hp_pct": 6}},
+        {"id": "long_reach", "name": "Long Reach", "desc": "+1 range on ranged skills.", "branch": 0, "tier": 2, "max": 1, "per_rank": {"range": 1}},
+        {"id": "smite", "name": "Smite", "desc": "+6% damage per rank.", "branch": 1, "tier": 2, "max": 3, "per_rank": {"dmg_pct": 6}},
+        {"id": "sanctuary", "name": "Sanctuary", "desc": "Start every battle with a 10-point shield per rank.", "branch": 2, "tier": 2, "max": 3, "per_rank": {"start_shield": 10}},
+        {"id": "radiance", "name": "Radiance", "desc": "+12% healing and shields per rank.", "branch": 0, "tier": 3, "max": 2, "per_rank": {"heal_pct": 12}},
+        {"id": "devotion", "name": "Devotion", "desc": "+1 AP.", "branch": 1, "tier": 3, "max": 1, "per_rank": {"ap": 1}},
+        {"id": "renewal", "name": "Renewal", "desc": "Heal 5 HP at the start of each turn per rank.", "branch": 2, "tier": 3, "max": 2, "per_rank": {"regen": 5}}
+      ]
+    }
+  }
+}

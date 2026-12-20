@@ -20,6 +20,8 @@ var max_rounds := 40
 var encounter: Dictionary = {}       # labyrinth fight (empty = story stage)
 var lab_theme: Dictionary = {}
 var fled := false
+var auto_all_btn: Button
+var speed_btn: Button
 
 var cam_pivot: Node3D
 var cam_arm: Node3D
@@ -295,7 +297,12 @@ func _build_ui() -> void:
 	top.add_child(UIKit.button("↻", func(): _rotate(1), 60, 56))
 	top.add_child(UIKit.button("−", func(): _zoom(1.15), 56, 56))
 	top.add_child(UIKit.button("+", func(): _zoom(1.0 / 1.15), 56, 56))
+	auto_all_btn = UIKit.button("", _toggle_full_auto, 130, 56)
+	top.add_child(auto_all_btn)
+	speed_btn = UIKit.button("", _toggle_speed, 64, 56)
+	top.add_child(speed_btn)
 	top.add_child(UIKit.button("Flee" if not encounter.is_empty() else "Retreat", _retreat, 110, 56))
+	_update_toggle_labels()
 
 	var bottom := VBoxContainer.new()
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -445,7 +452,11 @@ func _on_turn_started() -> void:
 	selected_skill = ""
 	pending_target = NONE
 	_refresh_all_visuals()
-	if u.team == BattleUnit.Team.PLAYER:
+	if u.team == BattleUnit.Team.PLAYER and Game.full_auto:
+		_set_info("Full Auto: %s is acting..." % u.display_name)
+		_refresh_ui()
+		_run_ai_turn(u)
+	elif u.team == BattleUnit.Team.PLAYER:
 		reach = battle.reachable(u)
 		_set_info("%s's turn. Tap a blue tile to move, or pick a skill. Drag to pan, pinch/scroll to zoom." % u.display_name)
 		_refresh_ui()
@@ -493,6 +504,30 @@ func _end_turn_pressed() -> void:
 	if busy:
 		return
 	_advance_turn()
+
+
+func _update_toggle_labels() -> void:
+	auto_all_btn.text = "Full Auto: ON" if Game.full_auto else "Full Auto"
+	auto_all_btn.add_theme_color_override("font_color", UIKit.ACCENT if Game.full_auto else UIKit.TEXT)
+	speed_btn.text = "%d×" % Game.battle_speed
+	Engine.time_scale = Game.battle_speed
+
+
+func _toggle_full_auto() -> void:
+	Game.full_auto = not Game.full_auto
+	_update_toggle_labels()
+	var u := battle.current_unit()
+	if Game.full_auto and not busy and u != null and u.team == BattleUnit.Team.PLAYER and not battle.finished:
+		_run_ai_turn(u)
+
+
+func _toggle_speed() -> void:
+	Game.battle_speed = 2 if Game.battle_speed == 1 else (3 if Game.battle_speed == 2 else 1)
+	_update_toggle_labels()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
 
 
 func _auto_turn() -> void:
@@ -921,33 +956,17 @@ func _show_result() -> void:
 	var r := Game.profile.grant_battle_rewards(stage_id, won, battle.round_num, kos, deployed_ids, Game.today())
 	Game.save()
 	Game.last_result = r
-
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.55)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ui.add_child(shade)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	ui.add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	panel.add_child(UIKit.margin(v, 24))
-	v.add_child(UIKit.label("Victory!" if won else "Defeat", 48, UIKit.ACCENT if won else Color("#ff8080")))
+	var lines := []
 	if won:
-		v.add_child(UIKit.label("★".repeat(r.stars) + "☆".repeat(3 - r.stars) + "   (rounds: %d, fallen: %d)" % [battle.round_num, kos], 26))
-	v.add_child(UIKit.label("+%d Glints%s%s" % [r.glints, "  (first clear!)" if r.first_clear else "", "  (+daily bonus)" if r.get("daily", false) else ""], 22))
-	v.add_child(UIKit.label("+%d XP to each deployed Lantern" % r.xp, 20))
+		lines.append("★".repeat(r.stars) + "☆".repeat(3 - r.stars) + "   (rounds: %d, fallen: %d)" % [battle.round_num, kos])
+	lines.append("+%d Glints%s%s   ·   +%d Gold" % [r.glints, "  (first clear!)" if r.first_clear else "", "  (+daily bonus)" if r.get("daily", false) else "", int(r.get("gold", 0))])
+	lines.append("+%d XP to each deployed Lantern" % r.xp)
 	for id in r.levels:
-		v.add_child(UIKit.label("%s reached Lv %d!" % [DataDB.unit_def(id).name, int(Game.profile.owned[id].level)], 20, UIKit.ACCENT))
+		lines.append("%s reached Lv %d!" % [DataDB.unit_def(id).name, int(Game.profile.owned[id].level)])
 	if r.account_level_up:
-		v.add_child(UIKit.label("Account level up! Lv %d" % Game.profile.account_level, 20, UIKit.ACCENT))
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	row.add_child(UIKit.button("Retry", func(): get_tree().reload_current_scene(), 160, 64))
-	row.add_child(UIKit.button("Continue", func(): Game.goto("res://scenes/campaign.tscn"), 200, 64))
-	v.add_child(row)
+		lines.append("Account level up! Lv %d" % Game.profile.account_level)
+	_results_panel("Victory!" if won else "Defeat", UIKit.ACCENT if won else Color("#ff8080"), lines,
+		[["Retry", func(): get_tree().reload_current_scene()], ["Continue", func(): Game.goto("res://scenes/campaign.tscn")]])
 
 
 func _show_lab_result() -> void:
@@ -968,7 +987,7 @@ func _show_lab_result() -> void:
 				survivors.append(u.def_id)
 		var r := p.grant_encounter_rewards(encounter.enemies, survivors, Game.rng)
 		lines.append("+%d XP to each Lantern still standing" % r.xp)
-		lines.append("+%d Glints" % r.glints)
+		lines.append("+%d Gold   ·   +%d Glints" % [r.gold, r.glints])
 		var drops := []
 		for item in r.drops:
 			drops.append("%d× %s" % [int(r.drops[item]), PlayerProfile.item_def(item).get("name", item)])
@@ -1003,8 +1022,19 @@ func _show_lab_result() -> void:
 		Game.lab_save_state()
 	Game.save()
 
+	_results_panel(title, col, lines, [["Continue", func(): Game.goto(next_scene)]])
+
+
+# ======================================================================= results page (stats)
+
+var _detail_label: Label
+var _stats_grid: GridContainer
+var _show_enemies := false
+
+
+func _results_panel(title: String, col: Color, lines: Array, buttons: Array) -> void:
 	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.55)
+	shade.color = Color(0, 0, 0, 0.6)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(shade)
 	var center := CenterContainer.new()
@@ -1012,13 +1042,113 @@ func _show_lab_result() -> void:
 	ui.add_child(center)
 	var panel := PanelContainer.new()
 	center.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(980, minf(640.0, get_viewport().get_visible_rect().size.y - 40))
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
-	panel.add_child(UIKit.margin(v, 24))
-	v.add_child(UIKit.label(title, 44, col))
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_theme_constant_override("separation", 8)
+	scroll.add_child(UIKit.margin(v, 18))
+	var head := HBoxContainer.new()
+	var t := UIKit.label(title, 40, col)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(t)
+	for b in buttons:
+		head.add_child(UIKit.button(b[0], b[1], 150, 58))
+	v.add_child(head)
 	for l in lines:
-		var lb := UIKit.label(l, 20)
+		var lb := UIKit.label(l, 18)
 		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lb.custom_minimum_size = Vector2(520, 0)
 		v.add_child(lb)
-	v.add_child(UIKit.button("Continue", func(): Game.goto(next_scene), 220, 64))
+	var sh := HBoxContainer.new()
+	sh.add_child(UIKit.label("Battle report — tap a name for details", 20, UIKit.ACCENT))
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sh.add_child(spacer)
+	sh.add_child(UIKit.button("Show enemies", func():
+		_show_enemies = not _show_enemies
+		_fill_stats(), 170, 48))
+	v.add_child(sh)
+	_stats_grid = GridContainer.new()
+	_stats_grid.columns = 8
+	_stats_grid.add_theme_constant_override("h_separation", 14)
+	_stats_grid.add_theme_constant_override("v_separation", 4)
+	v.add_child(_stats_grid)
+	var dp := PanelContainer.new()
+	_detail_label = UIKit.label("", 16)
+	_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dp.add_child(_detail_label)
+	v.add_child(dp)
+	_fill_stats()
+	var first := _report_units()
+	if not first.is_empty():
+		_show_unit_detail(first[0])
+
+
+func _report_units() -> Array:
+	var out := []
+	for u in battle.units:
+		if u.team == BattleUnit.Team.PLAYER or _show_enemies:
+			out.append(u)
+	return out
+
+
+func _fill_stats() -> void:
+	for c in _stats_grid.get_children():
+		c.queue_free()
+	var rounds := maxi(1, battle.round_num)
+	for h in ["", "Damage", "Dmg/round", "Healing", "Shields", "Taken", "Kills", "Best hit"]:
+		_stats_grid.add_child(UIKit.label(h, 16, UIKit.MUTED))
+	var best_dmg := 0
+	for u in _report_units():
+		best_dmg = maxi(best_dmg, int(battle.stats.get(u.uid, {}).get("damage", 0)))
+	for u in _report_units():
+		var st: Dictionary = battle.stats.get(u.uid, battle._stat(u.uid))
+		var name_btn := UIKit.button(("%s%s" % [u.display_name, "" if u.is_alive() else " ✝"]), _show_unit_detail.bind(u), 210, 44)
+		name_btn.add_theme_font_size_override("font_size", 16)
+		name_btn.add_theme_color_override("font_color", Color("#9fd0ff") if u.team == BattleUnit.Team.PLAYER else Color("#ffb0b0"))
+		_stats_grid.add_child(name_btn)
+		var dmg := int(st.damage)
+		var dl := UIKit.label(str(dmg), 17, UIKit.ACCENT if dmg == best_dmg and dmg > 0 else UIKit.TEXT)
+		_stats_grid.add_child(dl)
+		_stats_grid.add_child(UIKit.label("%.1f" % (float(dmg) / rounds), 17))
+		_stats_grid.add_child(UIKit.label(str(int(st.heal)), 17, Color("#7dff9a") if int(st.heal) > 0 else UIKit.TEXT))
+		_stats_grid.add_child(UIKit.label(str(int(st.shield)), 17))
+		_stats_grid.add_child(UIKit.label(str(int(st.taken)), 17))
+		_stats_grid.add_child(UIKit.label(str(int(st.kills)), 17))
+		_stats_grid.add_child(UIKit.label(str(int(st.max_hit)), 17))
+
+
+func _show_unit_detail(u: BattleUnit) -> void:
+	var st: Dictionary = battle.stats.get(u.uid, battle._stat(u.uid))
+	var rounds := maxi(1, battle.round_num)
+	var lines := ["%s  Lv%d  —  %s (%d/%d HP at the end)" % [u.display_name, u.level, "standing" if u.is_alive() else "fell", maxi(0, u.hp), u.max_hp],
+		"Damage %d (%.1f per round) · healing done %d · shields %d · healed by others/self %d · damage taken %d · kills %d · crits %d" % [
+			int(st.damage), float(st.damage) / rounds, int(st.heal), int(st.shield), int(st.healed), int(st.taken), int(st.kills), int(st.crits)], ""]
+	var sk: Dictionary = st.skills
+	var ids := sk.keys()
+	ids.sort_custom(func(a, b): return int(sk[a].damage) + int(sk[a].heal) > int(sk[b].damage) + int(sk[b].heal))
+	if ids.is_empty():
+		lines.append("Did not act.")
+	for id in ids:
+		var s: Dictionary = sk[id]
+		var name := String(DataDB.skill(id).get("name", {"regen": "Regeneration", "lifesteal": "Lifesteal", "burn": "Burn", "start_shield": "Opening shield"}.get(id, id)))
+		var parts := []
+		if int(s.casts) > 0:
+			parts.append("%d cast%s" % [int(s.casts), "" if int(s.casts) == 1 else "s"])
+		if int(s.damage) > 0:
+			parts.append("%d damage over %d hit%s (avg %d, best %d)" % [int(s.damage), int(s.hits), "" if int(s.hits) == 1 else "s",
+				int(s.damage) / maxi(1, int(s.hits)), int(s.max_hit)])
+		if int(s.crits) > 0:
+			parts.append("%d crit%s" % [int(s.crits), "" if int(s.crits) == 1 else "s"])
+		if int(s.kills) > 0:
+			parts.append("%d kill%s" % [int(s.kills), "" if int(s.kills) == 1 else "s"])
+		if int(s.heal) > 0:
+			parts.append("%d healing" % int(s.heal))
+		if int(s.shield) > 0:
+			parts.append("%d shields" % int(s.shield))
+		if int(s.statuses) > 0:
+			parts.append("%d status%s applied" % [int(s.statuses), "" if int(s.statuses) == 1 else "es"])
+		lines.append("• %s: %s" % [name, ", ".join(parts) if not parts.is_empty() else "no effect"])
+	_detail_label.text = "\n".join(lines)

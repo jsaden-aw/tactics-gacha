@@ -36,7 +36,7 @@ func _ready() -> void:
 	var sub := UIKit.label("Lantern Harbor — the lamps are being lit as the sun goes down.", 18, Color("#f3dcc8"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
-	var info := UIKit.label("✦ %d Glints   ·   %d Lanterns   ·   Team HP %s" % [p.glints, p.owned.size(), _team_hp_text()], 18)
+	var info := UIKit.label("✦ %d Glints   ·   %d Gold   ·   %d Lanterns   ·   Team HP %s" % [p.glints, p.gold, p.owned.size(), _team_hp_text()], 18)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(info)
 	if Game.last_result.has("town_msg"):
@@ -152,9 +152,36 @@ func _inn() -> void:
 		get_tree().reload_current_scene(), 0, 60))
 
 
-func _market() -> void:
+func _market(tab: String = "buy") -> void:
 	var p := Game.profile
-	var v := _popup("Harbor Market")
+	var v := _popup("Harbor Market — %d Gold" % p.gold)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	var bb := UIKit.button("Buy", func(): _market("buy"), 140, 52)
+	bb.disabled = tab == "buy"
+	var sb := UIKit.button("Sell materials", func(): _market("sell"), 200, 52)
+	sb.disabled = tab == "sell"
+	tabs.add_child(bb)
+	tabs.add_child(sb)
+	v.add_child(tabs)
+	if tab == "buy":
+		v.add_child(UIKit.label("Supplies for the Labyrinth. Use them from the Items button while exploring.", 16, UIKit.MUTED))
+		var shop := PlayerProfile.shop_items()
+		for item in shop:
+			var d: Dictionary = shop[item]
+			var row := HBoxContainer.new()
+			var l := UIKit.label("%s — %s  (have %d)" % [d.name, d.desc, int(p.consumables.get(item, 0))], 17)
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(560, 0)
+			row.add_child(l)
+			var b := UIKit.button("%d Gold" % int(d.price), func():
+				if p.buy(item):
+					Game.save()
+				_market("buy"), 130, 50)
+			b.disabled = p.gold < int(d.price)
+			row.add_child(b)
+			v.add_child(row)
+		return
 	if p.materials.is_empty():
 		v.add_child(UIKit.label("You have nothing to sell. Materials drop from monsters in the Labyrinth.", 18))
 		return
@@ -164,20 +191,19 @@ func _market() -> void:
 		var cnt := int(p.materials[item])
 		total += cnt * int(d.get("price", 1))
 		var row := HBoxContainer.new()
-		var l := UIKit.label("%s ×%d   (%d each)" % [d.get("name", item), cnt, int(d.get("price", 1))], 18)
+		var l := UIKit.label("%s ×%d   (%d Gold each)" % [d.get("name", item), cnt, int(d.get("price", 1))], 18)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.custom_minimum_size = Vector2(380, 0)
+		l.custom_minimum_size = Vector2(420, 0)
 		row.add_child(l)
 		row.add_child(UIKit.button("Sell 1", func():
 			p.sell(item, 1)
 			Game.save()
-			_market(), 110, 50))
+			_market("sell"), 110, 50))
 		v.add_child(row)
-	v.add_child(UIKit.button("Sell everything (+%d Glints)" % total, func():
+	v.add_child(UIKit.button("Sell everything (+%d Gold)" % total, func():
 		p.sell_all()
 		Game.save()
-		_close_popup()
-		get_tree().reload_current_scene(), 0, 60))
+		_market("sell"), 0, 60))
 
 
 func _toggle_fullscreen() -> void:

@@ -14,6 +14,7 @@ var height := 0
 var pos := Vector2i.ZERO
 var facing := 2
 var danger := 0
+var ward := 0                 # steps left with no random encounters (Ward Incense)
 var foes: Array = []          # [{index, id, level, pos, path, target_i, dir, chase, alive}]
 var rng := RandomNumberGenerator.new()
 
@@ -118,7 +119,9 @@ func step(dir: int = 1) -> Dictionary:
 	if not caught.is_empty():
 		res.foe = caught.index
 		return res
-	if not STAIRS.has(res.tile):
+	if ward > 0:
+		ward -= 1
+	elif not STAIRS.has(res.tile):
 		var d: Array = data.get("danger", [5, 12])
 		danger += rng.randi_range(int(d[0]), int(d[1]))
 		if danger >= 100:

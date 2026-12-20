@@ -27,6 +27,11 @@ func assert_eq(a, b, msg: String = "") -> void:
 		fail("%s expected %s == %s" % [msg, str(a), str(b)])
 
 
+func assert_ne_str(a: String, b: String, msg: String = "") -> void:
+	if a == b:
+		fail("%s expected '%s' != '%s'" % [msg, a, b])
+
+
 func assert_near(a: float, b: float, eps: float, msg: String = "") -> void:
 	if absf(a - b) > eps:
 		fail("%s expected %f ~= %f (±%f)" % [msg, a, b, eps])

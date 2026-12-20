@@ -68,5 +68,5 @@
       "arena": {"top": "#4f6b78", "side": "#2c3e4a", "bg": "#111a26", "max_height": 3}
     }
   },
-  "rewards": {"xp_per_enemy_level": 10, "glints_per_enemy": 4, "spring_heal": 0.4}
+  "rewards": {"xp_per_enemy_level": 10, "glints_per_enemy": 3, "gold_per_enemy_level": 6, "spring_heal": 0.4}
 }

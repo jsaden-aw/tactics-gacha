@@ -335,6 +335,7 @@ func _build_ui() -> void:
 	brow.add_theme_constant_override("separation", 6)
 	bottom.add_child(brow)
 	brow.add_child(UIKit.button("Map", _toggle_map, 100, 64))
+	brow.add_child(UIKit.button("Items", _items_menu, 110, 64))
 	action_btn = UIKit.button("", _do_action, 200, 64)
 	action_btn.add_theme_color_override("font_color", UIKit.ACCENT)
 	brow.add_child(action_btn)
@@ -366,7 +367,7 @@ func _refresh() -> void:
 	var n := 0
 	for k in haul:
 		n += int(haul[k])
-	floor_label.text = "  %s   ·   bag: %d" % [lab.data.get("name", ""), n]
+	floor_label.text = "  %s   ·   bag: %d%s" % [lab.data.get("name", ""), n, "   ·   warded: %d steps" % lab.ward if lab.ward > 0 else ""]
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = DANGER_COLORS[lab.danger_level()]
 	sb.set_corner_radius_all(14)
@@ -401,6 +402,71 @@ func _update_action() -> void:
 		_:
 			action_btn.visible = false
 	town_btn.visible = t in ["<", ">"]
+
+
+var _items_layer: Control
+
+
+func _items_menu(target_item: String = "") -> void:
+	if busy:
+		return
+	if _items_layer != null:
+		_items_layer.queue_free()
+	var p := Game.profile
+	_items_layer = ColorRect.new()
+	(_items_layer as ColorRect).color = Color(0, 0, 0, 0.6)
+	_items_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(_items_layer)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_items_layer.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(UIKit.margin(v, 18))
+	var top := HBoxContainer.new()
+	var t := UIKit.label("Items" if target_item == "" else "Use %s on..." % PlayerProfile.shop_items()[target_item].name, 26, UIKit.ACCENT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(UIKit.button("Close", _close_items, 110, 52))
+	v.add_child(top)
+	if target_item != "":
+		for id in p.team:
+			if p.owned.has(id):
+				var cur := p.current_hp(id)
+				v.add_child(UIKit.button("%s  %s" % [DataDB.unit_def(id).name, "%d/%d" % [cur, p.max_hp_of(id)] if cur > 0 else "fallen"],
+					func(): _use_item(target_item, id), 420, 56))
+		return
+	if p.consumables.is_empty():
+		v.add_child(UIKit.label("Your item pouch is empty. Buy supplies at the Harbor Market.", 18))
+	for item in p.consumables:
+		var d: Dictionary = PlayerProfile.shop_items().get(item, {})
+		var e: Dictionary = d.get("effect", {})
+		var needs_target := e.has("heal_one_pct") or e.has("revive_pct")
+		v.add_child(UIKit.button("%s ×%d — %s" % [d.get("name", item), int(p.consumables[item]), d.get("desc", "")],
+			(func(): _items_menu(item)) if needs_target else (func(): _use_item(item, "")), 640, 56))
+
+
+func _close_items() -> void:
+	if _items_layer != null:
+		_items_layer.queue_free()
+		_items_layer = null
+
+
+func _use_item(item: String, target: String) -> void:
+	var r := Game.profile.use_item(item, target)
+	_close_items()
+	_set_msg(String(r.msg))
+	if not r.ok:
+		return
+	if r.has("ward_steps"):
+		lab.ward += int(r.ward_steps)
+	Game.lab_save_state()
+	Game.save()
+	_refresh()
+	if r.get("return_town", false):
+		_return_to_town()
 
 
 func _toggle_map() -> void:

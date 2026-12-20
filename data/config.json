@@ -39,6 +39,8 @@
   },
   "economy": {
     "starting_glints": 2000,
+    "starting_gold": 200,
+    "story_gold_per_xp": 1.0,
     "starting_roster": ["tamsin_reed", "odo_brine", "pell_harrow"],
     "daily_first_win": 200,
     "account_level_up": 200,

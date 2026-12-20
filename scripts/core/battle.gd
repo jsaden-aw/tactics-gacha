@@ -18,6 +18,11 @@ var winner_team := -1
 var stage_id := ""
 var cfg: Dictionary
 var _next_uid := 1
+## Per-unit fight statistics: uid -> {damage, taken, heal, healed, shield, kills, casts, crits, hits,
+## max_hit, skills: {skill_id: {casts, hits, damage, crits, max_hit, heal, shield, kills, statuses}}}
+var stats: Dictionary = {}
+var _actor: BattleUnit = null
+var _skill := ""
 
 
 func _init(p_grid: BattleGrid = null, p_seed: int = 0) -> void:
@@ -37,7 +42,7 @@ static func from_stage(p_stage_id: String, party: Array, p_seed: int = 0) -> Bat
 	var spawns: Array = st["player_spawns"]
 	for i in mini(party.size(), spawns.size()):
 		var m: Dictionary = party[i]
-		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER)
+		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER, m.get("talents", {}))
 		u.facing = Vector2i(0, -1)
 		b.add_unit(u, Vector2i(int(spawns[i][0]), int(spawns[i][1])))
 	for e in st["enemies"]:
@@ -59,7 +64,7 @@ static func from_encounter(arena: Dictionary, party: Array, enemies: Array, p_se
 			continue
 		if i >= ps.size():
 			break
-		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER)
+		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER, m.get("talents", {}))
 		if m.has("hp"):
 			u.hp = clampi(int(m.hp), 1, u.max_hp)
 		u.facing = Vector2i(0, -1)
@@ -126,7 +131,37 @@ func start() -> Array:
 		return a.uid < b.uid)
 	turn_index = -1
 	round_num = 1
+	for u in units:
+		_stat(u.uid)
+		if u.start_shield > 0:
+			u.add_status("shield", u.start_shield, 2, u.uid, "start_shield")
 	return _advance()
+
+
+# ---------------------------------------------------------------- stats
+
+func _stat(uid: int) -> Dictionary:
+	if not stats.has(uid):
+		stats[uid] = {"damage": 0, "taken": 0, "heal": 0, "healed": 0, "shield": 0, "kills": 0, "casts": 0,
+			"crits": 0, "hits": 0, "max_hit": 0, "skills": {}}
+	return stats[uid]
+
+
+func _skill_stat(uid: int, skill_id: String) -> Dictionary:
+	var sk: Dictionary = _stat(uid).skills
+	if not sk.has(skill_id):
+		sk[skill_id] = {"casts": 0, "hits": 0, "damage": 0, "crits": 0, "max_hit": 0, "heal": 0, "shield": 0,
+			"kills": 0, "statuses": 0}
+	return sk[skill_id]
+
+
+func _record(by: BattleUnit, skill_id: String, key: String, amount: int) -> void:
+	if by == null:
+		return
+	_stat(by.uid)[key] = int(_stat(by.uid)[key]) + amount
+	if skill_id != "":
+		var ss := _skill_stat(by.uid, skill_id)
+		ss[key] = int(ss[key]) + amount
 
 
 func current_unit() -> BattleUnit:
@@ -178,7 +213,23 @@ func _begin_turn(u: BattleUnit) -> Array:
 		u.mp = 0
 	var burn := u.status_value("burn")
 	if burn > 0:
+		var src: BattleUnit = null
+		var src_skill := "burn"
+		for st in u.statuses:
+			if st.id == "burn":
+				src = unit_by_uid(int(st.get("src", 0)))
+				src_skill = String(st.get("skill", "burn"))
+		_actor = src
+		_skill = src_skill
 		_deal_damage(u, burn, false, ev, "burn")
+		_actor = null
+		_skill = ""
+	if u.regen > 0 and u.is_alive():
+		var g := u.heal(u.regen)
+		if g > 0:
+			ev.append({"type": "heal", "uid": u.uid, "amount": g})
+			_record(u, "regen", "heal", g)
+			_stat(u.uid).healed = int(_stat(u.uid).healed) + g
 	_tick_statuses(u, false)
 	return ev
 
@@ -311,6 +362,8 @@ func skill_range(u: BattleUnit, s: Dictionary, origin: Vector2i, target: Vector2
 	var mx := int(r[1])
 	if mx >= 2 and grid.height_at(origin) - grid.height_at(target) >= int(cfg.get("height_range_bonus_min_diff", 2)):
 		mx += 1
+	if mx >= 2:
+		mx += u.range_bonus
 	return Vector2i(mn, mx)
 
 
@@ -453,6 +506,9 @@ func cast(u: BattleUnit, skill_id: String, target: Vector2i) -> Array:
 		u.facing = face
 	var area := area_tiles(s, u.pos, target)
 	ev.append({"type": "cast", "uid": u.uid, "skill": skill_id, "target": target, "tiles": area})
+	_actor = u
+	_skill = skill_id
+	_record(u, skill_id, "casts", 1)
 	var affects := String(s.get("affects", "all"))
 	var hit: Array[BattleUnit] = []
 	for p in area:
@@ -484,6 +540,8 @@ func cast(u: BattleUnit, skill_id: String, target: Vector2i) -> Array:
 				for v in victims:
 					if v.is_alive():
 						_apply_effect(u, v, s, e, ev)
+	_actor = null
+	_skill = ""
 	_check_end(ev)
 	return ev
 
@@ -503,12 +561,20 @@ func _apply_effect(u: BattleUnit, v: BattleUnit, s: Dictionary, e: Dictionary, e
 			var amount := int(round(rng.randi_range(int(e.min), int(e.max)) * Rules.heal_multiplier(u)))
 			var gained := v.heal(amount)
 			ev.append({"type": "heal", "uid": v.uid, "amount": gained})
+			_record(u, _skill, "heal", gained)
+			_stat(v.uid).healed = int(_stat(v.uid).healed) + gained
 		"shield":
 			var val := int(round(int(e.value) * Rules.heal_multiplier(u)))
-			v.add_status("shield", val, int(e.get("duration", 2)))
+			v.add_status("shield", val, int(e.get("duration", 2)), u.uid, _skill)
 			ev.append({"type": "status", "uid": v.uid, "status": "shield", "value": val})
+			_record(u, _skill, "shield", val)
 		"status":
-			v.add_status(String(e.status), int(e.get("value", 1)), int(e.get("duration", 1)))
+			var dur := int(e.get("duration", 1))
+			if v.team != u.team and String(e.status) in ["burn", "slow", "root", "weaken"]:
+				dur += u.status_dur_bonus
+			v.add_status(String(e.status), int(e.get("value", 1)), dur, u.uid, _skill)
+			if _skill != "":
+				_skill_stat(u.uid, _skill).statuses = int(_skill_stat(u.uid, _skill).statuses) + 1
 			ev.append({"type": "status", "uid": v.uid, "status": String(e.status), "value": int(e.get("value", 1))})
 		"push":
 			_push(v, BattleGrid.dir_toward(u.pos, v.pos), int(e.get("distance", 1)), true, u, ev)
@@ -520,6 +586,27 @@ func _deal_damage(v: BattleUnit, amount: int, crit: bool, ev: Array, source: Str
 	var r := v.take_damage(amount)
 	ev.append({"type": "damage", "uid": v.uid, "amount": r.hp_lost, "absorbed": r.absorbed, "crit": crit,
 		"source": source, "flank": m.get("flank", ""), "element_mult": m.get("element", 1.0)})
+	var dealt: int = r.hp_lost + r.absorbed
+	_stat(v.uid).taken = int(_stat(v.uid).taken) + dealt
+	if _actor != null:
+		var a := _actor
+		_record(a, _skill, "damage", dealt)
+		_record(a, _skill, "hits", 1)
+		if crit:
+			_record(a, _skill, "crits", 1)
+		var st := _stat(a.uid)
+		st.max_hit = maxi(int(st.max_hit), dealt)
+		if _skill != "":
+			var ss := _skill_stat(a.uid, _skill)
+			ss.max_hit = maxi(int(ss.max_hit), dealt)
+		if not v.is_alive():
+			_record(a, _skill, "kills", 1)
+		if a.lifesteal > 0.0 and a.is_alive() and a != v and source == "hit":
+			var g := a.heal(int(round(dealt * a.lifesteal)))
+			if g > 0:
+				ev.append({"type": "heal", "uid": a.uid, "amount": g})
+				_record(a, "lifesteal", "heal", g)
+				st.healed = int(st.healed) + g
 	if not v.is_alive():
 		ev.append({"type": "death", "uid": v.uid})
 

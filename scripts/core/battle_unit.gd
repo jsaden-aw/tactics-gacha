@@ -30,6 +30,16 @@ var jump := 1
 var crit := 0
 var resist: Dictionary = {}
 var skills: Array[String] = []
+# talent effects (see data/talents.json)
+var talents: Dictionary = {}
+var dmg_bonus := 0.0
+var heal_bonus := 0.0
+var back_bonus := 0.0
+var lifesteal := 0.0
+var range_bonus := 0
+var start_shield := 0
+var regen := 0
+var status_dur_bonus := 0
 
 var pos := Vector2i.ZERO
 var facing := Vector2i(0, 1)
@@ -37,7 +47,7 @@ var cooldowns: Dictionary = {}   # skill_id -> turns left
 var statuses: Array = []         # [{id, value, duration}]
 
 
-static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int = Team.PLAYER) -> BattleUnit:
+static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int = Team.PLAYER, p_talents: Dictionary = {}) -> BattleUnit:
 	var d := DataDB.unit_def(id)
 	assert(not d.is_empty(), "Unknown unit id: %s" % id)
 	var growth: Dictionary = DataDB.config().get("growth", {})
@@ -71,7 +81,33 @@ static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int 
 		u.resist[k] = float(d["resist"][k])
 	for sk in d.get("skills", []):
 		u.skills.append(String(sk))
+	if not p_talents.is_empty():
+		u.apply_talents(p_talents)
 	return u
+
+
+func apply_talents(p_talents: Dictionary) -> void:
+	talents = p_talents.duplicate()
+	var e := Talents.effects(cls, talents)
+	max_hp = int(round(max_hp * (1.0 + e.get("hp_pct", 0) / 100.0)))
+	hp = max_hp
+	power += int(e.get("power", 0))
+	defense += int(e.get("defense", 0))
+	base_mp += int(e.get("mp", 0))
+	base_ap += int(e.get("ap", 0))
+	mp = base_mp
+	ap = base_ap
+	crit += int(e.get("crit", 0))
+	initiative += int(e.get("initiative", 0))
+	jump += int(e.get("jump", 0))
+	dmg_bonus = e.get("dmg_pct", 0) / 100.0
+	heal_bonus = e.get("heal_pct", 0) / 100.0
+	back_bonus = e.get("back_pct", 0) / 100.0
+	lifesteal = e.get("lifesteal_pct", 0) / 100.0
+	range_bonus = int(e.get("range", 0))
+	start_shield = int(e.get("start_shield", 0))
+	regen = int(e.get("regen", 0))
+	status_dur_bonus = int(e.get("status_dur", 0))
 
 
 func is_alive() -> bool:
@@ -98,13 +134,16 @@ func status_value(id: String) -> int:
 
 
 ## Re-applying a status keeps the strongest value and longest duration.
-func add_status(id: String, value: int, duration: int) -> void:
+func add_status(id: String, value: int, duration: int, src: int = 0, skill: String = "") -> void:
 	for s in statuses:
 		if s.id == id:
 			s.value = maxi(int(s.value), value)
 			s.duration = maxi(int(s.duration), duration)
+			if src != 0:
+				s["src"] = src
+				s["skill"] = skill
 			return
-	statuses.append({"id": id, "value": value, "duration": duration})
+	statuses.append({"id": id, "value": value, "duration": duration, "src": src, "skill": skill})
 
 
 func remove_status(id: String) -> void:

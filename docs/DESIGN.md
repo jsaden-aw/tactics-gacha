@@ -180,6 +180,24 @@ WASD/arrows on PC.
 for Glints → kindle new Lanterns / level up → push deeper floors and FOEs. Story Isles stay as
 hand-made set-piece fights. Later: materials also used for skill upgrades and gear.
 
+## 5d. Gold, shop, talents, battle tools (decided)
+
+- **Two currencies.** **Glints** = summoning only (story clears, daily win, account levels,
+  chests, a few per labyrinth fight). **Gold** = everything else: earned from every fight and by
+  selling materials at the Market; spent on shop items and talent resets.
+- **Shop (Harbor Market → Buy):** labyrinth supplies — Mist Tonic (heal one 50%), Grand Tonic
+  (heal team 40%), Revival Ember (revive at 30%), Ward Incense (30 steps without random fights),
+  Return Lantern (warp home keeping the bag). Used from the Items button in the labyrinth.
+- **Talents:** every class has a tree of 3 branches × 3 tiers (`data/talents.json`). 1 point every
+  2 levels (20 at level 40, trees hold 24, so you have to choose). Tier 2 opens after 3 points,
+  tier 3 after 6. Effects: stats, damage/heal %, range, opening shields, regen, longer statuses,
+  backstab damage, lifesteal, +AP/+MP. **Reset any time for Gold** (100 + 25 per point).
+- **Full Auto** (AI plays your Lanterns, stays on between fights) and **1×/2×/3× speed** for grinding.
+- **Battle report after every fight:** damage, damage per round, healing, shields, damage taken,
+  kills, best hit per unit (enemies optional); tap a unit for a per-skill breakdown (casts, hits,
+  damage, average/best hit, crits, kills, healing, shields, statuses). Burn damage is credited to
+  whoever applied it.
+
 ## 6. First playable slice (what gets built first)
 
 1. **Main menu:** Campaign, Kindle (summon), Roster, Team.
@@ -211,4 +229,6 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 | Multiplayer | Single player first, co-op dungeons/raids later, no PvP |
 | Party size | Up to 4 Lanterns in single player; up to 8 in co-op dungeons/raids (bigger maps), split between players |
 | Structure | Etrian Odyssey-style: menu town + first-person grid labyrinth with auto-map, FOEs, random encounters; fights are the 2.5D tactics battles. Grinding is intended |
+| Currencies | Glints for summons; Gold (fights, selling) for shop and talent resets |
+| Customization | Talent trees per class, reset for Gold |
 | Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 200, first clears 300, replays 40), 20 free at start |
