@@ -19,8 +19,13 @@ On the VPS (one-time setup: install [Git for Windows](https://git-scm.com/downlo
 powershell -ExecutionPolicy Bypass -File update-web.ps1 -Target C:\sites\driftlight
 ```
 
-The first run asks you to sign in to GitHub (the repo is private). Run the same command again to
-update. To update automatically, create a Task Scheduler job that runs it every 15 minutes.
+The first run asks you to sign in to GitHub (the repo is private) unless Git is already signed in.
+
+**Auto-update (set up on the VPS):** `deploy/auto-update.ps1` is saved as
+`C:\sites\update-driftlight.ps1` and runs every 15 minutes from the Task Scheduler task
+**"Driftlight auto-update"**. It only downloads when there's a new build and logs updates to
+`C:\sites\update-driftlight.log`. Don't use `git pull` in that folder: the build branch is
+replaced on every build, so pull fails; the script uses fetch + reset instead.
 
 No Git? Download the `driftlight-web` artifact from the latest **web-build** run on the repo's
 Actions page and unzip it into the folder.
@@ -57,6 +62,26 @@ your-site.example {
     }
 }
 ```
+
+**Current VPS setup (Caddy):** `C:\caddy\Caddyfile` serves the game at
+`https://159.195.236.147.sslip.io/play/` and everything else goes to the bot's site on port 8080:
+```
+159.195.236.147.sslip.io {
+    redir /play /play/
+    handle_path /play/* {
+        @hidden path /.git /.git/*
+        respond @hidden 404
+        root * C:/sites/driftlight
+        header Cache-Control no-cache
+        file_server
+    }
+    handle {
+        reverse_proxy 127.0.0.1:8080
+    }
+}
+```
+Apply changes with `C:\caddy\caddy.exe reload --config C:\caddy\Caddyfile`. The previous
+version is saved as `C:\caddy\Caddyfile.backup`.
 
 ### Nothing yet / just testing
 ```powershell
