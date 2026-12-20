@@ -152,6 +152,34 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 - Co-op rewards: dungeon/raid-only materials and Glints, so it's worth playing together but never
   required.
 
+## 5c. Game structure: town + labyrinth (decided, Etrian Odyssey-style)
+
+**Lantern Harbor (town hub, menu-based, dusk):** Labyrinth gate, Story Isles (the campaign
+stages), Kindle Shrine (summons), Inn (free full heal + revive), Market (sell materials for
+Glints), Roster & Team.
+
+**The Hush Labyrinth (below the isles):** floors going down into the mist, explored in
+**first-person on a grid** (step forward/back, turn 90°). Swipe or buttons on the phone,
+WASD/arrows on PC.
+- **Auto-map:** the map draws itself as you walk (mini-map + full map). No manual drawing.
+  Explored maps are kept forever.
+- **Random encounters:** a danger meter fills with each step (blue → yellow → red); when it
+  triggers, a fight starts. Fights use the normal tactical battle on a randomly generated small
+  height-map arena themed to the floor.
+- **FOEs:** strong enemies visible on the map that move one step each time you do. They patrol
+  and chase you if they see you down a corridor. Avoid them early; beat them later for rare drops.
+  They return on your next dive.
+- **HP carries over** between fights during a dive. Fallen Lanterns stay down until the Inn.
+  Healing springs on some floors restore HP once per dive.
+- **Treasure chests** (one-time), **stairs** between floors. Any stairs tile works as a way
+  back to town, and you can start a dive from any floor you've reached (shortcuts).
+- **Wipe:** if the whole party falls, you're carried back to town and lose the materials
+  gathered on that dive (XP is kept).
+
+**Grinding loop (intended):** dive → fight → XP + material drops → sell materials at the Market
+for Glints → kindle new Lanterns / level up → push deeper floors and FOEs. Story Isles stay as
+hand-made set-piece fights. Later: materials also used for skill upgrades and gear.
+
 ## 6. First playable slice (what gets built first)
 
 1. **Main menu:** Campaign, Kindle (summon), Roster, Team.
@@ -182,4 +210,5 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 | Mood | Dusk / relaxed evening |
 | Multiplayer | Single player first, co-op dungeons/raids later, no PvP |
 | Party size | Up to 4 Lanterns in single player; up to 8 in co-op dungeons/raids (bigger maps), split between players |
+| Structure | Etrian Odyssey-style: menu town + first-person grid labyrinth with auto-map, FOEs, random encounters; fights are the 2.5D tactics battles. Grinding is intended |
 | Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 200, first clears 300, replays 40), 20 free at start |

@@ -17,6 +17,9 @@ var battle: Battle
 var stage_id := ""
 var deployed_ids: Array = []
 var max_rounds := 40
+var encounter: Dictionary = {}       # labyrinth fight (empty = story stage)
+var lab_theme: Dictionary = {}
+var fled := false
 
 var cam_pivot: Node3D
 var cam_arm: Node3D
@@ -54,11 +57,23 @@ var round_label: Label
 
 
 func _ready() -> void:
-	stage_id = Game.selected_stage if Game.selected_stage != "" else DataDB.stage_order()[0]
-	var party := Game.profile.party()
-	for m in party:
-		deployed_ids.append(m.id)
-	battle = Battle.from_stage(stage_id, party)
+	encounter = Game.pending_encounter
+	Game.pending_encounter = {}
+	if not encounter.is_empty():
+		lab_theme = Labyrinth.floors()[encounter.floor].get("arena", {})
+		var arena := ArenaGen.generate(int(encounter.seed), int(lab_theme.get("max_height", 2)))
+		var lparty := Game.profile.party_with_hp()
+		for m in lparty:
+			if int(m.hp) > 0:
+				deployed_ids.append(m.id)
+		battle = Battle.from_encounter(arena, lparty, encounter.enemies, int(encounter.seed))
+		stage_id = "labyrinth"
+	else:
+		stage_id = Game.selected_stage if Game.selected_stage != "" else DataDB.stage_order()[0]
+		var party := Game.profile.party()
+		for m in party:
+			deployed_ids.append(m.id)
+		battle = Battle.from_stage(stage_id, party)
 	max_rounds = int(DataDB.combat_cfg().get("max_rounds", 40))
 	_build_world()
 	_build_units()
@@ -93,10 +108,10 @@ func world_pos(p: Vector2i) -> Vector3:
 
 
 func _build_world() -> void:
-	var th: Dictionary = THEMES.get(stage_id, THEMES["ferry_ruins"])
+	var th: Dictionary = lab_theme if not lab_theme.is_empty() else THEMES.get(stage_id, THEMES["ferry_ruins"])
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = th.bg
+	env.background_color = Color(th.bg)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.85, 0.85, 0.95)
 	env.ambient_light_energy = 0.55
@@ -280,7 +295,7 @@ func _build_ui() -> void:
 	top.add_child(UIKit.button("↻", func(): _rotate(1), 60, 56))
 	top.add_child(UIKit.button("−", func(): _zoom(1.15), 56, 56))
 	top.add_child(UIKit.button("+", func(): _zoom(1.0 / 1.15), 56, 56))
-	top.add_child(UIKit.button("Retreat", _retreat, 110, 56))
+	top.add_child(UIKit.button("Flee" if not encounter.is_empty() else "Retreat", _retreat, 110, 56))
 
 	var bottom := VBoxContainer.new()
 	bottom.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
@@ -421,6 +436,8 @@ func _refresh_highlights() -> void:
 
 func _on_turn_started() -> void:
 	if battle.finished or battle.round_num > max_rounds:
+		if not battle.finished:
+			fled = true   # ran out of rounds: treated as slipping away, not a wipe
 		_show_result()
 		return
 	var u := battle.current_unit()
@@ -872,8 +889,9 @@ func _retreat() -> void:
 	if battle.finished:
 		return
 	var dlg := ConfirmationDialog.new()
-	dlg.dialog_text = "Retreat? Counts as a defeat (you keep a little XP)."
+	dlg.dialog_text = "Flee back into the labyrinth? No rewards." if not encounter.is_empty() else "Retreat? Counts as a defeat (you keep a little XP)."
 	dlg.confirmed.connect(func():
+		fled = true
 		battle.finished = true
 		battle.winner_team = BattleUnit.Team.ENEMY
 		_show_result())
@@ -892,6 +910,9 @@ func _show_result() -> void:
 	_refresh_ui()
 	_clear_highlights()
 	marker_holder.visible = false
+	if not encounter.is_empty():
+		_show_lab_result()
+		return
 	var won := battle.finished and battle.winner_team == BattleUnit.Team.PLAYER
 	var kos := 0
 	for u in battle.units:
@@ -927,3 +948,77 @@ func _show_result() -> void:
 	row.add_child(UIKit.button("Retry", func(): get_tree().reload_current_scene(), 160, 64))
 	row.add_child(UIKit.button("Continue", func(): Game.goto("res://scenes/campaign.tscn"), 200, 64))
 	v.add_child(row)
+
+
+func _show_lab_result() -> void:
+	var p := Game.profile
+	var lab := Game.lab_resume()
+	var won := not fled and battle.finished and battle.winner_team == BattleUnit.Team.PLAYER
+	p.record_hp(battle.units)
+	var title := ""
+	var col := UIKit.ACCENT
+	var lines := []
+	var next_scene := "res://scenes/labyrinth.tscn"
+	var foe_i := int(encounter.get("foe", -1))
+	if won:
+		title = "Victory!"
+		var survivors := []
+		for u in battle.units:
+			if u.team == BattleUnit.Team.PLAYER and u.is_alive():
+				survivors.append(u.def_id)
+		var r := p.grant_encounter_rewards(encounter.enemies, survivors, Game.rng)
+		lines.append("+%d XP to each Lantern still standing" % r.xp)
+		lines.append("+%d Glints" % r.glints)
+		var drops := []
+		for item in r.drops:
+			drops.append("%d× %s" % [int(r.drops[item]), PlayerProfile.item_def(item).get("name", item)])
+		if not drops.is_empty():
+			lines.append("Found: " + ", ".join(drops) + "  (in your bag until you get back to town)")
+		for id in r.levels:
+			lines.append("%s reached Lv %d!" % [DataDB.unit_def(id).name, int(p.owned[id].level)])
+		if foe_i >= 0 and lab != null:
+			lab.foes[foe_i].alive = false
+			lines.append("The FOE is gone... for this dive.")
+	elif fled:
+		title = "You slipped away"
+		col = UIKit.TEXT
+		lines.append("No rewards. Your Lanterns keep their wounds.")
+		if foe_i >= 0 and lab != null:
+			var f: Dictionary = lab.foes[foe_i]
+			f.pos = f.path[0]
+			f.target_i = 1 if f.path.size() > 1 else 0
+			f.dir = 1
+	else:
+		title = "Your party fell..."
+		col = Color("#ff8080")
+		var haul := Game.end_dive(false)
+		lines.append("Rescued and carried back to Lantern Harbor. Rest at the Inn.")
+		var lost := []
+		for item in haul:
+			lost.append("%d× %s" % [int(haul[item]), PlayerProfile.item_def(item).get("name", item)])
+		if not lost.is_empty():
+			lines.append("Lost on this dive: " + ", ".join(lost))
+		next_scene = "res://scenes/main.tscn"
+	if lab != null and not p.expedition.is_empty():
+		Game.lab_save_state()
+	Game.save()
+
+	var shade := ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.55)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(UIKit.margin(v, 24))
+	v.add_child(UIKit.label(title, 44, col))
+	for l in lines:
+		var lb := UIKit.label(l, 20)
+		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lb.custom_minimum_size = Vector2(520, 0)
+		v.add_child(lb)
+	v.add_child(UIKit.button("Continue", func(): Game.goto(next_scene), 220, 64))

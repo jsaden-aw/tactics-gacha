@@ -77,6 +77,8 @@
       "effects": [{"type": "damage", "min": 13, "max": 17}, {"type": "push", "distance": 1}]},
     "wisp_flame": {"name": "Wisp Flame", "desc": "", "ap": 3, "range": [1, 5], "los": true, "target": "enemy", "element": "flame",
       "effects": [{"type": "damage", "min": 9, "max": 12}]},
+    "stalker_claw": {"name": "Stalker Claw", "desc": "", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "umbral",
+      "effects": [{"type": "damage", "min": 15, "max": 19}]},
     "hush_blade": {"name": "Hush Blade", "desc": "", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "umbral",
       "effects": [{"type": "damage", "min": 16, "max": 20}]},
     "mist_wave": {"name": "Mist Wave", "desc": "", "ap": 4, "range": [1, 4], "los": true, "target": "tile", "element": "umbral", "cooldown": 2,

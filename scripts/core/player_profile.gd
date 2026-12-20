@@ -15,6 +15,12 @@ var cleared: Dictionary = {}    # stage id -> best stars
 var account_level := 1
 var account_xp := 0
 var last_daily_win := ""        # "YYYY-MM-DD"
+var materials: Dictionary = {}  # item id -> count
+var hp: Dictionary = {}         # id -> current HP (missing = full). Persists until the Inn.
+var expedition: Dictionary = {} # active labyrinth dive (empty = in town)
+var lab_maps: Dictionary = {}   # floor id -> ["x,y", ...] explored tiles (kept forever)
+var lab_chests: Dictionary = {} # floor id -> ["x,y", ...] opened chests (kept forever)
+var deepest := 0                # index into labyrinth order of the deepest floor reached
 
 
 static func new_game() -> PlayerProfile:
@@ -190,12 +196,143 @@ func is_unlocked(stage_id: String) -> bool:
 	return i <= 0 or cleared.has(order[i - 1])
 
 
+# ---------------------------------------------------------------- labyrinth / HP / materials
+
+func max_hp_of(id: String) -> int:
+	var o: Dictionary = owned[id]
+	return BattleUnit.from_def(id, int(o.level), int(o.echo)).max_hp
+
+
+func current_hp(id: String) -> int:
+	return clampi(int(hp.get(id, max_hp_of(id))), 0, max_hp_of(id))
+
+
+## Team with current HP, for labyrinth fights.
+func party_with_hp() -> Array:
+	var out := party()
+	for m in out:
+		m["hp"] = current_hp(m.id)
+	return out
+
+
+func alive_team_count() -> int:
+	var n := 0
+	for id in team:
+		if owned.has(id) and current_hp(id) > 0:
+			n += 1
+	return n
+
+
+func inn_rest() -> void:
+	hp.clear()
+
+
+## Writes HP back from a finished battle (player units only).
+func record_hp(units: Array) -> void:
+	for u in units:
+		if u.team == BattleUnit.Team.PLAYER and owned.has(u.def_id):
+			hp[u.def_id] = maxi(0, u.hp)
+			if hp[u.def_id] >= max_hp_of(u.def_id):
+				hp.erase(u.def_id)
+
+
+func heal_team_fraction(f: float) -> void:
+	for id in team:
+		if owned.has(id):
+			var cur := current_hp(id)
+			if cur > 0:
+				hp[id] = mini(max_hp_of(id), cur + int(ceil(max_hp_of(id) * f)))
+
+
+func add_material(item: String, count: int, to_haul: bool) -> void:
+	if to_haul and not expedition.is_empty():
+		var haul: Dictionary = expedition.get("haul", {})
+		haul[item] = int(haul.get(item, 0)) + count
+		expedition["haul"] = haul
+	else:
+		materials[item] = int(materials.get(item, 0)) + count
+
+
+static func item_def(item: String) -> Dictionary:
+	return DataDB.load_json("items.json").get("items", {}).get(item, {})
+
+
+func sell(item: String, count: int) -> int:
+	var have := int(materials.get(item, 0))
+	count = mini(count, have)
+	if count <= 0:
+		return 0
+	var g := int(item_def(item).get("price", 1)) * count
+	materials[item] = have - count
+	if materials[item] <= 0:
+		materials.erase(item)
+	glints += g
+	return g
+
+
+func sell_all() -> int:
+	var total := 0
+	for item in materials.keys():
+		total += sell(item, int(materials[item]))
+	return total
+
+
+func start_dive(floor_id: String) -> void:
+	expedition = {"floor": floor_id, "haul": {}, "springs": [], "foes": {}, "danger": 0}
+
+
+## success: walked out (haul goes to materials). Otherwise the party wiped and the haul is lost.
+func end_dive(success: bool) -> Dictionary:
+	var haul: Dictionary = expedition.get("haul", {})
+	if success:
+		for item in haul:
+			materials[item] = int(materials.get(item, 0)) + int(haul[item])
+	expedition = {}
+	return haul
+
+
+func mark_explored(floor_id: String, p: Vector2i) -> void:
+	var arr: Array = lab_maps.get(floor_id, [])
+	var k := Labyrinth.key(p)
+	if not arr.has(k):
+		arr.append(k)
+	lab_maps[floor_id] = arr
+
+
+func reach_floor(floor_id: String) -> void:
+	deepest = maxi(deepest, Labyrinth.floor_order().find(floor_id))
+
+
+## Rewards for a won labyrinth fight. enemies: [{id, level}]. XP goes to Lanterns still standing.
+func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumberGenerator) -> Dictionary:
+	var cfg := Labyrinth.rewards_cfg()
+	var xp := 0
+	var res := {"xp": 0, "glints": 0, "drops": {}, "levels": {}}
+	for e in enemies:
+		xp += int(e.get("level", 1)) * int(cfg.get("xp_per_enemy_level", 10))
+		res.glints += int(cfg.get("glints_per_enemy", 4))
+		for d in DataDB.unit_def(e.id).get("drops", []):
+			if rng.randf() < float(d.get("chance", 0.5)):
+				res.drops[d.item] = int(res.drops.get(d.item, 0)) + 1
+	res.xp = xp
+	for id in survivors:
+		if owned.has(id):
+			var lv := give_xp(id, xp)
+			if lv > 0:
+				res.levels[id] = lv
+	glints += res.glints
+	for item in res.drops:
+		add_material(item, res.drops[item], true)
+	return res
+
+
 # ---------------------------------------------------------------- persistence
 
 func to_dict() -> Dictionary:
 	return {"version": SAVE_VERSION, "glints": glints, "shards": shards, "owned": owned, "team": team,
 		"pity": pity, "history": history, "cleared": cleared, "account_level": account_level,
-		"account_xp": account_xp, "last_daily_win": last_daily_win}
+		"account_xp": account_xp, "last_daily_win": last_daily_win, "materials": materials, "hp": hp,
+		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest}
 
 
 static func from_dict(d: Dictionary) -> PlayerProfile:
@@ -218,6 +355,15 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.account_level = int(d.get("account_level", 1))
 	p.account_xp = int(d.get("account_xp", 0))
 	p.last_daily_win = String(d.get("last_daily_win", ""))
+	for k in d.get("materials", {}):
+		p.materials[k] = int(d.materials[k])
+	for k in d.get("hp", {}):
+		if p.owned.has(k):
+			p.hp[k] = int(d.hp[k])
+	p.expedition = d.get("expedition", {})
+	p.lab_maps = d.get("lab_maps", {})
+	p.lab_chests = d.get("lab_chests", {})
+	p.deepest = int(d.get("deepest", 0))
 	if p.team.is_empty() and not p.owned.is_empty():
 		p.team.append(p.owned.keys()[0])
 	return p

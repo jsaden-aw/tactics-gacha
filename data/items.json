@@ -1,0 +1,14 @@
+{
+  "_doc": "Materials. Dropped by enemies or found in chests; sell at the Market for Glints (price each). Later also used for upgrades.",
+  "items": {
+    "mist_fur":      {"name": "Mist Fur",       "price": 6,  "desc": "Cold, damp fur from a Mist Hound."},
+    "hollow_cloth":  {"name": "Hollow Cloth",   "price": 7,  "desc": "A scrap of an empty robe."},
+    "bog_herb":      {"name": "Bog Herb",       "price": 8,  "desc": "Smells awful. Heals a little."},
+    "shard_chunk":   {"name": "Shard Chunk",    "price": 12, "desc": "A piece of a golem's crystal body."},
+    "cinder_ash":    {"name": "Cinder Ash",     "price": 9,  "desc": "Still warm."},
+    "sunken_coin":   {"name": "Sunken Coin",    "price": 25, "desc": "Money from a city the Hush forgot."},
+    "archive_page":  {"name": "Archive Page",   "price": 18, "desc": "Half-readable. Someone's memories."},
+    "hush_core":     {"name": "Hush Core",      "price": 80, "desc": "The heart of an FOE. Hums quietly."},
+    "drowned_crown": {"name": "Drowned Crown",  "price": 150, "desc": "Taken from the Archive's warden."}
+  }
+}

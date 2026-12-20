@@ -145,7 +145,7 @@ def make(uid, d, enemy):
         golem(dr, col, accent)
     elif uid == "cinder_wisp":
         wisp(dr, col, accent)
-    elif d.get("boss"):
+    elif d.get("boss") or d.get("foe"):
         boss(dr, col, accent)
     else:
         hooded(dr, col, accent, cls)
@@ -172,6 +172,48 @@ def icon():
     img.resize((256, 256), Image.NEAREST).save(os.path.join(ROOT, "assets", "icon.png"))
 
 
+def textures():
+    """Labyrinth wall / floor / ceiling tiles (32x32, tile seamlessly)."""
+    import random
+    out = os.path.join(ROOT, "assets", "textures")
+    os.makedirs(out, exist_ok=True)
+    rnd = random.Random(7)
+
+    def noise(img, base, amount):
+        px = img.load()
+        for y in range(32):
+            for x in range(32):
+                f = 1.0 + rnd.uniform(-amount, amount)
+                px[x, y] = tuple(max(0, min(255, int(c * f))) for c in base) + (255,)
+
+    # wall: stone bricks
+    wall = Image.new("RGBA", (32, 32))
+    noise(wall, (92, 98, 112), 0.08)
+    d = ImageDraw.Draw(wall)
+    mortar = (46, 48, 58)
+    for y in (0, 8, 16, 24):
+        d.line([(0, y), (31, y)], fill=mortar)
+        off = 0 if (y // 8) % 2 == 0 else 8
+        for x in range(off, 32 + off, 16):
+            d.line([(x % 32, y), (x % 32, y + 7)], fill=mortar)
+    for _ in range(6):  # moss
+        x, y = rnd.randrange(32), rnd.randrange(32)
+        d.point([(x, y), ((x + 1) % 32, y)], fill=(70, 110, 90))
+    wall.save(os.path.join(out, "lab_wall.png"))
+    # floor: flagstones
+    floor = Image.new("RGBA", (32, 32))
+    noise(floor, (70, 74, 84), 0.07)
+    d = ImageDraw.Draw(floor)
+    for v in (0, 16):
+        d.line([(0, v), (31, v)], fill=(40, 42, 50))
+        d.line([(v, 0), (v, 31)], fill=(40, 42, 50))
+    floor.save(os.path.join(out, "lab_floor.png"))
+    # ceiling: dark rough rock
+    ceil = Image.new("RGBA", (32, 32))
+    noise(ceil, (38, 40, 52), 0.12)
+    ceil.save(os.path.join(out, "lab_ceiling.png"))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     chars = json.load(open(os.path.join(ROOT, "data", "characters.json")))["characters"]
@@ -182,6 +224,7 @@ def main():
         make(uid, d, True)
     portrait_sheet(list(chars) + list(enemies))
     icon()
+    textures()
     print("wrote", len(chars) + len(enemies), "sprites to", OUT)
 
 

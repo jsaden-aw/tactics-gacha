@@ -66,3 +66,15 @@ func test_stages_valid() -> void:
 			assert_true(g.is_tile(p), "%s enemy at %s on tile" % [sid, p])
 			assert_false(used.has(p), "%s overlapping unit at %s" % [sid, p])
 			used[p] = true
+
+
+func test_drops_reference_items() -> void:
+	var items: Dictionary = DataDB.load_json("items.json").items
+	for id in DataDB.enemies():
+		for d in DataDB.enemies()[id].get("drops", []):
+			assert_true(items.has(d.item), "%s drop %s exists" % [id, d.item])
+	for fid in Labyrinth.floors():
+		var chests: Dictionary = Labyrinth.floors()[fid].get("chests", {})
+		for k in chests:
+			if chests[k].has("item"):
+				assert_true(items.has(chests[k].item), "%s chest item %s" % [fid, chests[k].item])

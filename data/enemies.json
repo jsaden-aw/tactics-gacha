@@ -1,47 +1,69 @@
 {
-  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing).",
+  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing). drops: materials (data/items.json) with a chance per kill. foe: true = roaming labyrinth FOE.",
   "enemies": {
     "mist_hound": {
       "name": "Mist Hound", "class": "striker", "element": "gale", "ai": "default",
       "stats": {"hp": 55, "ap": 6, "mp": 5, "power": 14, "defense": 6, "initiative": 15, "jump": 2, "crit": 5},
       "resist": {"gale": 10},
       "skills": ["hound_bite"],
-      "color": "#8a9bb0"
+      "color": "#8a9bb0",
+      "drops": [{"item": "mist_fur", "chance": 0.6}]
     },
     "hollow_archer": {
       "name": "Hollow Archer", "class": "marksman", "element": "umbral", "ai": "default",
       "stats": {"hp": 55, "ap": 6, "mp": 3, "power": 15, "defense": 8, "initiative": 11, "jump": 1, "crit": 5},
       "resist": {"umbral": 10},
       "skills": ["hollow_shot"],
-      "color": "#5a5470"
+      "color": "#5a5470",
+      "drops": [{"item": "hollow_cloth", "chance": 0.6}]
     },
     "bog_shaman": {
       "name": "Bog Shaman", "class": "warden", "element": "tide", "ai": "healer",
       "stats": {"hp": 65, "ap": 6, "mp": 3, "power": 14, "defense": 10, "initiative": 9, "jump": 1, "crit": 0},
       "resist": {"tide": 15},
       "skills": ["bog_bolt", "murk_heal"],
-      "color": "#4f7a5a"
+      "color": "#4f7a5a",
+      "drops": [{"item": "bog_herb", "chance": 0.6}]
     },
     "shard_golem": {
       "name": "Shard Golem", "class": "vanguard", "element": "stone", "ai": "default",
       "stats": {"hp": 150, "ap": 6, "mp": 2, "power": 14, "defense": 35, "initiative": 4, "jump": 1, "crit": 0},
       "resist": {"stone": 25, "gale": -15},
       "skills": ["golem_slam"],
-      "color": "#7c7f86"
+      "color": "#7c7f86",
+      "drops": [{"item": "shard_chunk", "chance": 0.7}]
     },
     "cinder_wisp": {
       "name": "Cinder Wisp", "class": "arcanist", "element": "flame", "ai": "default",
       "stats": {"hp": 45, "ap": 6, "mp": 4, "power": 18, "defense": 6, "initiative": 14, "jump": 3, "crit": 0},
       "resist": {"flame": 30, "tide": -20},
       "skills": ["wisp_flame"],
-      "color": "#ff9f43"
+      "color": "#ff9f43",
+      "drops": [{"item": "cinder_ash", "chance": 0.6}]
     },
     "mistwarden_ghal": {
       "name": "Mistwarden Ghal", "class": "vanguard", "element": "umbral", "ai": "default", "boss": true,
       "stats": {"hp": 280, "ap": 7, "mp": 3, "power": 22, "defense": 22, "initiative": 12, "jump": 2, "crit": 5},
       "resist": {"umbral": 30, "radiant": -20},
       "skills": ["hush_blade", "mist_wave"],
-      "color": "#2e2a3f"
+      "color": "#2e2a3f",
+      "drops": [{"item": "hush_core", "chance": 1.0}]
+    },
+    "hush_stalker": {
+      "name": "Hush Stalker", "class": "striker", "element": "umbral", "ai": "default", "foe": true,
+      "stats": {"hp": 200, "ap": 7, "mp": 4, "power": 24, "defense": 18, "initiative": 13, "jump": 2, "crit": 10},
+      "resist": {"umbral": 25, "radiant": -25},
+      "skills": ["stalker_claw", "mist_wave"],
+      "color": "#3b2f5c",
+      "drops": [{"item": "hush_core", "chance": 1.0}]
+    },
+    "archive_warden": {
+      "name": "Archive Warden", "class": "vanguard", "element": "tide", "ai": "default", "foe": true,
+      "stats": {"hp": 260, "ap": 7, "mp": 3, "power": 22, "defense": 26, "initiative": 9, "jump": 1, "crit": 5},
+      "resist": {"tide": 30, "stone": -20},
+      "skills": ["golem_slam", "tidal_crash"],
+      "color": "#2a5068",
+      "drops": [{"item": "hush_core", "chance": 1.0}, {"item": "drowned_crown", "chance": 0.25}]
     }
   }
 }

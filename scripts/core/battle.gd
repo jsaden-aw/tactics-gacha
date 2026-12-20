@@ -47,6 +47,32 @@ static func from_stage(p_stage_id: String, party: Array, p_seed: int = 0) -> Bat
 	return b
 
 
+## Labyrinth fight on a generated arena. party: [{id, level, echo, hp?}] (hp <= 0 = stays out).
+## enemies: [{id, level}]
+static func from_encounter(arena: Dictionary, party: Array, enemies: Array, p_seed: int = 0) -> Battle:
+	var b := Battle.new(BattleGrid.from_rows(arena["rows"]), p_seed)
+	var ps: Array = arena["player_spawns"]
+	var es: Array = arena["enemy_spawns"]
+	var i := 0
+	for m in party:
+		if m.has("hp") and int(m.hp) <= 0:
+			continue
+		if i >= ps.size():
+			break
+		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER)
+		if m.has("hp"):
+			u.hp = clampi(int(m.hp), 1, u.max_hp)
+		u.facing = Vector2i(0, -1)
+		b.add_unit(u, Vector2i(int(ps[i][0]), int(ps[i][1])))
+		i += 1
+	for j in mini(enemies.size(), es.size()):
+		var e: Dictionary = enemies[j]
+		var u := BattleUnit.from_def(e["id"], int(e.get("level", 1)), 0, BattleUnit.Team.ENEMY)
+		u.facing = Vector2i(0, 1)
+		b.add_unit(u, Vector2i(int(es[j][0]), int(es[j][1])))
+	return b
+
+
 func add_unit(u: BattleUnit, p: Vector2i) -> BattleUnit:
 	u.uid = _next_uid
 	_next_uid += 1

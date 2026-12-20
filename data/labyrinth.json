@@ -1,0 +1,72 @@
+{
+  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you. chests: contents by [x, y]. arena: colors + height variety for generated battle maps.",
+  "order": ["b1", "b2"],
+  "floors": {
+    "b1": {
+      "name": "B1F — Sunken Ferryway",
+      "map": [
+        "###############",
+        "#S....#.......#",
+        "#.###.#.#####.#",
+        "#.#T#...#...#.#",
+        "#.#.#####.#.#.#",
+        "#...#.....#...#",
+        "###.#.###.###.#",
+        "#...#.#H#.....#",
+        "#.###.#.#####.#",
+        "#....T#.....#.#",
+        "#.#########.#.#",
+        "#...........#>#",
+        "###############"
+      ],
+      "danger": [5, 12],
+      "encounters": [
+        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "mist_hound", "level": 2}]},
+        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "hollow_archer", "level": 2}]},
+        {"weight": 2, "enemies": [{"id": "cinder_wisp", "level": 2}, {"id": "cinder_wisp", "level": 1}]},
+        {"weight": 1, "enemies": [{"id": "shard_golem", "level": 2}, {"id": "mist_hound", "level": 1}]}
+      ],
+      "foes": [
+        {"id": "hush_stalker", "level": 4, "path": [[2, 11], [11, 11]], "chase": 4}
+      ],
+      "chests": {
+        "3,3": {"glints": 150},
+        "5,9": {"item": "sunken_coin", "count": 2}
+      },
+      "arena": {"top": "#5d6f7a", "side": "#3c4650", "bg": "#1d2433", "max_height": 2}
+    },
+    "b2": {
+      "name": "B2F — Drowned Archive",
+      "map": [
+        "###############",
+        "#<..#.....#..T#",
+        "#.#.#.###.#.#.#",
+        "#.#...#...#.#.#",
+        "#.#####.###.#.#",
+        "#.....#.....#.#",
+        "#.###.#####.#.#",
+        "#H..#.....#...#",
+        "#.#.#####.#.###",
+        "#.#.....#.#...#",
+        "#.#####.#.###.#",
+        "#T......#....>#",
+        "###############"
+      ],
+      "danger": [6, 13],
+      "encounters": [
+        {"weight": 3, "enemies": [{"id": "hollow_archer", "level": 4}, {"id": "hollow_archer", "level": 3}, {"id": "bog_shaman", "level": 3}]},
+        {"weight": 2, "enemies": [{"id": "shard_golem", "level": 4}, {"id": "cinder_wisp", "level": 3}, {"id": "cinder_wisp", "level": 3}]},
+        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 4}, {"id": "mist_hound", "level": 3}, {"id": "mist_hound", "level": 3}]}
+      ],
+      "foes": [
+        {"id": "archive_warden", "level": 6, "path": [[7, 3], [7, 5], [11, 5]], "chase": 4}
+      ],
+      "chests": {
+        "13,1": {"item": "archive_page", "count": 3},
+        "1,11": {"item": "sunken_coin", "count": 4}
+      },
+      "arena": {"top": "#4f6b78", "side": "#2c3e4a", "bg": "#111a26", "max_height": 3}
+    }
+  },
+  "rewards": {"xp_per_enemy_level": 10, "glints_per_enemy": 4, "spring_heal": 0.4}
+}

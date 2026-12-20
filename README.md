@@ -10,15 +10,21 @@ In-game currency only — no real money anywhere.
 ## Play locally / edit
 
 Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (standard, not .NET),
-open `project.godot`, press F5. Controls: tap/click a blue tile to move, pick a skill, tap a red
-tile to aim, tap again (or Confirm) to cast. Drag to pan, pinch/scroll to zoom, ↺/↻ (or Q/E) to
-rotate, Space = end turn. "Auto" lets the AI play the current Lantern's turn.
+open `project.godot`, press F5.
+
+- **Town (Lantern Harbor):** Labyrinth, Story Isles, Kindle Shrine, Roster & Team, Inn (free heal),
+  Market (sell materials for Glints).
+- **Labyrinth (first person):** ▲/▼ to step, ↺/↻ to turn (or swipe; WASD/arrows/QE on PC),
+  M = full map. The orb shows danger (blue → yellow → red = fight soon). Red dots = FOEs.
+- **Battles:** tap/click a blue tile to move, pick a skill, tap a red tile to aim, tap again (or
+  Confirm) to cast. Drag to pan, pinch/scroll to zoom, ↺/↻ (or Q/E) to rotate, Space = end turn.
+  "Auto" lets the AI play the current Lantern's turn.
 
 ## Layout
 
 | Path | What |
 |------|------|
-| `data/*.json` | **All tweakable numbers**: characters, enemies, skills, stages (maps), banners/odds, rules & economy |
+| `data/*.json` | **All tweakable numbers**: characters, enemies, skills, stages (maps), labyrinth floors, items, banners/odds, rules & economy |
 | `scripts/core/` | Combat rules, AI, gacha, save — pure logic, no scenes (runs headless) |
 | `scripts/ui/`, `scenes/` | Screens and the 3D battle view |
 | `tests/` | Automated tests (`test_*.gd`) |
