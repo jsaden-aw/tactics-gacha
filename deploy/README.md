@@ -86,7 +86,7 @@ version is saved as `C:\caddy\Caddyfile.backup`.
 ### Nothing yet / just testing
 ```powershell
 cd C:\sites\driftlight
-python -m http.server 8080      # then open http://<vps-ip>:8080 (open the port in the firewall)
+python -m http.server 8090      # then open http://<vps-ip>:8090 (open the port in the firewall)
 ```
 
 ## 3. Play on the phone
