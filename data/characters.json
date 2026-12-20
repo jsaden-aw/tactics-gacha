@@ -1,0 +1,77 @@
+{
+  "_doc": "Playable Lanterns. Stats are level-1 values; hp/power/defense grow with level and echo rank (see config.growth). resist values are percent (negative = weakness). color is used by placeholder art.",
+  "characters": {
+    "seren_vale": {
+      "name": "Seren Vale", "rarity": 5, "class": "warden", "element": "radiant",
+      "title": "The Last Dawnkeeper",
+      "stats": {"hp": 95, "ap": 6, "mp": 3, "power": 22, "defense": 18, "initiative": 11, "jump": 1, "crit": 0},
+      "resist": {"radiant": 20, "umbral": -10},
+      "skills": ["lumen_spark", "radiant_mend", "sunward_ward", "dawnbreak"],
+      "color": "#f4d35e"
+    },
+    "kaelo_thorne": {
+      "name": "Kaelo Thorne", "rarity": 5, "class": "striker", "element": "umbral",
+      "title": "Who Walks Behind",
+      "stats": {"hp": 100, "ap": 6, "mp": 4, "power": 32, "defense": 16, "initiative": 16, "jump": 2, "crit": 10},
+      "resist": {"umbral": 20, "radiant": -10},
+      "skills": ["umbral_rend", "shadowstep", "nightfall"],
+      "color": "#6b4fa0"
+    },
+    "brakka_stoneheart": {
+      "name": "Brakka Stoneheart", "rarity": 4, "class": "vanguard", "element": "stone",
+      "title": "The Unmoved",
+      "stats": {"hp": 130, "ap": 6, "mp": 3, "power": 12, "defense": 32, "initiative": 8, "jump": 1, "crit": 0},
+      "resist": {"stone": 25, "gale": 10, "tide": -10},
+      "skills": ["hammer_strike", "shield_bash", "bulwark"],
+      "color": "#9c7a4b"
+    },
+    "ilyse_marrow": {
+      "name": "Ilyse Marrow", "rarity": 4, "class": "arcanist", "element": "tide",
+      "title": "Drowned Scholar",
+      "stats": {"hp": 75, "ap": 6, "mp": 3, "power": 26, "defense": 10, "initiative": 10, "jump": 1, "crit": 0},
+      "resist": {"tide": 20, "stone": -10},
+      "skills": ["water_lance", "undertow", "tidal_crash"],
+      "color": "#3a86c8"
+    },
+    "corvin_ashby": {
+      "name": "Corvin Ashby", "rarity": 4, "class": "marksman", "element": "gale",
+      "title": "Skyferry Lookout",
+      "stats": {"hp": 80, "ap": 6, "mp": 3, "power": 24, "defense": 10, "initiative": 13, "jump": 2, "crit": 8},
+      "resist": {"gale": 20, "flame": -10},
+      "skills": ["gale_arrow", "longshot", "pinning_arrow"],
+      "color": "#5fbf8f"
+    },
+    "mira_flint": {
+      "name": "Mira Flint", "rarity": 4, "class": "arcanist", "element": "flame",
+      "title": "Spark of the Lower Isles",
+      "stats": {"hp": 72, "ap": 6, "mp": 3, "power": 27, "defense": 10, "initiative": 11, "jump": 1, "crit": 0},
+      "resist": {"flame": 20, "tide": -10},
+      "skills": ["firebolt", "cinder_burst"],
+      "color": "#e2552b"
+    },
+    "tamsin_reed": {
+      "name": "Tamsin Reed", "rarity": 3, "class": "striker", "element": "stone",
+      "title": "Quarry Runner",
+      "stats": {"hp": 90, "ap": 6, "mp": 4, "power": 20, "defense": 14, "initiative": 13, "jump": 2, "crit": 5},
+      "resist": {"stone": 10},
+      "skills": ["pick_strike", "quake"],
+      "color": "#b08d57"
+    },
+    "odo_brine": {
+      "name": "Odo Brine", "rarity": 3, "class": "warden", "element": "tide",
+      "title": "Ferryman's Apprentice",
+      "stats": {"hp": 85, "ap": 6, "mp": 3, "power": 14, "defense": 15, "initiative": 9, "jump": 1, "crit": 0},
+      "resist": {"tide": 10},
+      "skills": ["water_flick", "splash_heal", "bubble"],
+      "color": "#7fb7d9"
+    },
+    "pell_harrow": {
+      "name": "Pell Harrow", "rarity": 3, "class": "marksman", "element": "flame",
+      "title": "Lamp-Lighter",
+      "stats": {"hp": 72, "ap": 6, "mp": 3, "power": 18, "defense": 10, "initiative": 12, "jump": 1, "crit": 5},
+      "resist": {"flame": 10},
+      "skills": ["flare_shot", "scorch_arrow"],
+      "color": "#f08a4b"
+    }
+  }
+}

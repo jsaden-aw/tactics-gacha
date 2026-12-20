@@ -1,0 +1,136 @@
+class_name BattleUnit
+extends RefCounted
+## A combatant in a battle: stats, position, facing, statuses and cooldowns.
+
+enum Team { PLAYER = 0, ENEMY = 1 }
+
+var uid := 0
+var def_id := ""
+var display_name := ""
+var team := Team.PLAYER
+var cls := ""
+var element := "none"
+var rarity := 0
+var is_boss := false
+var ai_profile := "default"
+var color := Color.WHITE
+var level := 1
+var echo := 0
+
+var max_hp := 1
+var hp := 1
+var base_ap := 6
+var base_mp := 3
+var ap := 6
+var mp := 3
+var power := 0
+var defense := 0
+var initiative := 0
+var jump := 1
+var crit := 0
+var resist: Dictionary = {}
+var skills: Array[String] = []
+
+var pos := Vector2i.ZERO
+var facing := Vector2i(0, 1)
+var cooldowns: Dictionary = {}   # skill_id -> turns left
+var statuses: Array = []         # [{id, value, duration}]
+
+
+static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int = Team.PLAYER) -> BattleUnit:
+	var d := DataDB.unit_def(id)
+	assert(not d.is_empty(), "Unknown unit id: %s" % id)
+	var growth: Dictionary = DataDB.config().get("growth", {})
+	var u := BattleUnit.new()
+	u.def_id = id
+	u.display_name = d.get("name", id)
+	u.team = p_team
+	u.cls = d.get("class", "")
+	u.element = d.get("element", "none")
+	u.rarity = int(d.get("rarity", 0))
+	u.is_boss = bool(d.get("boss", false))
+	u.ai_profile = d.get("ai", "healer" if u.cls == "warden" else "default")
+	u.color = Color.from_string(d.get("color", "#ffffff"), Color.WHITE)
+	u.level = p_level
+	u.echo = p_echo
+	var mult := (1.0 + float(growth.get("per_level", 0.05)) * (p_level - 1)) \
+		* (1.0 + float(growth.get("per_echo", 0.04)) * p_echo)
+	var s: Dictionary = d.get("stats", {})
+	u.max_hp = int(round(float(s.get("hp", 50)) * mult))
+	u.hp = u.max_hp
+	u.power = int(round(float(s.get("power", 10)) * mult))
+	u.defense = int(round(float(s.get("defense", 10)) * mult))
+	u.base_ap = int(s.get("ap", 6))
+	u.base_mp = int(s.get("mp", 3))
+	u.ap = u.base_ap
+	u.mp = u.base_mp
+	u.initiative = int(s.get("initiative", 10))
+	u.jump = int(s.get("jump", 1))
+	u.crit = int(s.get("crit", 0))
+	for k in d.get("resist", {}):
+		u.resist[k] = float(d["resist"][k])
+	for sk in d.get("skills", []):
+		u.skills.append(String(sk))
+	return u
+
+
+func is_alive() -> bool:
+	return hp > 0
+
+
+func resist_for(el: String) -> float:
+	return float(resist.get(el, 0.0)) / 100.0
+
+
+func has_status(id: String) -> bool:
+	for s in statuses:
+		if s.id == id:
+			return true
+	return false
+
+
+func status_value(id: String) -> int:
+	var total := 0
+	for s in statuses:
+		if s.id == id:
+			total += int(s.value)
+	return total
+
+
+## Re-applying a status keeps the strongest value and longest duration.
+func add_status(id: String, value: int, duration: int) -> void:
+	for s in statuses:
+		if s.id == id:
+			s.value = maxi(int(s.value), value)
+			s.duration = maxi(int(s.duration), duration)
+			return
+	statuses.append({"id": id, "value": value, "duration": duration})
+
+
+func remove_status(id: String) -> void:
+	statuses = statuses.filter(func(s): return s.id != id)
+
+
+## Damage absorbed by shields first. Returns hp actually lost.
+func take_damage(amount: int) -> Dictionary:
+	var absorbed := 0
+	for s in statuses:
+		if s.id == "shield" and amount > 0:
+			var a := mini(int(s.value), amount)
+			s.value = int(s.value) - a
+			amount -= a
+			absorbed += a
+	statuses = statuses.filter(func(s): return not (s.id == "shield" and int(s.value) <= 0))
+	var lost := mini(hp, amount)
+	hp -= lost
+	return {"hp_lost": lost, "absorbed": absorbed}
+
+
+func heal(amount: int) -> int:
+	var gained := mini(max_hp - hp, amount)
+	hp += gained
+	return gained
+
+
+func cooldown_left(skill_id: String) -> int:
+	return int(cooldowns.get(skill_id, 0))

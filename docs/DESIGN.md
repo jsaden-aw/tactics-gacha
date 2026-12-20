@@ -113,8 +113,9 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 | 4★ | 10% | Guaranteed at least one every 10 kindles |
 | 3★ | rest | — |
 
-- With pity, the effective ("consolidated") 5★ rate is about 2.5% — the simulation in
-  `tools/simulate.gd` measures it and the screen shows both numbers.
+- With pity, the effective ("consolidated") 5★ rate is **2.4%** (one every ~41 kindles on
+  average; the soft-pity ramp means in practice never more than 66). `tools/simulate.gd`
+  measures it over 100k kindles and the Kindle screen shows both numbers.
 - **Featured banner:** a 5★ has a 50% chance to be the featured Lantern; if it isn't, the next
   5★ is guaranteed featured. Pity carries over between banners of the same type.
 - **Duplicates** raise a Lantern's **Echo rank** (max 5): each rank +4% to HP/Power/Defense,

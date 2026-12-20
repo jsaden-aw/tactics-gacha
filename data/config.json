@@ -1,0 +1,51 @@
+{
+  "_doc": "Global tuning numbers. Combat rules, growth and economy. Safe to tweak; run tools/test.sh afterwards.",
+  "combat": {
+    "lock_extra_mp": 1,
+    "base_crit_chance": 0.05,
+    "crit_multiplier": 1.5,
+    "height_step_bonus": 0.10,
+    "height_bonus_cap": 0.30,
+    "height_range_bonus_min_diff": 2,
+    "flank_side": 1.10,
+    "flank_back": 1.25,
+    "element_advantage": 1.25,
+    "element_disadvantage": 0.75,
+    "collision_damage_per_tile": 8,
+    "fall_damage_min_drop": 3,
+    "fall_damage_per_level": 5,
+    "weaken_multiplier": 0.75,
+    "eye_height": 1.5,
+    "target_height": 1.0,
+    "unit_height": 1.6,
+    "max_rounds": 40
+  },
+  "elements": {
+    "_doc": "Each element beats the ones listed after it.",
+    "tide": ["flame"],
+    "flame": ["gale"],
+    "gale": ["stone"],
+    "stone": ["tide"],
+    "radiant": ["umbral"],
+    "umbral": ["radiant"]
+  },
+  "growth": {
+    "per_level": 0.05,
+    "per_echo": 0.04,
+    "max_level": 40,
+    "max_echo": 5,
+    "xp_base": 60,
+    "xp_per_level": 30
+  },
+  "economy": {
+    "starting_glints": 2000,
+    "starting_roster": ["tamsin_reed", "odo_brine", "pell_harrow"],
+    "daily_first_win": 200,
+    "account_level_up": 200,
+    "account_xp_per_clear": 50,
+    "account_xp_to_level": 150,
+    "shards_per_dupe": {"3": 5, "4": 20, "5": 100},
+    "shard_price_5star": 300,
+    "party_size": 4
+  }
+}

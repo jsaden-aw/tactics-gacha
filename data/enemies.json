@@ -1,0 +1,47 @@
+{
+  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing).",
+  "enemies": {
+    "mist_hound": {
+      "name": "Mist Hound", "class": "striker", "element": "gale", "ai": "default",
+      "stats": {"hp": 55, "ap": 6, "mp": 5, "power": 14, "defense": 6, "initiative": 15, "jump": 2, "crit": 5},
+      "resist": {"gale": 10},
+      "skills": ["hound_bite"],
+      "color": "#8a9bb0"
+    },
+    "hollow_archer": {
+      "name": "Hollow Archer", "class": "marksman", "element": "umbral", "ai": "default",
+      "stats": {"hp": 55, "ap": 6, "mp": 3, "power": 15, "defense": 8, "initiative": 11, "jump": 1, "crit": 5},
+      "resist": {"umbral": 10},
+      "skills": ["hollow_shot"],
+      "color": "#5a5470"
+    },
+    "bog_shaman": {
+      "name": "Bog Shaman", "class": "warden", "element": "tide", "ai": "healer",
+      "stats": {"hp": 65, "ap": 6, "mp": 3, "power": 14, "defense": 10, "initiative": 9, "jump": 1, "crit": 0},
+      "resist": {"tide": 15},
+      "skills": ["bog_bolt", "murk_heal"],
+      "color": "#4f7a5a"
+    },
+    "shard_golem": {
+      "name": "Shard Golem", "class": "vanguard", "element": "stone", "ai": "default",
+      "stats": {"hp": 150, "ap": 6, "mp": 2, "power": 14, "defense": 35, "initiative": 4, "jump": 1, "crit": 0},
+      "resist": {"stone": 25, "gale": -15},
+      "skills": ["golem_slam"],
+      "color": "#7c7f86"
+    },
+    "cinder_wisp": {
+      "name": "Cinder Wisp", "class": "arcanist", "element": "flame", "ai": "default",
+      "stats": {"hp": 45, "ap": 6, "mp": 4, "power": 18, "defense": 6, "initiative": 14, "jump": 3, "crit": 0},
+      "resist": {"flame": 30, "tide": -20},
+      "skills": ["wisp_flame"],
+      "color": "#ff9f43"
+    },
+    "mistwarden_ghal": {
+      "name": "Mistwarden Ghal", "class": "vanguard", "element": "umbral", "ai": "default", "boss": true,
+      "stats": {"hp": 280, "ap": 7, "mp": 3, "power": 22, "defense": 22, "initiative": 12, "jump": 2, "crit": 5},
+      "resist": {"umbral": 30, "radiant": -20},
+      "skills": ["hush_blade", "mist_wave"],
+      "color": "#2e2a3f"
+    }
+  }
+}

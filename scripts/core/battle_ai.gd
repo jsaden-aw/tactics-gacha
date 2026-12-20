@@ -1,0 +1,187 @@
+class_name BattleAI
+extends RefCounted
+## Greedy AI: for every reachable tile x every skill x every sensible target, score the expected
+## outcome, take the best. Call choose_action repeatedly until it returns {"type": "end"}.
+
+const KILL_BONUS := 30.0
+const ALLY_HIT_PENALTY := 1.5
+const MOVE_COST := 0.15
+const HEIGHT_PREF := 0.4
+const TAUNT_WEIGHT := 2.0
+
+
+static func choose_action(b: Battle, u: BattleUnit) -> Dictionary:
+	if b.finished or not u.is_alive():
+		return {"type": "end"}
+	var reach := b.reachable(u)
+	var best_score := 0.5
+	var best: Dictionary = {}
+	var taunters := _taunters(b, u)
+	for dest in reach:
+		var move_cost: int = reach[dest].cost
+		for skill_id in u.skills:
+			var s := DataDB.skill(skill_id)
+			if u.ap < int(s.get("ap", 0)) or u.cooldown_left(skill_id) > 0:
+				continue
+			for t in _candidate_targets(b, u, s, dest):
+				if b.can_cast(u, skill_id, t, dest) != "":
+					continue
+				var sc := _score_cast(b, u, skill_id, s, t, dest, taunters)
+				if sc <= 0.0:
+					continue
+				sc -= MOVE_COST * move_cost
+				sc += HEIGHT_PREF * b.height_at(dest) * 0.25
+				if sc > best_score:
+					best_score = sc
+					best = {"dest": dest, "skill": skill_id, "target": t}
+	if not best.is_empty():
+		if best.dest != u.pos:
+			return {"type": "move", "dest": best.dest}
+		return {"type": "cast", "skill": best.skill, "target": best.target}
+	return _approach(b, u, reach)
+
+
+static func _taunters(b: Battle, u: BattleUnit) -> Array:
+	var out := []
+	for o in b.alive_units():
+		if o.team != u.team and o.has_status("taunt"):
+			out.append(o.uid)
+	return out
+
+
+static func _candidate_targets(b: Battle, u: BattleUnit, s: Dictionary, origin: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var tgt := String(s.get("target", "enemy"))
+	if tgt == "self":
+		out.append(origin)
+		return out
+	var area: Dictionary = s.get("area", {})
+	var radius := int(area.get("radius", 0)) if String(area.get("shape", "single")) in ["circle", "cross"] else 0
+	var seen := {}
+	for o in b.alive_units():
+		var p: Vector2i = origin if o == u else o.pos
+		if tgt == "tile" and radius > 0:
+			for y in range(p.y - radius, p.y + radius + 1):
+				for x in range(p.x - radius, p.x + radius + 1):
+					var q := Vector2i(x, y)
+					if BattleGrid.manhattan(q, p) <= radius and not seen.has(q):
+						seen[q] = true
+						out.append(q)
+		elif not seen.has(p):
+			seen[p] = true
+			out.append(p)
+	return out
+
+
+static func _score_cast(b: Battle, u: BattleUnit, skill_id: String, s: Dictionary, t: Vector2i, origin: Vector2i, taunters: Array) -> float:
+	var score := 0.0
+	var healer := u.ai_profile == "healer"
+	for r in b.preview(u, skill_id, t, origin):
+		var v := b.unit_by_uid(r.uid)
+		var avg: float = (r.min + r.max) * 0.5
+		var enemy := v.team != u.team
+		match String(r.kind):
+			"damage":
+				if enemy:
+					var val := minf(avg, v.hp + v.status_value("shield"))
+					if avg >= v.hp + v.status_value("shield"):
+						val += KILL_BONUS
+					if not taunters.is_empty():
+						val *= TAUNT_WEIGHT if taunters.has(v.uid) else 0.5
+					score += val
+				else:
+					score -= avg * ALLY_HIT_PENALTY + (KILL_BONUS * 2.0 if avg >= v.hp else 0.0)
+			"heal":
+				var missing := v.max_hp - v.hp
+				var w := 1.4 if healer else 1.0
+				if enemy:
+					score -= minf(avg, missing)
+				elif missing > v.max_hp * 0.15:
+					score += minf(avg, missing) * w
+			"shield":
+				if not enemy and v.status_value("shield") == 0:
+					var danger := 1.0 if v.hp < v.max_hp * 0.8 else 0.5
+					score += avg * 0.5 * danger
+			"status":
+				score += _status_value(b, u, v, String(r.get("status", "")), enemy)
+			"push", "pull":
+				if enemy:
+					score += 2.0
+	return score
+
+
+static func _status_value(b: Battle, u: BattleUnit, v: BattleUnit, status: String, enemy: bool) -> float:
+	match status:
+		"burn":
+			return 7.0 if enemy else -7.0
+		"root", "slow":
+			return 6.0 if enemy else -6.0
+		"weaken":
+			return 8.0 if enemy else -8.0
+		"haste":
+			return 8.0 if not enemy else -8.0
+		"taunt":
+			if v == u:
+				for o in b.alive_units():
+					if o.team != u.team and BattleGrid.manhattan(o.pos, u.pos) <= 4:
+						return 10.0
+			return 0.0
+	return 0.0
+
+
+## Nothing to cast: walk toward a good distance from the nearest enemy, preferring high ground.
+static func _approach(b: Battle, u: BattleUnit, reach: Dictionary) -> Dictionary:
+	if u.mp <= 0:
+		return {"type": "end"}
+	var enemies := b.alive_units(1 - u.team)
+	if enemies.is_empty():
+		return {"type": "end"}
+	var want := 1
+	for sk in u.skills:
+		var s := DataDB.skill(sk)
+		if s.get("effects", []).any(func(e): return e.type == "damage"):
+			want = maxi(want, int(s.get("range", [1, 1])[1]) - 1)
+	var best_tile := u.pos
+	var best_val := _approach_value(b, u, u.pos, enemies, want)
+	for p in reach:
+		var val := _approach_value(b, u, p, enemies, want) - 0.01 * int(reach[p].cost)
+		if val > best_val + 0.001:
+			best_val = val
+			best_tile = p
+	if best_tile == u.pos:
+		return {"type": "end"}
+	return {"type": "move", "dest": best_tile}
+
+
+static func _approach_value(b: Battle, u: BattleUnit, p: Vector2i, enemies: Array[BattleUnit], want: int) -> float:
+	var nearest := 9999
+	for e in enemies:
+		nearest = mini(nearest, BattleGrid.manhattan(p, e.pos))
+	return -absf(nearest - want) + 0.2 * b.height_at(p)
+
+
+## Plays a whole battle with AI on both sides. Used by tests and tools/simulate.gd.
+static func auto_battle(b: Battle, max_rounds: int = 40) -> Dictionary:
+	b.start()
+	var actions := 0
+	while not b.finished and b.round_num <= max_rounds:
+		var u := b.current_unit()
+		for _i in 16:
+			if b.finished:
+				break
+			var a := choose_action(b, u)
+			if a.type == "end":
+				break
+			var ev := b.apply_action(u, a)
+			actions += 1
+			if not ev.is_empty() and ev[0].type == "error":
+				break
+		if not b.finished:
+			b.end_turn()
+	return {
+		"winner": b.winner_team,
+		"rounds": b.round_num,
+		"actions": actions,
+		"player_alive": b.alive_units(BattleUnit.Team.PLAYER).size(),
+		"enemy_alive": b.alive_units(BattleUnit.Team.ENEMY).size(),
+	}

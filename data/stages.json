@@ -1,0 +1,79 @@
+{
+  "_doc": "Campaign stages. map: one string per row (row index = y, char index = x). Digits 0-9 = tile height, x = void (no tile). player_spawns: [x, y] in deploy order. enemies: id, pos [x, y], level. rewards: glints for first clear / replays, xp for every deployed Lantern.",
+  "order": ["ferry_ruins", "cliffside_steps", "ghals_spire"],
+  "stages": {
+    "ferry_ruins": {
+      "name": "Ferry Ruins", "chapter": 1, "recommended_level": 1,
+      "intro": "The old skyferry dock. Mist Hounds have climbed up from the Hush.",
+      "map": [
+        "xx11111xxx",
+        "x1111221xx",
+        "1111112211",
+        "1121111111",
+        "1121111121",
+        "1111111121",
+        "1122111111",
+        "x1111111x1",
+        "xx11111xxx"
+      ],
+      "player_spawns": [[1, 6], [1, 7], [2, 7], [2, 8]],
+      "enemies": [
+        {"id": "mist_hound", "pos": [7, 1], "level": 1},
+        {"id": "mist_hound", "pos": [8, 2], "level": 1},
+        {"id": "hollow_archer", "pos": [7, 3], "level": 1}
+      ],
+      "rewards": {"first_clear_glints": 300, "replay_glints": 40, "xp": 60},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 6}, {"type": "no_ko"}]
+    },
+    "cliffside_steps": {
+      "name": "Cliffside Steps", "chapter": 1, "recommended_level": 3,
+      "intro": "The Hollow hold the high terraces. Climb, or be shot down.",
+      "map": [
+        "0001122333",
+        "0011122334",
+        "0011222344",
+        "x011223344",
+        "x001122344",
+        "00011x2334",
+        "0001122233",
+        "00x1112233",
+        "0001112223"
+      ],
+      "player_spawns": [[0, 6], [1, 7], [0, 8], [1, 8]],
+      "enemies": [
+        {"id": "hollow_archer", "pos": [9, 1], "level": 3},
+        {"id": "hollow_archer", "pos": [8, 3], "level": 3},
+        {"id": "bog_shaman", "pos": [9, 4], "level": 3},
+        {"id": "shard_golem", "pos": [7, 2], "level": 3},
+        {"id": "mist_hound", "pos": [6, 5], "level": 3}
+      ],
+      "rewards": {"first_clear_glints": 300, "replay_glints": 40, "xp": 90},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 8}, {"type": "no_ko"}]
+    },
+    "ghals_spire": {
+      "name": "Ghal's Spire", "chapter": 1, "recommended_level": 5, "boss": true,
+      "intro": "Mistwarden Ghal waits at the top of the spire, calling the Hush upward.",
+      "map": [
+        "xx1111111xx",
+        "x112222211x",
+        "11223332211",
+        "11234543211",
+        "11235653211",
+        "11234543211",
+        "11223332211",
+        "x112222211x",
+        "x111111111x",
+        "xx1111111xx"
+      ],
+      "player_spawns": [[3, 9], [4, 9], [5, 9], [6, 9]],
+      "enemies": [
+        {"id": "mistwarden_ghal", "pos": [5, 4], "level": 5},
+        {"id": "cinder_wisp", "pos": [3, 3], "level": 4},
+        {"id": "cinder_wisp", "pos": [7, 3], "level": 4},
+        {"id": "bog_shaman", "pos": [5, 2], "level": 5}
+      ],
+      "rewards": {"first_clear_glints": 500, "replay_glints": 60, "xp": 140},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 10}, {"type": "no_ko"}]
+    }
+  }
+}
