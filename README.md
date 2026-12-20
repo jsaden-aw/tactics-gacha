@@ -4,6 +4,15 @@ Private turn-based tactics + character-collecting game for friends. Godot 4.3, F
 In-game currency only — no real money anywhere.
 
 - Design doc: [docs/DESIGN.md](docs/DESIGN.md)
+- Hosting the web build on the Windows VPS: [deploy/README.md](deploy/README.md)
+- Every push to `main` runs the tests and publishes a fresh web build to the `web-build` branch.
+
+## Play locally / edit
+
+Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (standard, not .NET),
+open `project.godot`, press F5. Controls: tap/click a blue tile to move, pick a skill, tap a red
+tile to aim, tap again (or Confirm) to cast. Drag to pan, pinch/scroll to zoom, ↺/↻ (or Q/E) to
+rotate, Space = end turn. "Auto" lets the AI play the current Lantern's turn.
 
 ## Layout
 
@@ -14,6 +23,8 @@ In-game currency only — no real money anywhere.
 | `scripts/ui/`, `scenes/` | Screens and the 3D battle view |
 | `tests/` | Automated tests (`test_*.gd`) |
 | `tools/simulate.gd` | AI-vs-AI fight simulations + kindle odds simulation |
+| `tools/gen_placeholder_art.py` | Regenerates the placeholder sprites in `assets/sprites/` (replace any PNG with real art, same name) |
+| `deploy/` | VPS hosting guide, IIS `web.config`, update script |
 
 ## Running tests and simulations (headless)
 

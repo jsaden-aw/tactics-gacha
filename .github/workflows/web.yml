@@ -1,0 +1,62 @@
+name: web-build
+# Exports the web build on every push to main and publishes it to the `web-build` branch
+# (one orphan commit, force-pushed, so the repo doesn't grow). The VPS pulls that branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: web-build
+  cancel-in-progress: true
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.3-stable
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Godot + web templates
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-cache
+          key: godot-${{ env.GODOT_VERSION }}-web
+      - name: Download Godot + web templates
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-cache && cd ~/godot-cache
+          curl -sSL -o godot.zip https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          unzip -q godot.zip && mv Godot_v${GODOT_VERSION}_linux.x86_64 godot && rm godot.zip
+          curl -sSL -o t.tpz https://github.com/godotengine/godot/releases/download/$GODOT_VERSION/Godot_v${GODOT_VERSION}_export_templates.tpz
+          unzip -q t.tpz 'templates/web_nothreads_*' 'templates/version.txt' && rm t.tpz
+      - name: Install
+        run: |
+          sudo cp ~/godot-cache/godot /usr/local/bin/godot
+          dir=~/.local/share/godot/export_templates/${GODOT_VERSION/-/.}
+          mkdir -p "$dir" && cp ~/godot-cache/templates/* "$dir/"
+      - name: Test
+        run: tools/test.sh
+      - name: Export web
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --import >/dev/null 2>&1 || true
+          godot --headless --path . --export-release "Web" build/web/index.html
+          test -s build/web/index.wasm && test -s build/web/index.pck
+          cp deploy/web.config build/web/
+          echo "${GITHUB_SHA::7} $(date -u +%FT%TZ)" > build/web/version.txt
+      - name: Publish to web-build branch
+        run: |
+          cd build/web
+          git init -q -b web-build
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Web build of ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" web-build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: driftlight-web
+          path: build/web
+          retention-days: 14
