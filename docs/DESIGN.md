@@ -144,8 +144,9 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 
 - **Mainly single player.** The campaign, pulls and progression are solo.
 - **Co-op dungeons and raids with friends. No PvP.**
-- Proposed: each player brings **2 Lanterns** into co-op (2 friends = squad of 4; a 4-player raid
-  = 8 Lanterns vs. a big boss). Each player controls their own Lanterns; turn order is shared.
+- **Co-op fights are bigger: up to 8 Lanterns in total**, on larger maps with more enemies
+  (and big bosses in raids). The 8 slots are split between the players: 2 players bring 4 each,
+  4 players bring 2 each. Each player controls their own Lanterns; turn order is shared.
 - Needs a small online server. Plan: run it on the Windows VPS next to the Discord bot (accounts
   could log in with Discord). Single player keeps working offline.
 - Co-op rewards: dungeon/raid-only materials and Glints, so it's worth playing together but never
@@ -180,5 +181,5 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 | Look | FFT-style 2.5D (3D height terrain, 2D pixel sprites, rotating isometric camera) |
 | Mood | Dusk / relaxed evening |
 | Multiplayer | Single player first, co-op dungeons/raids later, no PvP |
-| Party size | 4 Lanterns in single player; proposed 2 per player in co-op |
+| Party size | Up to 4 Lanterns in single player; up to 8 in co-op dungeons/raids (bigger maps), split between players |
 | Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 200, first clears 300, replays 40), 20 free at start |
