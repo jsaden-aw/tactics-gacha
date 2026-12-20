@@ -1,0 +1,59 @@
+extends Control
+## Stage select.
+
+
+func _ready() -> void:
+	UIKit.setup_root(self)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	add_child(UIKit.margin(v, 20))
+
+	var top := HBoxContainer.new()
+	top.add_child(UIKit.button("< Back", func(): Game.goto("res://scenes/main.tscn"), 130, 56))
+	var t := UIKit.label("  Chapter 1 — The Ferry Isles", 32, UIKit.ACCENT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(UIKit.button("Edit team", func(): Game.goto("res://scenes/roster.tscn"), 170, 56))
+	v.add_child(top)
+
+	var team_names := []
+	for m in Game.profile.party():
+		team_names.append("%s Lv%d" % [DataDB.unit_def(m.id).name, m.level])
+	v.add_child(UIKit.label("Team: " + ", ".join(team_names), 18, UIKit.MUTED))
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 10)
+	scroll.add_child(list)
+	v.add_child(scroll)
+
+	for sid in DataDB.stage_order():
+		var st: Dictionary = DataDB.stages()[sid]
+		var unlocked := Game.profile.is_unlocked(sid)
+		var stars := int(Game.profile.cleared.get(sid, 0))
+		var txt := "%s%s   ·   Recommended Lv %d   ·   %s" % [
+			st.name, "  [BOSS]" if st.get("boss", false) else "", int(st.recommended_level),
+			("★".repeat(stars) + "☆".repeat(3 - stars)) if unlocked else "Locked"]
+		var b := UIKit.button(txt, _start.bind(sid), 0, 76)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.disabled = not unlocked
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list.add_child(b)
+		var intro := UIKit.label("     " + String(st.get("intro", "")) + "   Objectives: win · within %d rounds · no Lantern falls" % _rounds(st), 16, UIKit.MUTED)
+		intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		list.add_child(intro)
+
+
+func _rounds(st: Dictionary) -> int:
+	for o in st.get("objectives", []):
+		if o.type == "rounds_max":
+			return int(o.value)
+	return 0
+
+
+func _start(sid: String) -> void:
+	Game.selected_stage = sid
+	Game.goto("res://scenes/battle.tscn")

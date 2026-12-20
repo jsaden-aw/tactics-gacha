@@ -26,6 +26,10 @@ window/handheld/orientation=4
 pointing/emulate_touch_from_mouse=false
 pointing/emulate_mouse_from_touch=true
 
+[gui]
+
+theme/custom_font="res://assets/fonts/DejaVuSans-Bold.ttf"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
