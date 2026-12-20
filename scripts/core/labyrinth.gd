@@ -139,6 +139,17 @@ func danger_level() -> int:
 	return 0
 
 
+## The enemy group for FOE i: the FOE itself first, then its escort (labyrinth.json foes[].escort).
+func foe_enemies(i: int) -> Array:
+	var f: Dictionary = foes[i]
+	var out := [{"id": f.id, "level": int(f.level)}]
+	var defs: Array = data.get("foes", [])
+	if i < defs.size():
+		for e in defs[i].get("escort", []):
+			out.append({"id": e.id, "level": int(e.level)})
+	return out
+
+
 func roll_encounter() -> Array:
 	var groups: Array = data.get("encounters", [])
 	var total := 0

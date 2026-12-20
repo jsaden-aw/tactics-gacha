@@ -32,6 +32,7 @@ var resist: Dictionary = {}
 var skills: Array[String] = []
 # talent effects (see data/talents.json)
 var talents: Dictionary = {}
+var gear: Dictionary = {}        # slot -> item id (data/gear.json)
 var dmg_bonus := 0.0
 var heal_bonus := 0.0
 var back_bonus := 0.0
@@ -47,7 +48,7 @@ var cooldowns: Dictionary = {}   # skill_id -> turns left
 var statuses: Array = []         # [{id, value, duration}]
 
 
-static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int = Team.PLAYER, p_talents: Dictionary = {}) -> BattleUnit:
+static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int = Team.PLAYER, p_talents: Dictionary = {}, p_gear: Dictionary = {}) -> BattleUnit:
 	var d := DataDB.unit_def(id)
 	assert(not d.is_empty(), "Unknown unit id: %s" % id)
 	var growth: Dictionary = DataDB.config().get("growth", {})
@@ -63,13 +64,27 @@ static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int 
 	u.color = Color.from_string(d.get("color", "#ffffff"), Color.WHITE)
 	u.level = p_level
 	u.echo = p_echo
-	var mult := (1.0 + float(growth.get("per_level", 0.05)) * (p_level - 1)) \
+	var per_level := float(growth.get("per_level", 0.05))
+	var hp_mult := 1.0
+	var pow_mult := 1.0
+	var def_mult := 1.0
+	# Power only nudges damage (see Rules.damage_multiplier), so levels also add damage directly.
+	u.dmg_bonus = float(growth.get("damage_per_level", 0.0)) * (p_level - 1)
+	if p_team == Team.ENEMY:
+		# Monsters scale harder than Lanterns (config.enemy_scaling) so gear and talents matter.
+		var es: Dictionary = DataDB.config().get("enemy_scaling", {})
+		per_level = float(es.get("per_level", per_level))
+		hp_mult = float(es.get("hp", 1.0))
+		pow_mult = float(es.get("power", 1.0))
+		def_mult = float(es.get("defense", 1.0))
+		u.dmg_bonus += float(es.get("damage", 1.0)) - 1.0
+	var mult := (1.0 + per_level * (p_level - 1)) \
 		* (1.0 + float(growth.get("per_echo", 0.04)) * p_echo)
 	var s: Dictionary = d.get("stats", {})
-	u.max_hp = int(round(float(s.get("hp", 50)) * mult))
+	u.max_hp = int(round(float(s.get("hp", 50)) * mult * hp_mult))
 	u.hp = u.max_hp
-	u.power = int(round(float(s.get("power", 10)) * mult))
-	u.defense = int(round(float(s.get("defense", 10)) * mult))
+	u.power = int(round(float(s.get("power", 10)) * mult * pow_mult))
+	u.defense = int(round(float(s.get("defense", 10)) * mult * def_mult))
 	u.base_ap = int(s.get("ap", 6))
 	u.base_mp = int(s.get("mp", 3))
 	u.ap = u.base_ap
@@ -81,14 +96,19 @@ static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int 
 		u.resist[k] = float(d["resist"][k])
 	for sk in d.get("skills", []):
 		u.skills.append(String(sk))
-	if not p_talents.is_empty():
-		u.apply_talents(p_talents)
+	if not p_talents.is_empty() or not p_gear.is_empty():
+		u.apply_talents(p_talents, p_gear)
 	return u
 
 
-func apply_talents(p_talents: Dictionary) -> void:
+## Applies talent and gear bonuses (both use the same effect keys).
+func apply_talents(p_talents: Dictionary, p_gear: Dictionary = {}) -> void:
 	talents = p_talents.duplicate()
+	gear = p_gear.duplicate()
 	var e := Talents.effects(cls, talents)
+	var ge := Gear.effects(gear)
+	for k in ge:
+		e[k] = e.get(k, 0) + ge[k]
 	max_hp = int(round(max_hp * (1.0 + e.get("hp_pct", 0) / 100.0)))
 	hp = max_hp
 	power += int(e.get("power", 0))
@@ -100,7 +120,7 @@ func apply_talents(p_talents: Dictionary) -> void:
 	crit += int(e.get("crit", 0))
 	initiative += int(e.get("initiative", 0))
 	jump += int(e.get("jump", 0))
-	dmg_bonus = e.get("dmg_pct", 0) / 100.0
+	dmg_bonus += e.get("dmg_pct", 0) / 100.0
 	heal_bonus = e.get("heal_pct", 0) / 100.0
 	back_bonus = e.get("back_pct", 0) / 100.0
 	lifesteal = e.get("lifesteal_pct", 0) / 100.0

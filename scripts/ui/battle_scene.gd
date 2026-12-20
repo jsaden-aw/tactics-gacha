@@ -961,6 +961,8 @@ func _show_result() -> void:
 		lines.append("★".repeat(r.stars) + "☆".repeat(3 - r.stars) + "   (rounds: %d, fallen: %d)" % [battle.round_num, kos])
 	lines.append("+%d Glints%s%s   ·   +%d Gold" % [r.glints, "  (first clear!)" if r.first_clear else "", "  (+daily bonus)" if r.get("daily", false) else "", int(r.get("gold", 0))])
 	lines.append("+%d XP to each deployed Lantern" % r.xp)
+	for g in r.get("gear", []):
+		lines.append("First-clear reward: " + Gear.describe(g))
 	for id in r.levels:
 		lines.append("%s reached Lv %d!" % [DataDB.unit_def(id).name, int(Game.profile.owned[id].level)])
 	if r.account_level_up:
@@ -985,7 +987,7 @@ func _show_lab_result() -> void:
 		for u in battle.units:
 			if u.team == BattleUnit.Team.PLAYER and u.is_alive():
 				survivors.append(u.def_id)
-		var r := p.grant_encounter_rewards(encounter.enemies, survivors, Game.rng)
+		var r := p.grant_encounter_rewards(encounter.enemies, survivors, Game.rng, String(encounter.get("floor", "")))
 		lines.append("+%d XP to each Lantern still standing" % r.xp)
 		lines.append("+%d Gold   ·   +%d Glints" % [r.gold, r.glints])
 		var drops := []
@@ -993,6 +995,8 @@ func _show_lab_result() -> void:
 			drops.append("%d× %s" % [int(r.drops[item]), PlayerProfile.item_def(item).get("name", item)])
 		if not drops.is_empty():
 			lines.append("Found: " + ", ".join(drops) + "  (in your bag until you get back to town)")
+		for g in r.gear:
+			lines.append("%s DROP!  %s  (in your bag)" % [Gear.rarity_name(g).to_upper(), Gear.describe(g)])
 		for id in r.levels:
 			lines.append("%s reached Lv %d!" % [DataDB.unit_def(id).name, int(p.owned[id].level)])
 		if foe_i >= 0 and lab != null:
@@ -1010,13 +1014,15 @@ func _show_lab_result() -> void:
 	else:
 		title = "Your party fell..."
 		col = Color("#ff8080")
-		var haul := Game.end_dive(false)
-		lines.append("Rescued and carried back to Lantern Harbor. Rest at the Inn.")
+		var res := Game.end_dive(false)
+		lines.append("Harbor rescuers carried you home and took %d Gold for the trouble. Rest at the Inn." % int(res.gold_lost))
 		var lost := []
-		for item in haul:
-			lost.append("%d× %s" % [int(haul[item]), PlayerProfile.item_def(item).get("name", item)])
+		for item in res.gear:
+			lost.append("%d× %s" % [int(res.gear[item]), Gear.display_name(item)])
+		for item in res.haul:
+			lost.append("%d× %s" % [int(res.haul[item]), PlayerProfile.item_def(item).get("name", item)])
 		if not lost.is_empty():
-			lines.append("Lost on this dive: " + ", ".join(lost))
+			lines.append("Your bag was lost: " + ", ".join(lost))
 		next_scene = "res://scenes/main.tscn"
 	if lab != null and not p.expedition.is_empty():
 		Game.lab_save_state()

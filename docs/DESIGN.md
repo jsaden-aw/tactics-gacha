@@ -198,6 +198,30 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
   damage, average/best hit, crits, kills, healing, shields, statuses). Burn damage is credited to
   whoever applied it.
 
+## 5e. Gear, difficulty, wipes, duplicates (decided)
+
+- **Gear** (`data/gear.json`): 3 slots per Lantern: weapon, armor, charm. Some pieces are
+  class-only. Same effect keys as talents.
+  - **Common:** sold at the Market (Gear tab), 120–800 Gold.
+  - **Rare:** ~3–4% chance per won labyrinth fight (random from the floor's pool), and story first clears.
+  - **Epic:** FOE drops (20–25% each per kill) and the Ghal boss (first clear and a 15% drop).
+  - Gear found on a dive sits in the bag and is **lost on a wipe**. Spare gear sells for 25% of its value.
+- **Harder, slower** (tuned with `tools/sim_lab.gd`):
+  - Monsters get +30% HP and +30% damage.
+  - Everyone gets +8% stats and +3% damage per level.
+  - Encounters are 3 monsters on B1 and 3–4 on B2. FOEs bring escorts.
+  - XP to level = 100 + 40·L + 4·L².
+  - Rewards cut: fewer Glints and Gold per fight, replays 15–25 Glints, daily win 100.
+  - Targets for a 4-hero team: B1 at level 1 costs ~20% team HP per fight (≈3 fights per trip).
+    The B1 FOE needs ~level 7–8 plus gear, and the B2 FOE ~level 10–12.
+  - Recommended story levels: 1 / 5 / 9.
+- **Inn costs Gold** (4 per level per hurt Lantern, +6 per level if fallen). It's free if you can't pay, so you can never get stuck.
+- **Party wipe:** carried back to town, the bag is lost (materials and gear), and the rescuers take 10% of your Gold.
+- **Duplicates:** each copy is +1 echo (max 5): +4% stats **and +1 talent point**. After echo 5,
+  copies become Shards; 300 Shards buy a standard 5★ of your choice.
+- **Story Isles:** hand-made fights with story, 3-star goals and one-time first-clear rewards
+  (Glints and gear). They're the boss fights; the labyrinth is the grind.
+
 ## 6. First playable slice (what gets built first)
 
 1. **Main menu:** Campaign, Kindle (summon), Roster, Team.
@@ -230,5 +254,6 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 | Party size | Up to 4 Lanterns in single player; up to 8 in co-op dungeons/raids (bigger maps), split between players |
 | Structure | Etrian Odyssey-style: menu town + first-person grid labyrinth with auto-map, FOEs, random encounters; fights are the 2.5D tactics battles. Grinding is intended |
 | Currencies | Glints for summons; Gold (fights, selling) for shop and talent resets |
-| Customization | Talent trees per class, reset for Gold |
-| Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 200, first clears 300, replays 40), 20 free at start |
+| Customization | Talent trees per class (reset for Gold; +1 point per echo) and gear (Market commons, rare monster drops, epic FOE/boss drops) |
+| Difficulty | Harder and grindier (see 5e); Inn costs Gold; a wipe loses the bag and 10% Gold |
+| Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 100, first clears 300–500, replays 15–25, 1 per labyrinth fight), 20 free at start |

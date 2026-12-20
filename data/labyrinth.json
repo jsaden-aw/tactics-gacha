@@ -1,5 +1,5 @@
 {
-  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you. chests: contents by [x, y]. arena: colors + height variety for generated battle maps.",
+  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you; escort = monsters that fight alongside the FOE. chests: contents by [x, y] (glints, item + count, or gear). rare_drops: chance per won fight to find one random rare gear piece from pool (data/gear.json). arena: colors + height variety for generated battle maps.",
   "order": ["b1", "b2"],
   "floors": {
     "b1": {
@@ -21,14 +21,16 @@
       ],
       "danger": [5, 12],
       "encounters": [
-        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "mist_hound", "level": 2}]},
-        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "hollow_archer", "level": 2}]},
-        {"weight": 2, "enemies": [{"id": "cinder_wisp", "level": 2}, {"id": "cinder_wisp", "level": 1}]},
-        {"weight": 1, "enemies": [{"id": "shard_golem", "level": 2}, {"id": "mist_hound", "level": 1}]}
+        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "mist_hound", "level": 2}, {"id": "mist_hound", "level": 1}]},
+        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "hollow_archer", "level": 2}, {"id": "hollow_archer", "level": 1}]},
+        {"weight": 2, "enemies": [{"id": "cinder_wisp", "level": 2}, {"id": "cinder_wisp", "level": 2}, {"id": "mist_hound", "level": 1}]},
+        {"weight": 1, "enemies": [{"id": "shard_golem", "level": 2}, {"id": "mist_hound", "level": 2}, {"id": "bog_shaman", "level": 1}]}
       ],
       "foes": [
-        {"id": "hush_stalker", "level": 4, "path": [[2, 11], [11, 11]], "chase": 4}
+        {"id": "hush_stalker", "level": 9, "path": [[2, 11], [11, 11]], "chase": 4,
+         "escort": [{"id": "mist_hound", "level": 6}, {"id": "mist_hound", "level": 6}]}
       ],
+      "rare_drops": {"chance": 0.03, "pool": ["houndfang_blade", "hollow_longbow", "golemheart_maul", "cinder_rod", "bog_reliquary", "wind_feather"]},
       "chests": {
         "3,3": {"glints": 150},
         "5,9": {"item": "sunken_coin", "count": 2}
@@ -54,13 +56,15 @@
       ],
       "danger": [6, 13],
       "encounters": [
-        {"weight": 3, "enemies": [{"id": "hollow_archer", "level": 4}, {"id": "hollow_archer", "level": 3}, {"id": "bog_shaman", "level": 3}]},
-        {"weight": 2, "enemies": [{"id": "shard_golem", "level": 4}, {"id": "cinder_wisp", "level": 3}, {"id": "cinder_wisp", "level": 3}]},
-        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 4}, {"id": "mist_hound", "level": 3}, {"id": "mist_hound", "level": 3}]}
+        {"weight": 3, "enemies": [{"id": "hollow_archer", "level": 5}, {"id": "hollow_archer", "level": 4}, {"id": "bog_shaman", "level": 4}, {"id": "mist_hound", "level": 4}]},
+        {"weight": 2, "enemies": [{"id": "shard_golem", "level": 5}, {"id": "cinder_wisp", "level": 4}, {"id": "cinder_wisp", "level": 4}]},
+        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 5}, {"id": "mist_hound", "level": 4}, {"id": "mist_hound", "level": 4}, {"id": "hollow_archer", "level": 4}]}
       ],
       "foes": [
-        {"id": "archive_warden", "level": 6, "path": [[7, 3], [7, 5], [11, 5]], "chase": 4}
+        {"id": "archive_warden", "level": 14, "path": [[7, 3], [7, 5], [11, 5]], "chase": 4,
+         "escort": [{"id": "bog_shaman", "level": 10}, {"id": "hollow_archer", "level": 10}, {"id": "hollow_archer", "level": 10}]}
       ],
+      "rare_drops": {"chance": 0.04, "pool": ["houndfang_blade", "hollow_longbow", "golemheart_maul", "cinder_rod", "bog_reliquary", "shardplate", "shadeleather", "archivist_robe", "wind_feather", "deep_coin"]},
       "chests": {
         "13,1": {"item": "archive_page", "count": 3},
         "1,11": {"item": "sunken_coin", "count": 4}
@@ -68,5 +72,5 @@
       "arena": {"top": "#4f6b78", "side": "#2c3e4a", "bg": "#111a26", "max_height": 3}
     }
   },
-  "rewards": {"xp_per_enemy_level": 10, "glints_per_enemy": 3, "gold_per_enemy_level": 6, "spring_heal": 0.4}
+  "rewards": {"xp_per_enemy_level": 8, "glints_per_enemy": 1, "gold_per_enemy_level": 4, "spring_heal": 0.4}
 }

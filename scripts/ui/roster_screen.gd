@@ -110,8 +110,13 @@ func _show_detail() -> void:
 	if owned:
 		var o: Dictionary = Game.profile.owned[_selected]
 		lines.append("XP %d / %d to next level" % [int(o.xp), PlayerProfile.xp_to_next(int(o.level))])
+		var eq := Game.profile.equipped(_selected)
+		var gl := []
+		for slot in Gear.slots():
+			gl.append("%s: %s" % [String(slot).capitalize(), Gear.display_name(eq[slot]) if eq.has(slot) else "—"])
+		lines.append("Gear: " + "   ".join(gl))
 		var t := Game.profile.talents_of(_selected)
-		var left := Talents.points_total(int(o.level)) - Talents.points_spent(t)
+		var left := Talents.points_total(int(o.level), int(o.echo)) - Talents.points_spent(t)
 		lines.append("Talents: %s%s" % [Talents.describe_effects(Talents.effects(String(d["class"]), t)) if not t.is_empty() else "none",
 			"   (%d point%s to spend!)" % [left, "" if left == 1 else "s"] if left > 0 else ""])
 	var res := []
@@ -132,6 +137,7 @@ func _show_detail() -> void:
 			_refresh(), 200, 56)
 		tb.disabled = (in_team and Game.profile.team.size() <= 1) or (not in_team and Game.profile.team.size() >= int(PlayerProfile.eco().party_size))
 		_detail_btns.add_child(tb)
+		_detail_btns.add_child(UIKit.button("Gear", _gear_popup, 120, 56))
 		_detail_btns.add_child(UIKit.button("Talents", func():
 			Game.selected_char = _selected
 			Game.goto("res://scenes/talents.tscn"), 160, 56))
@@ -143,3 +149,75 @@ func _show_detail() -> void:
 			_refresh(), 0, 50)
 		b.disabled = Game.profile.shards < price
 		_detail_btns.add_child(b)
+
+
+# ---------------------------------------------------------------- gear
+
+var _gear_layer: Control
+
+
+func _gear_popup() -> void:
+	if _gear_layer != null:
+		_gear_layer.queue_free()
+	var p := Game.profile
+	var id := _selected
+	var cls: String = DataDB.unit_def(id)["class"]
+	_gear_layer = ColorRect.new()
+	(_gear_layer as ColorRect).color = Color(0, 0, 0, 0.65)
+	_gear_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_gear_layer)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gear_layer.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(UIKit.margin(v, 18))
+	var top := HBoxContainer.new()
+	var t := UIKit.label("%s's gear" % DataDB.unit_def(id).name, 26, UIKit.ACCENT)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(t)
+	top.add_child(UIKit.button("Close", func():
+		_gear_layer.queue_free()
+		_gear_layer = null
+		_refresh(), 110, 50))
+	v.add_child(top)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(880, 430)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	v.add_child(scroll)
+	var eq := p.equipped(id)
+	for slot in Gear.slots():
+		list.add_child(UIKit.label(String(slot).capitalize(), 20, UIKit.ACCENT))
+		if eq.has(slot):
+			var row := HBoxContainer.new()
+			var l := UIKit.label("Wearing: " + Gear.describe(eq[slot]), 16, Gear.rarity_color(eq[slot]))
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(700, 0)
+			row.add_child(l)
+			row.add_child(UIKit.button("Remove", func():
+				p.unequip(id, slot)
+				Game.save()
+				_gear_popup(), 120, 46))
+			list.add_child(row)
+		var any := false
+		for item in p.gear:
+			if Gear.item(item).get("slot", "") != slot or not Gear.can_wear(cls, item):
+				continue
+			any = true
+			var row := HBoxContainer.new()
+			var l := UIKit.label("%s   (×%d)" % [Gear.describe(item), int(p.gear[item])], 16, Gear.rarity_color(item))
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size = Vector2(700, 0)
+			row.add_child(l)
+			row.add_child(UIKit.button("Equip", func():
+				p.equip(id, item)
+				Game.save()
+				_gear_popup(), 120, 46))
+			list.add_child(row)
+		if not any:
+			list.add_child(UIKit.label("No spare %s this Lantern can use. Buy at the Market or find it in the Labyrinth." % slot, 15, UIKit.MUTED))

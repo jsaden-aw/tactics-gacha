@@ -18,8 +18,9 @@ static func find(cls: String, talent_id: String) -> Dictionary:
 	return {}
 
 
-static func points_total(level: int) -> int:
-	return level / maxi(1, int(cfg().get("points_every_levels", 2)))
+## 1 point every points_every_levels levels, plus points_per_echo for each duplicate (echo rank).
+static func points_total(level: int, echo: int = 0) -> int:
+	return level / maxi(1, int(cfg().get("points_every_levels", 2))) + echo * int(cfg().get("points_per_echo", 1))
 
 
 static func points_spent(talents: Dictionary) -> int:
@@ -35,14 +36,14 @@ static func tier_requirement(tier: int) -> int:
 
 
 ## "" if the next rank can be learned, else the reason.
-static func can_learn(cls: String, level: int, talents: Dictionary, talent_id: String) -> String:
+static func can_learn(cls: String, level: int, talents: Dictionary, talent_id: String, echo: int = 0) -> String:
 	var t := find(cls, talent_id)
 	if t.is_empty():
 		return "unknown talent"
 	if int(talents.get(talent_id, 0)) >= int(t.get("max", 1)):
 		return "already at max rank"
-	if points_spent(talents) >= points_total(level):
-		return "no talent points left (1 every %d levels)" % int(cfg().get("points_every_levels", 2))
+	if points_spent(talents) >= points_total(level, echo):
+		return "no talent points left (1 every %d levels, +1 per echo)" % int(cfg().get("points_every_levels", 2))
 	var need := tier_requirement(int(t.get("tier", 1)))
 	if points_spent(talents) < need:
 		return "spend %d points in this tree first" % need

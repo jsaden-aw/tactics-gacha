@@ -1,6 +1,7 @@
 {
-  "_doc": "Talent trees per class. A Lantern gets 1 point every points_every_levels levels. Tiers unlock after spending tier_requirements[tier-1] points in the tree. per_rank effects are multiplied by the rank. Effect keys: hp_pct, power, defense, mp, ap, crit, initiative, jump (stats); dmg_pct (all damage dealt %), heal_pct (healing and shields %), range (+max range of skills that reach 2+), start_shield (shield at battle start), regen (HP healed at turn start), status_dur (+turns on burn/slow/root/weaken you apply), back_pct (extra % when hitting from behind), lifesteal_pct (% of damage dealt healed back). Reset costs Gold: base + per_point x points spent.",
+  "_doc": "Talent trees per class. A Lantern gets 1 point every points_every_levels levels, plus points_per_echo per echo rank (duplicate kindle). Tiers unlock after spending tier_requirements[tier-1] points in the tree. per_rank effects are multiplied by the rank. Effect keys: hp_pct, power, defense, mp, ap, crit, initiative, jump (stats); dmg_pct (all damage dealt %), heal_pct (healing and shields %), range (+max range of skills that reach 2+), start_shield (shield at battle start), regen (HP healed at turn start), status_dur (+turns on burn/slow/root/weaken you apply), back_pct (extra % when hitting from behind), lifesteal_pct (% of damage dealt healed back). Reset costs Gold: base + per_point x points spent.",
   "points_every_levels": 2,
+  "points_per_echo": 1,
   "tier_requirements": [0, 3, 6],
   "reset_cost": {"base": 100, "per_point": 25},
   "trees": {

@@ -151,8 +151,9 @@ func test_profile_haul_hp_inn_and_market() -> void:
 	rng.seed = 1
 	p.start_dive("b1")
 	var res := p.grant_encounter_rewards([{"id": "shard_golem", "level": 3}], ["tamsin_reed"], rng)
-	assert_eq(res.xp, 30)
-	assert_eq(res.gold, 18, "gold per enemy level")
+	var rc := Labyrinth.rewards_cfg()
+	assert_eq(res.xp, 3 * int(rc.xp_per_enemy_level))
+	assert_eq(res.gold, 3 * int(rc.gold_per_enemy_level), "gold per enemy level")
 	assert_true(p.materials.is_empty(), "drops go to the dive haul first")
 	p.expedition.haul["mist_fur"] = 2
 	var g := p.gold
@@ -162,14 +163,26 @@ func test_profile_haul_hp_inn_and_market() -> void:
 	assert_eq(p.gold, g + 12, "selling pays Gold")
 	p.start_dive("b1")
 	p.add_material("hush_core", 1, true)
-	p.end_dive(false)
+	p.gold = 1000
+	var wipe := p.end_dive(false)
 	assert_false(p.materials.has("hush_core"), "haul lost on wipe")
+	assert_eq(int(wipe.gold_lost), int(1000 * float(PlayerProfile.eco().wipe_gold_loss)), "rescuers take a cut")
+	assert_eq(p.gold, 1000 - int(wipe.gold_lost))
 	p.hp["tamsin_reed"] = 0
 	assert_eq(p.alive_team_count(), 2)
 	p.heal_team_fraction(0.5)
 	assert_eq(p.current_hp("tamsin_reed"), 0, "springs don't revive")
-	p.inn_rest()
+	var cost := p.inn_cost()
+	assert_true(cost > 0, "inn costs gold when someone is hurt")
+	var before := p.gold
+	assert_eq(p.inn_rest(), cost)
+	assert_eq(p.gold, before - cost)
 	assert_eq(p.current_hp("tamsin_reed"), p.max_hp_of("tamsin_reed"))
+	assert_eq(p.inn_cost(), 0, "nothing to pay when rested")
+	p.hp["tamsin_reed"] = 0
+	p.gold = 0
+	p.inn_rest()
+	assert_eq(p.current_hp("tamsin_reed"), p.max_hp_of("tamsin_reed"), "free if you're broke: no soft-lock")
 
 
 func test_profile_lab_state_saves() -> void:

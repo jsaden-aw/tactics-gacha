@@ -56,7 +56,7 @@ func _refresh() -> void:
 	var p := Game.profile
 	var o: Dictionary = p.owned[_id]
 	var t := p.talents_of(_id)
-	var total := Talents.points_total(int(o.level))
+	var total := Talents.points_total(int(o.level), int(o.echo))
 	var spent := Talents.points_spent(t)
 	_header.text = "  %s — %s talents   ·   Lv %d   ·   points %d / %d   ·   %d Gold" % [
 		DataDB.unit_def(_id).name, _cls.capitalize(), int(o.level), total - spent, total, p.gold]
@@ -116,7 +116,7 @@ func _show_info() -> void:
 		var rank := int(t.get(_selected, 0))
 		lines.append("%s  (tier %d, rank %d / %d)" % [tal.name, int(tal.tier), rank, int(tal.max)])
 		lines.append(String(tal.desc))
-		var why := Talents.can_learn(_cls, int(p.owned[_id].level), t, _selected)
+		var why := Talents.can_learn(_cls, int(p.owned[_id].level), t, _selected, int(p.owned[_id].echo))
 		_learn_btn.disabled = why != ""
 		_learn_btn.text = "Learn rank %d" % (rank + 1) if why == "" else "Can't learn: " + why
 	lines.append("")

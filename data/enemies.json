@@ -1,5 +1,5 @@
 {
-  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing). drops: materials (data/items.json) with a chance per kill. foe: true = roaming labyrinth FOE.",
+  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing). drops: materials (data/items.json) with a chance per kill. foe: true = roaming labyrinth FOE. gear_drops: equipment (data/gear.json) with a chance per kill (FOEs and bosses drop epics).",
   "enemies": {
     "mist_hound": {
       "name": "Mist Hound", "class": "striker", "element": "gale", "ai": "default",
@@ -47,23 +47,26 @@
       "resist": {"umbral": 30, "radiant": -20},
       "skills": ["hush_blade", "mist_wave"],
       "color": "#2e2a3f",
-      "drops": [{"item": "hush_core", "chance": 1.0}]
+      "drops": [{"item": "hush_core", "chance": 1.0}],
+      "gear_drops": [{"item": "mistblade", "chance": 0.15}]
     },
     "hush_stalker": {
       "name": "Hush Stalker", "class": "striker", "element": "umbral", "ai": "default", "foe": true,
-      "stats": {"hp": 200, "ap": 7, "mp": 4, "power": 24, "defense": 18, "initiative": 13, "jump": 2, "crit": 10},
+      "stats": {"hp": 320, "ap": 7, "mp": 4, "power": 26, "defense": 20, "initiative": 13, "jump": 2, "crit": 10},
       "resist": {"umbral": 25, "radiant": -25},
       "skills": ["stalker_claw", "mist_wave"],
       "color": "#3b2f5c",
-      "drops": [{"item": "hush_core", "chance": 1.0}]
+      "drops": [{"item": "hush_core", "chance": 1.0}],
+      "gear_drops": [{"item": "stalker_fang", "chance": 0.25}, {"item": "hushveil_cloak", "chance": 0.25}]
     },
     "archive_warden": {
       "name": "Archive Warden", "class": "vanguard", "element": "tide", "ai": "default", "foe": true,
-      "stats": {"hp": 260, "ap": 7, "mp": 3, "power": 22, "defense": 26, "initiative": 9, "jump": 1, "crit": 5},
+      "stats": {"hp": 420, "ap": 7, "mp": 3, "power": 24, "defense": 28, "initiative": 9, "jump": 1, "crit": 5},
       "resist": {"tide": 30, "stone": -20},
       "skills": ["golem_slam", "tidal_crash"],
       "color": "#2a5068",
-      "drops": [{"item": "hush_core", "chance": 1.0}, {"item": "drowned_crown", "chance": 0.25}]
+      "drops": [{"item": "hush_core", "chance": 1.0}, {"item": "drowned_crown", "chance": 0.25}],
+      "gear_drops": [{"item": "tide_crown", "chance": 0.2}, {"item": "wardens_bulwark", "chance": 0.25}]
     }
   }
 }

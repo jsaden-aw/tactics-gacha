@@ -35,7 +35,8 @@ func test_damage_and_range_talents_apply_in_battle() -> void:
 	var plain := BattleUnit.from_def("corvin_ashby", 10)
 	var m1 := Rules.damage_multiplier(plain, Vector2i(0, 0), 1, e, 1, "gale")
 	var m2 := Rules.damage_multiplier(a, Vector2i(0, 0), 1, e, 1, "gale")
-	assert_near(m2.mult / m1.mult, 1.16, 0.001, "Deadeye +16%")
+	var lvl_bonus := plain.dmg_bonus   # damage from levels (growth.damage_per_level); talents add on top
+	assert_near(m2.mult / m1.mult, (1.0 + lvl_bonus + 0.16) / (1.0 + lvl_bonus), 0.001, "Deadeye +16%")
 
 
 func test_start_shield_and_regen() -> void:

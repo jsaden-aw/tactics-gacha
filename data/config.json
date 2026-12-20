@@ -20,6 +20,14 @@
     "unit_height": 1.6,
     "max_rounds": 40
   },
+  "enemy_scaling": {
+    "_doc": "Monsters only. hp/power/defense multiply their data stats; damage multiplies all damage they deal; per_level replaces growth.per_level for them.",
+    "hp": 1.3,
+    "power": 1.0,
+    "defense": 1.0,
+    "damage": 1.3,
+    "per_level": 0.08
+  },
   "elements": {
     "_doc": "Each element beats the ones listed after it.",
     "tide": ["flame"],
@@ -30,24 +38,29 @@
     "umbral": ["radiant"]
   },
   "growth": {
-    "per_level": 0.05,
+    "per_level": 0.08,
+    "damage_per_level": 0.03,
     "per_echo": 0.04,
     "max_level": 40,
     "max_echo": 5,
-    "xp_base": 60,
-    "xp_per_level": 30
+    "_xp_doc": "XP to go from level L to L+1 = xp_base + xp_per_level*L + xp_per_level_sq*L*L",
+    "xp_base": 100,
+    "xp_per_level": 40,
+    "xp_per_level_sq": 4
   },
   "economy": {
     "starting_glints": 2000,
     "starting_gold": 200,
-    "story_gold_per_xp": 1.0,
+    "story_gold_per_xp": 0.5,
     "starting_roster": ["tamsin_reed", "odo_brine", "pell_harrow"],
-    "daily_first_win": 200,
-    "account_level_up": 200,
+    "daily_first_win": 100,
+    "account_level_up": 150,
     "account_xp_per_clear": 50,
     "account_xp_to_level": 150,
     "shards_per_dupe": {"3": 5, "4": 20, "5": 100},
     "shard_price_5star": 300,
-    "party_size": 4
+    "party_size": 4,
+    "inn": {"_doc": "Gold per hurt Lantern: level x per_level, plus level x revive_extra if fallen. Free if you can't pay.", "per_level": 4, "revive_extra": 6},
+    "wipe_gold_loss": 0.10
   }
 }

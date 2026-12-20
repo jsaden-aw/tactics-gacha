@@ -145,9 +145,18 @@ func _inn() -> void:
 	if not p.expedition.is_empty():
 		v.add_child(UIKit.label("You're in the middle of a dive. Finish it (stairs) before resting.", 17, UIKit.MUTED))
 		return
-	v.add_child(UIKit.button("Rest (free) — restore everyone", func():
-		p.inn_rest()
+	var cost := p.inn_cost()
+	if cost == 0:
+		v.add_child(UIKit.label("Everyone is already rested.", 18, UIKit.MUTED))
+		return
+	var label := "Rest — %d Gold (heals and revives everyone)" % cost
+	if p.gold < cost:
+		label = "Rest — you only have %d Gold; the innkeeper lets it slide" % p.gold
+	v.add_child(UIKit.label("Price: %d Gold per level for each hurt Lantern, more for the fallen." % int(PlayerProfile.eco().get("inn", {}).get("per_level", 0)), 15, UIKit.MUTED))
+	v.add_child(UIKit.button(label, func():
+		var paid := p.inn_rest()
 		Game.save()
+		Game.last_result["town_msg"] = "A warm bed and a hot meal. Everyone is rested (%d Gold)." % paid
 		_close_popup()
 		get_tree().reload_current_scene(), 0, 60))
 
@@ -157,13 +166,14 @@ func _market(tab: String = "buy") -> void:
 	var v := _popup("Harbor Market — %d Gold" % p.gold)
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
-	var bb := UIKit.button("Buy", func(): _market("buy"), 140, 52)
-	bb.disabled = tab == "buy"
-	var sb := UIKit.button("Sell materials", func(): _market("sell"), 200, 52)
-	sb.disabled = tab == "sell"
-	tabs.add_child(bb)
-	tabs.add_child(sb)
+	for t in [["buy", "Supplies", 150], ["gear", "Gear", 120], ["sellgear", "Sell gear", 150], ["sell", "Sell materials", 200]]:
+		var tb := UIKit.button(t[1], func(): _market(t[0]), t[2], 52)
+		tb.disabled = tab == t[0]
+		tabs.add_child(tb)
 	v.add_child(tabs)
+	if tab == "gear" or tab == "sellgear":
+		_market_gear(v, tab)
+		return
 	if tab == "buy":
 		v.add_child(UIKit.label("Supplies for the Labyrinth. Use them from the Items button while exploring.", 16, UIKit.MUTED))
 		var shop := PlayerProfile.shop_items()
@@ -204,6 +214,45 @@ func _market(tab: String = "buy") -> void:
 		p.sell_all()
 		Game.save()
 		_market("sell"), 0, 60))
+
+
+func _market_gear(v: VBoxContainer, tab: String) -> void:
+	var p := Game.profile
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(860, 400)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 6)
+	scroll.add_child(list)
+	var ids: Array = Gear.shop_list() if tab == "gear" else p.gear.keys()
+	if tab == "gear":
+		v.add_child(UIKit.label("Common gear. Rare gear drops from Labyrinth monsters; epics from FOEs and bosses. Equip in Roster & Team.", 15, UIKit.MUTED))
+	elif ids.is_empty():
+		v.add_child(UIKit.label("No spare gear. (Equipped gear can't be sold; unequip it first.)", 18))
+		return
+	v.add_child(scroll)
+	for item in ids:
+		var row := HBoxContainer.new()
+		var have := int(p.gear.get(item, 0))
+		var l := UIKit.label(Gear.describe(item) + ("   (have %d)" % have if have > 0 else ""), 16, Gear.rarity_color(item))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(680, 0)
+		row.add_child(l)
+		var b: Button
+		if tab == "gear":
+			var price := int(Gear.item(item).price)
+			b = UIKit.button("%d Gold" % price, func():
+				if p.buy_gear(item):
+					Game.save()
+				_market("gear"), 130, 48)
+			b.disabled = p.gold < price
+		else:
+			b = UIKit.button("Sell +%d" % Gear.sell_price(item), func():
+				p.sell_gear(item)
+				Game.save()
+				_market("sellgear"), 130, 48)
+		row.add_child(b)
+		list.add_child(row)
 
 
 func _toggle_fullscreen() -> void:

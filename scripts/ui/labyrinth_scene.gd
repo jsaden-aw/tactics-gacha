@@ -367,6 +367,9 @@ func _refresh() -> void:
 	var n := 0
 	for k in haul:
 		n += int(haul[k])
+	var hg: Dictionary = p.expedition.get("haul_gear", {})
+	for k in hg:
+		n += int(hg[k])
 	floor_label.text = "  %s   ·   bag: %d%s" % [lab.data.get("name", ""), n, "   ·   warded: %d steps" % lab.ward if lab.ward > 0 else ""]
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = DANGER_COLORS[lab.danger_level()]
@@ -547,6 +550,11 @@ func _on_arrive() -> void:
 				if c.has("glints"):
 					p.glints += int(c.glints)
 					got.append("%d Glints" % int(c.glints))
+				if c.has("gear"):
+					var hg: Dictionary = p.expedition.get("haul_gear", {})
+					hg[c.gear] = int(hg.get(c.gear, 0)) + 1
+					p.expedition["haul_gear"] = hg
+					got.append(Gear.display_name(c.gear))
 				if c.has("item"):
 					p.add_material(c.item, int(c.get("count", 1)), true)
 					got.append("%d× %s" % [int(c.get("count", 1)), PlayerProfile.item_def(c.item).get("name", c.item)])
@@ -599,10 +607,12 @@ func _do_action() -> void:
 func _return_to_town() -> void:
 	if busy:
 		return
-	var haul := Game.end_dive(true)
+	var res := Game.end_dive(true)
 	var parts := []
-	for item in haul:
-		parts.append("%d× %s" % [int(haul[item]), PlayerProfile.item_def(item).get("name", item)])
+	for item in res.gear:
+		parts.append("%d× %s" % [int(res.gear[item]), Gear.display_name(item)])
+	for item in res.haul:
+		parts.append("%d× %s" % [int(res.haul[item]), PlayerProfile.item_def(item).get("name", item)])
 	Game.last_result = {"town_msg": "Back in Lantern Harbor." + (" Brought back: " + ", ".join(parts) + "." if not parts.is_empty() else "")}
 	Game.goto("res://scenes/main.tscn")
 
@@ -623,7 +633,7 @@ func _start_fight(enemies: Array, foe_index: int) -> void:
 	busy = true
 	if foe_index >= 0:
 		var f: Dictionary = lab.foes[foe_index]
-		enemies = [{"id": f.id, "level": f.level}]
+		enemies = lab.foe_enemies(foe_index)
 		_set_msg("The %s attacks!" % DataDB.unit_def(f.id).name)
 		await _flash(Color(0.6, 0.1, 0.9, 0.6))
 	Game.pending_encounter = {"enemies": enemies, "foe": foe_index, "seed": Game.rng.randi(), "floor": lab.floor_id}

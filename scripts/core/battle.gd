@@ -42,7 +42,7 @@ static func from_stage(p_stage_id: String, party: Array, p_seed: int = 0) -> Bat
 	var spawns: Array = st["player_spawns"]
 	for i in mini(party.size(), spawns.size()):
 		var m: Dictionary = party[i]
-		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER, m.get("talents", {}))
+		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER, m.get("talents", {}), m.get("gear", {}))
 		u.facing = Vector2i(0, -1)
 		b.add_unit(u, Vector2i(int(spawns[i][0]), int(spawns[i][1])))
 	for e in st["enemies"]:
@@ -64,7 +64,7 @@ static func from_encounter(arena: Dictionary, party: Array, enemies: Array, p_se
 			continue
 		if i >= ps.size():
 			break
-		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER, m.get("talents", {}))
+		var u := BattleUnit.from_def(m["id"], int(m.get("level", 1)), int(m.get("echo", 0)), BattleUnit.Team.PLAYER, m.get("talents", {}), m.get("gear", {}))
 		if m.has("hp"):
 			u.hp = clampi(int(m.hp), 1, u.max_hp)
 		u.facing = Vector2i(0, -1)

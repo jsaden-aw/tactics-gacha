@@ -8,8 +8,9 @@ const SAVE_VERSION := 1
 var glints := 0
 var gold := 0                   # earned from fights / selling; buys shop items and talent resets
 var consumables: Dictionary = {} # shop item id -> count
+var gear: Dictionary = {}        # unequipped gear: item id -> count (data/gear.json)
 var shards := 0
-var owned: Dictionary = {}      # id -> {"level": int, "xp": int, "echo": int}
+var owned: Dictionary = {}      # id -> {"level", "xp", "echo", "talents": {id: rank}, "gear": {slot: item}}
 var team: Array = []            # ids, deploy order
 var pity: Dictionary = {}       # banner type -> Gacha state
 var history: Array = []         # newest last: {"id", "rarity", "banner", "n"}
@@ -47,7 +48,7 @@ func party() -> Array:
 	for id in team:
 		if owned.has(id):
 			out.append({"id": id, "level": int(owned[id].level), "echo": int(owned[id].echo),
-				"talents": owned[id].get("talents", {})})
+				"talents": owned[id].get("talents", {}), "gear": owned[id].get("gear", {})})
 	return out
 
 
@@ -125,7 +126,7 @@ func kindle(banner_id: String, count: int, rng: RandomNumberGenerator) -> Array:
 
 static func xp_to_next(level: int) -> int:
 	var g: Dictionary = DataDB.config().growth
-	return int(g.xp_base) + int(g.xp_per_level) * level
+	return int(g.xp_base) + int(g.xp_per_level) * level + int(g.get("xp_per_level_sq", 0)) * level * level
 
 
 func give_xp(id: String, amount: int) -> int:
@@ -177,6 +178,9 @@ func grant_battle_rewards(stage_id: String, won: bool, rounds: int, kos: int, de
 		if not cleared.has(stage_id):
 			res.first_clear = true
 			res.glints += int(rw.get("first_clear_glints", 300))
+			for g in rw.get("first_clear_gear", []):
+				add_gear(String(g), 1)
+			res["gear"] = rw.get("first_clear_gear", [])
 		else:
 			res.glints += int(rw.get("replay_glints", 40))
 		cleared[stage_id] = maxi(int(cleared.get(stage_id, 0)), stars)
@@ -206,7 +210,7 @@ func is_unlocked(stage_id: String) -> bool:
 
 func unit_of(id: String) -> BattleUnit:
 	var o: Dictionary = owned[id]
-	return BattleUnit.from_def(id, int(o.level), int(o.echo), BattleUnit.Team.PLAYER, o.get("talents", {}))
+	return BattleUnit.from_def(id, int(o.level), int(o.echo), BattleUnit.Team.PLAYER, o.get("talents", {}), o.get("gear", {}))
 
 
 func max_hp_of(id: String) -> int:
@@ -233,8 +237,28 @@ func alive_team_count() -> int:
 	return n
 
 
-func inn_rest() -> void:
+## Gold to rest everyone: per Lantern who is hurt, level x inn.per_level, plus inn.revive_extra x level if fallen.
+func inn_cost() -> int:
+	var inn: Dictionary = eco().get("inn", {})
+	var cost := 0
+	for id in owned:
+		var cur := current_hp(id)
+		if cur >= max_hp_of(id):
+			continue
+		var lv := int(owned[id].level)
+		cost += lv * int(inn.get("per_level", 0))
+		if cur <= 0:
+			cost += lv * int(inn.get("revive_extra", 0))
+	return cost
+
+
+## Restores everyone. Pays the Inn if you can; if you can't, the innkeeper lets it slide.
+## Returns the Gold paid.
+func inn_rest() -> int:
+	var cost := mini(inn_cost(), gold)
+	gold -= cost
 	hp.clear()
+	return cost
 
 
 ## Writes HP back from a finished battle (player units only).
@@ -288,17 +312,26 @@ func sell_all() -> int:
 
 
 func start_dive(floor_id: String) -> void:
-	expedition = {"floor": floor_id, "haul": {}, "springs": [], "foes": {}, "danger": 0}
+	expedition = {"floor": floor_id, "haul": {}, "haul_gear": {}, "springs": [], "foes": {}, "danger": 0}
 
 
-## success: walked out (haul goes to materials). Otherwise the party wiped and the haul is lost.
+## success: walked out (bag goes home). Otherwise the party wiped: the bag is lost and
+## the rescuers take a cut of your Gold (economy.wipe_gold_loss).
+## Returns {haul: {material: n}, gear: {item: n}, gold_lost: int}
 func end_dive(success: bool) -> Dictionary:
 	var haul: Dictionary = expedition.get("haul", {})
+	var hg: Dictionary = expedition.get("haul_gear", {})
+	var lost := 0
 	if success:
 		for item in haul:
 			materials[item] = int(materials.get(item, 0)) + int(haul[item])
+		for item in hg:
+			add_gear(item, int(hg[item]))
+	else:
+		lost = int(floor(gold * float(eco().get("wipe_gold_loss", 0.0))))
+		gold -= lost
 	expedition = {}
-	return haul
+	return {"haul": haul, "gear": hg, "gold_lost": lost}
 
 
 func mark_explored(floor_id: String, p: Vector2i) -> void:
@@ -314,10 +347,12 @@ func reach_floor(floor_id: String) -> void:
 
 
 ## Rewards for a won labyrinth fight. enemies: [{id, level}]. XP goes to Lanterns still standing.
-func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumberGenerator) -> Dictionary:
+## floor_id: rolls that floor's rare gear table (labyrinth.json rare_drops). Enemies' own
+## gear_drops (FOE epics) are rolled per kill. Gear goes into the bag like materials.
+func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumberGenerator, floor_id: String = "") -> Dictionary:
 	var cfg := Labyrinth.rewards_cfg()
 	var xp := 0
-	var res := {"xp": 0, "glints": 0, "gold": 0, "drops": {}, "levels": {}}
+	var res := {"xp": 0, "glints": 0, "gold": 0, "drops": {}, "gear": [], "levels": {}}
 	for e in enemies:
 		xp += int(e.get("level", 1)) * int(cfg.get("xp_per_enemy_level", 10))
 		res.glints += int(cfg.get("glints_per_enemy", 4))
@@ -325,6 +360,13 @@ func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumber
 		for d in DataDB.unit_def(e.id).get("drops", []):
 			if rng.randf() < float(d.get("chance", 0.5)):
 				res.drops[d.item] = int(res.drops.get(d.item, 0)) + 1
+		for d in DataDB.unit_def(e.id).get("gear_drops", []):
+			if rng.randf() < float(d.get("chance", 0.0)):
+				res.gear.append(String(d.item))
+	var rare: Dictionary = Labyrinth.floors().get(floor_id, {}).get("rare_drops", {})
+	if not rare.is_empty() and not rare.get("pool", []).is_empty() and rng.randf() < float(rare.get("chance", 0.0)):
+		var pool: Array = rare.pool
+		res.gear.append(String(pool[rng.randi_range(0, pool.size() - 1)]))
 	res.xp = xp
 	for id in survivors:
 		if owned.has(id):
@@ -335,6 +377,13 @@ func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumber
 	gold += res.gold
 	for item in res.drops:
 		add_material(item, res.drops[item], true)
+	for g in res.gear:
+		if expedition.is_empty():
+			add_gear(g, 1)
+		else:
+			var hg: Dictionary = expedition.get("haul_gear", {})
+			hg[g] = int(hg.get(g, 0)) + 1
+			expedition["haul_gear"] = hg
 	return res
 
 
@@ -395,6 +444,79 @@ func use_item(item: String, target_id: String = "") -> Dictionary:
 	return res
 
 
+# ---------------------------------------------------------------- gear
+
+func add_gear(item: String, count: int = 1) -> void:
+	if Gear.item(item).is_empty():
+		return
+	gear[item] = int(gear.get(item, 0)) + count
+
+
+func equipped(id: String) -> Dictionary:
+	if not owned[id].has("gear"):
+		owned[id]["gear"] = {}
+	return owned[id].gear
+
+
+## Wears an item from the bag of spare gear; whatever was in that slot goes back to the bag.
+func equip(id: String, item: String) -> String:
+	if not owned.has(id):
+		return "not owned"
+	if int(gear.get(item, 0)) <= 0:
+		return "you don't have that"
+	var cls: String = DataDB.unit_def(id).get("class", "")
+	if not Gear.can_wear(cls, item):
+		return "%s can't use that" % cls.capitalize()
+	var full := current_hp(id) >= max_hp_of(id)
+	var slot: String = Gear.item(item).slot
+	var eq := equipped(id)
+	if eq.has(slot):
+		add_gear(String(eq[slot]), 1)
+	eq[slot] = item
+	gear[item] = int(gear[item]) - 1
+	if gear[item] <= 0:
+		gear.erase(item)
+	_fix_hp(id, full)
+	return ""
+
+
+func unequip(id: String, slot: String) -> void:
+	var eq := equipped(id)
+	if not eq.has(slot):
+		return
+	var full := current_hp(id) >= max_hp_of(id)
+	add_gear(String(eq[slot]), 1)
+	eq.erase(slot)
+	_fix_hp(id, full)
+
+
+func _fix_hp(id: String, was_full: bool) -> void:
+	if was_full:
+		hp.erase(id)
+	elif hp.has(id):
+		hp[id] = mini(int(hp[id]), max_hp_of(id))
+
+
+func buy_gear(item: String) -> bool:
+	var d := Gear.item(item)
+	if d.is_empty() or not Gear.shop_list().has(item) or gold < int(d.price):
+		return false
+	gold -= int(d.price)
+	add_gear(item, 1)
+	return true
+
+
+func sell_gear(item: String) -> int:
+	if int(gear.get(item, 0)) <= 0:
+		return 0
+	gear[item] = int(gear[item]) - 1
+	if gear[item] <= 0:
+		gear.erase(item)
+	var g := Gear.sell_price(item)
+	gold += g
+	return g
+
+
 # ---------------------------------------------------------------- talents
 
 func talents_of(id: String) -> Dictionary:
@@ -408,7 +530,7 @@ func learn_talent(id: String, talent_id: String) -> String:
 		return "not owned"
 	var cls: String = DataDB.unit_def(id).get("class", "")
 	var t := talents_of(id)
-	var why := Talents.can_learn(cls, int(owned[id].level), t, talent_id)
+	var why := Talents.can_learn(cls, int(owned[id].level), t, talent_id, int(owned[id].echo))
 	if why != "":
 		return why
 	var full := current_hp(id) >= max_hp_of(id)
@@ -439,7 +561,7 @@ func to_dict() -> Dictionary:
 		"pity": pity, "history": history, "cleared": cleared, "account_level": account_level,
 		"account_xp": account_xp, "last_daily_win": last_daily_win, "materials": materials, "hp": hp,
 		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest,
-		"gold": gold, "consumables": consumables}
+		"gold": gold, "consumables": consumables, "gear": gear}
 
 
 static func from_dict(d: Dictionary) -> PlayerProfile:
@@ -452,7 +574,11 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 			var tal := {}
 			for k in o.get("talents", {}):
 				tal[k] = int(o.talents[k])
-			p.owned[id] = {"level": int(o.get("level", 1)), "xp": int(o.get("xp", 0)), "echo": int(o.get("echo", 0)), "talents": tal}
+			var eq := {}
+			for slot in o.get("gear", {}):
+				if not Gear.item(String(o.gear[slot])).is_empty():
+					eq[slot] = String(o.gear[slot])
+			p.owned[id] = {"level": int(o.get("level", 1)), "xp": int(o.get("xp", 0)), "echo": int(o.get("echo", 0)), "talents": tal, "gear": eq}
 	for id in d.get("team", []):
 		if p.owned.has(id):
 			p.team.append(id)
@@ -477,6 +603,9 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	p.gold = int(d.get("gold", DataDB.config().economy.get("starting_gold", 0)))
 	for k in d.get("consumables", {}):
 		p.consumables[k] = int(d.consumables[k])
+	for k in d.get("gear", {}):
+		if not Gear.item(k).is_empty():
+			p.gear[k] = int(d.gear[k])
 	if p.team.is_empty() and not p.owned.is_empty():
 		p.team.append(p.owned.keys()[0])
 	return p

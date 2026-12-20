@@ -1,0 +1,48 @@
+{
+  "_doc": "Equipment. Each Lantern has 3 slots: weapon, armor, charm. classes: who can wear it (missing = anyone). rarity: common (sold at the Market for price), rare (rare drops from labyrinth monsters and story first clears), epic (FOE and boss drops). stats use the same keys as talents (data/talents.json): power, defense, hp_pct, crit, initiative, mp, ap, jump, dmg_pct, heal_pct, range, start_shield, regen, back_pct, lifesteal_pct, status_dur. value: what the Market pays when you sell it is value x sell_fraction (commons use price).",
+  "slots": ["weapon", "armor", "charm"],
+  "sell_fraction": 0.25,
+  "rarities": {
+    "common": {"name": "Common", "color": "#d9dee6"},
+    "rare":   {"name": "Rare",   "color": "#6fb3ff"},
+    "epic":   {"name": "Epic",   "color": "#c58cff"}
+  },
+  "items": {
+    "iron_maul":        {"name": "Iron Maul",        "slot": "weapon", "rarity": "common", "price": 150, "classes": ["vanguard"], "stats": {"power": 3}},
+    "quarry_knife":     {"name": "Quarry Knife",     "slot": "weapon", "rarity": "common", "price": 150, "classes": ["striker"], "stats": {"power": 3, "crit": 2}},
+    "ash_bow":          {"name": "Ash Bow",          "slot": "weapon", "rarity": "common", "price": 150, "classes": ["marksman"], "stats": {"power": 3}},
+    "driftwood_staff":  {"name": "Driftwood Staff",  "slot": "weapon", "rarity": "common", "price": 150, "classes": ["arcanist"], "stats": {"power": 4}},
+    "lamp_censer":      {"name": "Lamp Censer",      "slot": "weapon", "rarity": "common", "price": 150, "classes": ["warden"], "stats": {"power": 2, "heal_pct": 5}},
+    "steel_maul":       {"name": "Steel Maul",       "slot": "weapon", "rarity": "common", "price": 600, "classes": ["vanguard"], "stats": {"power": 6}},
+    "ferry_dirk":       {"name": "Ferry Dirk",       "slot": "weapon", "rarity": "common", "price": 600, "classes": ["striker"], "stats": {"power": 6, "crit": 3}},
+    "yew_longbow":      {"name": "Yew Longbow",      "slot": "weapon", "rarity": "common", "price": 600, "classes": ["marksman"], "stats": {"power": 6}},
+    "coral_staff":      {"name": "Coral Staff",      "slot": "weapon", "rarity": "common", "price": 600, "classes": ["arcanist"], "stats": {"power": 7}},
+    "brass_censer":     {"name": "Brass Censer",     "slot": "weapon", "rarity": "common", "price": 600, "classes": ["warden"], "stats": {"power": 4, "heal_pct": 10}},
+
+    "padded_coat":      {"name": "Padded Coat",      "slot": "armor", "rarity": "common", "price": 120, "stats": {"defense": 3, "hp_pct": 3}},
+    "leather_jerkin":   {"name": "Leather Jerkin",   "slot": "armor", "rarity": "common", "price": 350, "classes": ["striker", "marksman"], "stats": {"defense": 5, "initiative": 1}},
+    "mistweave_robe":   {"name": "Mistweave Robe",   "slot": "armor", "rarity": "common", "price": 350, "classes": ["arcanist", "warden"], "stats": {"defense": 4, "hp_pct": 6}},
+    "chain_vest":       {"name": "Chain Vest",       "slot": "armor", "rarity": "common", "price": 350, "classes": ["vanguard", "warden"], "stats": {"defense": 7}},
+    "harbor_plate":     {"name": "Harbor Plate",     "slot": "armor", "rarity": "common", "price": 800, "classes": ["vanguard"], "stats": {"defense": 11, "hp_pct": 4}},
+
+    "lucky_coin":       {"name": "Lucky Coin",       "slot": "charm", "rarity": "common", "price": 200, "stats": {"crit": 3}},
+    "lantern_charm":    {"name": "Lantern Charm",    "slot": "charm", "rarity": "common", "price": 200, "stats": {"hp_pct": 5}},
+
+    "houndfang_blade":  {"name": "Houndfang Blade",  "slot": "weapon", "rarity": "rare", "value": 800, "classes": ["striker"], "stats": {"power": 8, "crit": 4, "back_pct": 8}},
+    "hollow_longbow":   {"name": "Hollow Longbow",   "slot": "weapon", "rarity": "rare", "value": 800, "classes": ["marksman"], "stats": {"power": 7, "range": 1}},
+    "golemheart_maul":  {"name": "Golemheart Maul",  "slot": "weapon", "rarity": "rare", "value": 800, "classes": ["vanguard"], "stats": {"power": 6, "defense": 6}},
+    "cinder_rod":       {"name": "Cinder Rod",       "slot": "weapon", "rarity": "rare", "value": 800, "classes": ["arcanist"], "stats": {"power": 8, "dmg_pct": 6}},
+    "bog_reliquary":    {"name": "Bog Reliquary",    "slot": "weapon", "rarity": "rare", "value": 800, "classes": ["warden"], "stats": {"power": 5, "heal_pct": 15}},
+    "shardplate":       {"name": "Shardplate",       "slot": "armor",  "rarity": "rare", "value": 800, "classes": ["vanguard", "warden"], "stats": {"defense": 12, "hp_pct": 6}},
+    "shadeleather":     {"name": "Shadeleather",     "slot": "armor",  "rarity": "rare", "value": 800, "classes": ["striker", "marksman"], "stats": {"defense": 8, "initiative": 3, "crit": 3}},
+    "archivist_robe":   {"name": "Archivist's Robe", "slot": "armor",  "rarity": "rare", "value": 800, "classes": ["arcanist", "warden"], "stats": {"defense": 6, "hp_pct": 8, "heal_pct": 5}},
+    "wind_feather":     {"name": "Wind Feather",     "slot": "charm",  "rarity": "rare", "value": 800, "stats": {"initiative": 4, "jump": 1}},
+    "deep_coin":        {"name": "Coin of the Deep", "slot": "charm",  "rarity": "rare", "value": 800, "stats": {"dmg_pct": 6}},
+
+    "stalker_fang":     {"name": "Stalker's Fang",   "slot": "weapon", "rarity": "epic", "value": 2500, "classes": ["striker", "marksman"], "stats": {"power": 12, "crit": 8, "lifesteal_pct": 8}},
+    "hushveil_cloak":   {"name": "Hushveil Cloak",   "slot": "armor",  "rarity": "epic", "value": 2500, "stats": {"defense": 9, "hp_pct": 10, "start_shield": 15}},
+    "tide_crown":       {"name": "Crown of the Tide","slot": "charm",  "rarity": "epic", "value": 2500, "stats": {"ap": 1, "hp_pct": 5}},
+    "wardens_bulwark":  {"name": "Warden's Bulwark", "slot": "armor",  "rarity": "epic", "value": 2500, "classes": ["vanguard", "warden"], "stats": {"defense": 16, "regen": 4}},
+    "mistblade":        {"name": "Ghal's Mistblade", "slot": "weapon", "rarity": "epic", "value": 2500, "classes": ["vanguard", "striker"], "stats": {"power": 10, "dmg_pct": 8}}
+  }
+}

@@ -48,7 +48,7 @@ func test_rewards_first_clear_then_replay_and_daily() -> void:
 	var r1 := p.grant_battle_rewards("ferry_ruins", true, 5, 0, p.team, "2026-12-20")
 	assert_true(r1.first_clear)
 	assert_eq(r1.stars, 3)
-	assert_eq(p.glints, g + 300 + 200, "first clear + daily")
+	assert_eq(p.glints, g + 300 + int(PlayerProfile.eco().daily_first_win), "first clear + daily")
 	var r2 := p.grant_battle_rewards("ferry_ruins", true, 9, 1, p.team, "2026-12-20")
 	assert_false(r2.first_clear)
 	assert_eq(r2.stars, 1)
