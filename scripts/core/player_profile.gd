@@ -628,6 +628,8 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 			for k in o.get("talents", {}):
 				if not Talents.find(cls, k).is_empty():   # drop talents removed from data (refunds the points)
 					tal[k] = int(o.talents[k])
+			if Talents.points_spent(tal) > Talents.points_total(int(o.get("level", 1)), int(o.get("echo", 0))):
+				tal = {}   # more spent than the rules now allow (e.g. old per-level points): refund all
 			var eq := {}
 			for slot in o.get("gear", {}):
 				if not Gear.item(String(o.gear[slot])).is_empty():

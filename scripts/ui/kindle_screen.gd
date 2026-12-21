@@ -110,8 +110,8 @@ func _refresh() -> void:
 			names.append(DataDB.unit_def(id).name)
 		lines.append("%s %s  %s" % [UIKit.stars(int(r)), UIKit.rarity_name(int(r)), ", ".join(names)])
 	lines.append("")
-	lines.append("Each extra copy of a Lantern gives it +%d talent points (up to %d copies); after that, copies become shards. Shards %d." % [
-		int(Talents.cfg().get("points_per_copy", 5)), int(DataDB.config().growth.max_echo), p.shards])
+	lines.append("Each extra copy of a Lantern gives it +%d talent point(s) (up to %d copies); after that, copies become shards. Shards %d." % [
+		int(Talents.cfg().get("points_per_copy", 1)), int(DataDB.config().growth.max_echo), p.shards])
 	lines.append("Glints are earned by playing only.")
 	_info.text = "\n".join(lines)
 
@@ -130,7 +130,7 @@ func _kindle(count: int) -> void:
 		c.queue_free()
 	var i := 0
 	for r in res:
-		var sub := "NEW!" if r.new else ("+%d talent pts" % int(Talents.cfg().get("points_per_copy", 5)) if r.echo_up else "+%d shards" % r.shards)
+		var sub := "NEW!" if r.new else ("+%d talent pt" % int(Talents.cfg().get("points_per_copy", 1)) if r.echo_up else "+%d shards" % r.shards)
 		var card := UIKit.unit_card(r.id, sub)
 		card.modulate = Color(1, 1, 1, 0)
 		_results.add_child(card)

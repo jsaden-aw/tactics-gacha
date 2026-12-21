@@ -1,6 +1,6 @@
 extends Control
 ## Talent trees for one Lantern (Game.selected_char): 3 trees x 7 tiers, 50 points each.
-## Points come from levels and extra copies; reset costs Gold.
+## Points come from extra copies; reset costs Gold.
 
 var _id := ""
 var _cls := ""
@@ -118,8 +118,8 @@ func _show_info() -> void:
 	if _selected == "":
 		lines.append("Tap a talent to see what it does.")
 		lines.append("")
-		lines.append("1 point per level, +%d for each extra copy you kindle (max 75 with 5 copies at level 50). Each tree holds 50 points; every tier needs %d more points spent in that same tree." % [
-			int(Talents.cfg().get("points_per_copy", 5)), Talents.tier_requirement(2)])
+		lines.append("+%d talent point for each extra copy you kindle (max %d). Levels raise HP, power and defense instead. Each tree holds 50 points; every tier needs %d more points spent in that same tree." % [
+			int(Talents.cfg().get("points_per_copy", 1)), int(DataDB.config().growth.max_echo) * int(Talents.cfg().get("points_per_copy", 1)), Talents.tier_requirement(2)])
 		_learn_btn.disabled = true
 		_learn_btn.text = "Learn"
 	else:

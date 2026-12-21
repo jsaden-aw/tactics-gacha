@@ -154,8 +154,9 @@ func test_boss_gates_open_by_town_in_order() -> void:
 
 
 func test_copies_give_talent_points() -> void:
-	assert_eq(Talents.points_total(4, 0), 4)
-	assert_eq(Talents.points_total(4, 3), 4 + 3 * int(Talents.cfg().points_per_copy))
+	assert_eq(Talents.points_total(4, 0), 0, "levels give stats, not talent points")
+	assert_eq(Talents.points_total(4, 3), 3, "1 talent point per copy")
+	assert_true(BattleUnit.from_def("brakka_stoneheart", 10).max_hp > BattleUnit.from_def("brakka_stoneheart", 1).max_hp, "levels raise stats")
 	assert_eq(Talents.can_learn("vanguard", 0, {}, "iron_skin", 1), "", "copy points usable right away")
 	var plain := BattleUnit.from_def("brakka_stoneheart", 10)
 	assert_eq(BattleUnit.from_def("brakka_stoneheart", 10, 5).max_hp, plain.max_hp, "copies no longer add stats")
@@ -216,6 +217,9 @@ func test_town_rosters_and_banners() -> void:
 
 func test_old_talents_are_refunded_on_load() -> void:
 	var p := PlayerProfile.new_game()
+	p.owned["tamsin_reed"]["echo"] = 1
 	p.owned["tamsin_reed"]["talents"] = {"keen_edge": 1, "talent_that_no_longer_exists": 3}
 	var q := PlayerProfile.from_dict(p.to_dict())
 	assert_eq(q.talents_of("tamsin_reed"), {"keen_edge": 1})
+	p.owned["tamsin_reed"]["talents"] = {"keen_edge": 3}
+	assert_true(PlayerProfile.from_dict(p.to_dict()).talents_of("tamsin_reed").is_empty(), "overspent talents are refunded")

@@ -25,9 +25,10 @@ func test_duplicates_raise_echo_then_shards() -> void:
 	var p := PlayerProfile.new_game()
 	var first := p.add_character("kaelo_thorne")
 	assert_true(first.new)
-	for i in 5:
+	var max_echo := int(DataDB.config().growth.max_echo)
+	for i in max_echo:
 		assert_true(p.add_character("kaelo_thorne").echo_up)
-	assert_eq(int(p.owned["kaelo_thorne"].echo), 5)
+	assert_eq(int(p.owned["kaelo_thorne"].echo), max_echo)
 	var extra := p.add_character("kaelo_thorne")
 	assert_eq(extra.shards, 100)
 	assert_eq(p.shards, 100)

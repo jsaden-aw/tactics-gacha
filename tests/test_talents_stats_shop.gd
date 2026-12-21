@@ -3,19 +3,20 @@ extends TestCase
 
 func test_talent_points_and_tiers() -> void:
 	var t := {}
-	assert_eq(Talents.points_total(1), 1, "1 point per level")
-	assert_eq(Talents.points_total(10), 10)
-	assert_eq(Talents.points_total(50, 5), 75, "max: level 50 + 5 copies")
-	assert_true(Talents.can_learn("vanguard", 0, t, "iron_skin").begins_with("no talent points"))
-	assert_eq(Talents.can_learn("vanguard", 10, t, "iron_skin"), "")
-	assert_eq(Talents.can_learn("vanguard", 10, t, "stone_wall"), "spend 5 more in Bulwark first", "tier 2 locked")
+	assert_eq(Talents.points_total(1), 0, "levels give no talent points")
+	assert_eq(Talents.points_total(50), 0)
+	assert_eq(Talents.points_total(1, 10), 10, "1 point per copy")
+	assert_eq(Talents.points_total(50, int(DataDB.config().growth.max_echo)), 75, "max: 75 copies")
+	assert_true(Talents.can_learn("vanguard", 1, t, "iron_skin", 0).begins_with("no talent points"))
+	assert_eq(Talents.can_learn("vanguard", 1, t, "iron_skin", 10), "")
+	assert_eq(Talents.can_learn("vanguard", 1, t, "stone_wall", 10), "spend 5 more in Bulwark first", "tier 2 locked")
 	t["heavy_hands"] = 5
-	assert_eq(Talents.can_learn("vanguard", 20, t, "stone_wall"), "spend 5 more in Bulwark first", "points in another tree don't count")
+	assert_eq(Talents.can_learn("vanguard", 1, t, "stone_wall", 20), "spend 5 more in Bulwark first", "points in another tree don't count")
 	t["iron_skin"] = 5
-	assert_eq(Talents.can_learn("vanguard", 20, t, "iron_skin"), "already at max rank")
-	assert_eq(Talents.can_learn("vanguard", 20, t, "stone_wall"), "", "tier 2 open after 5 points in the tree")
-	assert_eq(Talents.can_learn("vanguard", 50, t, "unbreakable"), "spend 25 more in Bulwark first")
-	assert_eq(Talents.can_learn("vanguard", 10, t, "stone_wall"), "no talent points left")
+	assert_eq(Talents.can_learn("vanguard", 1, t, "iron_skin", 20), "already at max rank")
+	assert_eq(Talents.can_learn("vanguard", 1, t, "stone_wall", 20), "", "tier 2 open after 5 points in the tree")
+	assert_eq(Talents.can_learn("vanguard", 1, t, "unbreakable", 50), "spend 25 more in Bulwark first")
+	assert_eq(Talents.can_learn("vanguard", 1, t, "stone_wall", 10), "no talent points left")
 	assert_eq(Talents.reset_cost(t), 100 + 10 * 10)
 
 
@@ -126,17 +127,20 @@ func test_status_duration_talent() -> void:
 func test_profile_talents_learn_and_reset() -> void:
 	var p := PlayerProfile.new_game()
 	var id := "tamsin_reed"
-	assert_eq(p.learn_talent(id, "keen_edge"), "", "level 1 = 1 point")
-	assert_ne_str(p.learn_talent(id, "keen_edge"), "", "no second point at level 1")
-	p.owned[id].echo = 1
-	assert_eq(p.learn_talent(id, "keen_edge"), "", "a copy gives more points")
+	assert_ne_str(p.learn_talent(id, "keen_edge"), "", "no copies = no points")
+	p.owned[id].level = 30
+	assert_ne_str(p.learn_talent(id, "keen_edge"), "", "levels give no points")
+	p.owned[id].echo = 2
+	assert_eq(p.learn_talent(id, "keen_edge"), "", "a copy gives a point")
+	assert_eq(p.learn_talent(id, "keen_edge"), "")
+	assert_ne_str(p.learn_talent(id, "keen_edge"), "", "2 copies = 2 points")
 	assert_eq(int(p.talents_of(id).keen_edge), 2)
 	assert_eq(p.party()[0].talents.keen_edge, 2, "party carries talents")
 	p.gold = 10
 	assert_false(p.reset_talents(id), "not enough gold")
 	p.gold = 1000
 	assert_true(p.reset_talents(id))
-	assert_eq(p.gold, 1000 - 120)
+	assert_eq(p.gold, 1000 - int(Talents.reset_cost({"keen_edge": 2})))
 	assert_true(p.talents_of(id).is_empty())
 
 

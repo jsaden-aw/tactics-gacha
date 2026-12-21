@@ -122,7 +122,7 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
   `tools/simulate.gd` measures it and the Kindle screen shows both numbers.
 - **Featured banner:** a 5★ has a 50% chance to be the featured Lantern; if it isn't, the next
   5★ is guaranteed featured. Pity carries over between banners of the same type.
-- **Duplicates:** each copy gives the Lantern +5 talent points (max 5 copies, see 5f). Past that
+- **Duplicates:** each copy gives the Lantern +1 talent point (max 75 copies, see 5f). Past that
   they become **Shards** (3★ 5, 4★ 20, 5★ 100); 300 Shards buy any 5★ from the banners of towns
   you've reached.
 - Kindle history is kept in the save and visible in-game.
@@ -187,10 +187,8 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 - **Shop (Harbor Market → Buy):** labyrinth supplies — Mist Tonic (heal one 50%), Grand Tonic
   (heal team 40%), Revival Ember (revive at 30%), Ward Incense (30 steps without random fights),
   Return Lantern (warp home keeping the bag). Used from the Items button in the labyrinth.
-- **Talents:** every class has a tree of 3 branches × 3 tiers (`data/talents.json`). 1 point every
-  2 levels (20 at level 40, trees hold 24, so you have to choose). Tier 2 opens after 3 points,
-  tier 3 after 6. Effects: stats, damage/heal %, range, opening shields, regen, longer statuses,
-  backstab damage, lifesteal, +AP/+MP. **Reset any time for Gold** (100 + 25 per point).
+- **Talents:** see 5f. Effects: stats, damage/heal %, range, opening shields, regen, longer statuses,
+  backstab damage, lifesteal, +AP/+MP. **Reset any time for Gold.**
 - **Full Auto** (AI plays your Lanterns, stays on between fights) and **1×/2×/3× speed** for grinding.
 - **Battle report after every fight:** damage, damage per round, healing, shields, damage taken,
   kills, best hit per unit (enemies optional); tap a unit for a per-skill breakdown (casts, hits,
@@ -216,7 +214,7 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
   - Recommended story levels: 1 / 5 / 9.
 - **Inn costs Gold** (4 per level per hurt Lantern, +6 per level if fallen). It's free if you can't pay, so you can never get stuck.
 - **Party wipe:** carried back to town, the bag is lost (materials and gear), and the rescuers take 10% of your Gold.
-- **Duplicates:** see 5f (copies give talent points). After 5 copies, they become Shards;
+- **Duplicates:** see 5f (copies give talent points). After 75 copies, they become Shards;
   300 Shards buy a 5★ of your choice from the banners of towns you've reached.
 - **Story Isles:** replaced by Boss Gates (5g).
 
@@ -234,10 +232,12 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 - **Talent trees (WoW-style):** each class has 3 trees × 7 tiers, and every tree holds 50 points.
   - A tier opens after 5 × (tier − 1) points spent **in that same tree**.
   - Capstones (tier 7) give things like +1 AP, +1 MP or big shields.
-  - **Points:** 1 per level, plus **5 per extra copy** (max 5 copies). That's up to 75 at level 50,
-    enough for one full tree plus half of another.
+  - **Points come only from copies:** **1 per extra copy** you kindle, up to 75 copies = 75 points,
+    enough for one full tree plus half of another. Levels give no talent points.
   - Reset for Gold: 100 + 10 per point.
-- **Copies give no stats any more**, only talent points. After 5 copies, a duplicate becomes Shards.
+- **Levels give plain stat growth:** each level adds +8% HP, power and defense (power also raises
+  healing and shields) plus +3% damage dealt. Nothing else.
+- **Copies give no stats**, only 1 talent point each. After 75 copies, a duplicate becomes Shards.
 
 ## 5g. Boss Gates (decided, replaces Story Isles)
 
@@ -283,7 +283,7 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 | Party size | Up to 4 Lanterns in single player; up to 8 in co-op dungeons/raids (bigger maps), split between players |
 | Structure | Etrian Odyssey-style: menu town + first-person grid labyrinth with auto-map, FOEs, random encounters; fights are the 2.5D tactics battles. Grinding is intended |
 | Currencies | Glints for summons; Gold (fights, selling) for shop and talent resets |
-| Customization | WoW-style talent trees: 3 × 50 points per class, up to 75 points (1 per level to 50, +5 per copy); and gear (Market commons, rare monster drops, epic FOE/boss drops) |
+| Customization | WoW-style talent trees: 3 × 50 points per class, up to 75 points (1 per copy; levels give stat growth); and gear (Market commons, rare monster drops, epic FOE/boss drops) |
 | Towns | 5 labyrinth floors per town. Each new town unlocks a banner of 10 new Lanterns (2 Legendary, 4 Epic, 4 Rare). Built: Lantern Harbor (B1–B5) and Gloamwell (B6–B10) |
 | Difficulty | Harder and grindier (see 5e); Inn costs Gold; a wipe loses the bag and 10% Gold |
 | Pulls | 10% base 5★ (Legendary), 25% 4★ (Epic), hard pity 20 (avg 1 in ~8.4). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 100, first clears 300–500, replays 15–25, 1 per labyrinth fight), 20 free at start |

@@ -1,7 +1,7 @@
 {
-  "_doc": "Talent trees per class, World of Warcraft style. Each class has 3 trees of 7 tiers; every tree holds exactly 50 points. Points: points_per_level per level (level 1 = 1 point) plus points_per_copy for each extra copy of the Lantern you kindle (up to growth.max_echo copies). With max level 50 and 5 copies that's 50 + 25 = 75 points, so you can fill one tree and half of another. A tier opens once you've spent tier_points x (tier - 1) points in THAT tree. per_rank effects are multiplied by the rank. Effect keys: hp_pct, power, defense, mp, ap, crit, initiative, jump (stats); dmg_pct (all damage dealt %), heal_pct (healing and shields %), range (+max range of skills that reach 2+), start_shield (shield at battle start), regen (HP healed at turn start), status_dur (+turns on burn/slow/root/weaken you apply), back_pct (extra % when hitting from behind), lifesteal_pct (% of damage dealt healed back). Reset costs Gold: base + per_point x points spent.",
-  "points_per_level": 1,
-  "points_per_copy": 5,
+  "_doc": "Talent trees per class, World of Warcraft style. Each class has 3 trees of 7 tiers; every tree holds exactly 50 points. Points come only from copies: each extra copy of a Lantern you kindle gives points_per_copy (1) point, up to growth.max_echo (75) copies, so 75 points max: enough to fill one tree and half of another. Levels give plain stat growth instead (config growth). A tier opens once you've spent tier_points x (tier - 1) points in THAT tree. per_rank effects are multiplied by the rank. Effect keys: hp_pct, power, defense, mp, ap, crit, initiative, jump (stats); dmg_pct (all damage dealt %), heal_pct (healing and shields %), range (+max range of skills that reach 2+), start_shield (shield at battle start), regen (HP healed at turn start), status_dur (+turns on burn/slow/root/weaken you apply), back_pct (extra % when hitting from behind), lifesteal_pct (% of damage dealt healed back). Reset costs Gold: base + per_point x points spent.",
+  "points_per_level": 0,
+  "points_per_copy": 1,
   "tier_points": 5,
   "tiers": 7,
   "reset_cost": {

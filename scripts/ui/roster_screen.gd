@@ -109,8 +109,8 @@ func _show_detail() -> void:
 	]
 	if owned:
 		var o: Dictionary = Game.profile.owned[_selected]
-		lines.append("XP %d / %d to next level   ·   Copies %d / %d (+%d talent points each)" % [int(o.xp), PlayerProfile.xp_to_next(int(o.level)),
-			int(o.echo), int(DataDB.config().growth.max_echo), int(Talents.cfg().get("points_per_copy", 5))])
+		lines.append("XP %d / %d to next level   ·   Copies %d / %d (+%d talent point each)" % [int(o.xp), PlayerProfile.xp_to_next(int(o.level)),
+			int(o.echo), int(DataDB.config().growth.max_echo), int(Talents.cfg().get("points_per_copy", 1))])
 		var eq := Game.profile.equipped(_selected)
 		var gl := []
 		for slot in Gear.slots():

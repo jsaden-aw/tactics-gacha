@@ -42,7 +42,7 @@
     "damage_per_level": 0.03,
     "per_echo": 0.0,
     "max_level": 50,
-    "max_echo": 5,
+    "max_echo": 75,
     "_xp_doc": "XP to go from level L to L+1 = xp_base + xp_per_level*L + xp_per_level_sq*L*L",
     "xp_base": 100,
     "xp_per_level": 40,

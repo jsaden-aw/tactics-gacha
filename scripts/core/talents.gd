@@ -18,9 +18,9 @@ static func find(cls: String, talent_id: String) -> Dictionary:
 	return {}
 
 
-## points_per_level per level, plus points_per_copy for each extra copy (echo) of the Lantern.
+## points_per_copy for each extra copy (echo) of the Lantern (plus points_per_level per level, 0 by default).
 static func points_total(level: int, echo: int = 0) -> int:
-	return level * int(cfg().get("points_per_level", 1)) + echo * int(cfg().get("points_per_copy", 5))
+	return level * int(cfg().get("points_per_level", 0)) + echo * int(cfg().get("points_per_copy", 1))
 
 
 static func points_spent(talents: Dictionary) -> int:
