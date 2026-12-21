@@ -401,7 +401,8 @@ func _refresh_ui() -> void:
 		st.append("%s(%d)" % [s.id, int(s.duration)])
 	unit_label.text = "%s  Lv%d%s\nHP %d/%d\nAP %d   MP %d%s" % [u.display_name, u.level, ("  " + Classes.display_name(u.cls)) if u.team == BattleUnit.Team.PLAYER else "", u.hp, u.max_hp, u.ap, u.mp,
 		("\n" + " ".join(st)) if not st.is_empty() else ""] + \
-		(("\nOn " + String(Terrain.info(battle.grid.feature_at(u.pos)).get("name", ""))) if battle.grid.feature_at(u.pos) != "" else "")
+		(("\nOn " + String(Terrain.info(battle.grid.feature_at(u.pos)).get("name", ""))) if battle.grid.feature_at(u.pos) != "" else "") + \
+		(("\nLocked in melee: %d%% to slip away" % int(round(battle.dodge_chance(u) * 100))) if battle.dodge_chance(u) >= 0.0 and u.mp > 0 else "")
 	if not mine:
 		return
 	for sk in u.skills:
@@ -678,8 +679,8 @@ func _inspect(v: BattleUnit, prefix: String = "") -> void:
 	var st := []
 	for s in v.statuses:
 		st.append("%s %d" % [s.id, int(s.duration)])
-	_set_info("%s%s Lv%d — %s %s — HP %d/%d, Power %d, Def %d, MP %d, Jump %d%s" % [prefix, v.display_name, v.level,
-		v.element.capitalize(), v.cls.capitalize(), v.hp, v.max_hp, v.power, v.defense, v.base_mp, v.jump,
+	_set_info("%s%s Lv%d — %s %s — HP %d/%d, Power %d, Def %d, MP %d, Jump %d, Dodge %d, Lock %d%s" % [prefix, v.display_name, v.level,
+		v.element.capitalize(), v.cls.capitalize(), v.hp, v.max_hp, v.power, v.defense, v.base_mp, v.jump, v.dodge, v.lock,
 		(" — " + ", ".join(st)) if not st.is_empty() else ""] +
 		(("\nStanding on " + Terrain.describe(battle.grid.feature_at(v.pos))) if battle.grid.feature_at(v.pos) != "" else ""))
 
@@ -717,6 +718,12 @@ func _play(events: Array) -> void:
 				_float_text(e.uid, String(e.status), STATUS_COLORS.get(e.status, Color.WHITE), 0.8)
 				_update_unit_visual(battle.unit_by_uid(e.uid))
 				await get_tree().create_timer(0.12).timeout
+			"dodge":
+				if e.ok:
+					_float_text(e.uid, "Dodged!", Color("#9fe8ff"), 0.9)
+				else:
+					_float_text(e.uid, "Tackled! (-MP, -%d AP)" % int(battle.cfg.get("dodge", {}).get("ap_loss", 1)), Color("#ffb347"), 1.0)
+				await get_tree().create_timer(0.35).timeout
 			"death":
 				await _anim_death(e.uid)
 			"round", "turn_start":
@@ -983,7 +990,7 @@ func _show_result() -> void:
 	if won:
 		lines.append("★".repeat(r.stars) + "☆".repeat(3 - r.stars) + "   (rounds: %d, fallen: %d)" % [battle.round_num, kos])
 	lines.append("+%d Glints%s%s   ·   +%d Gold" % [r.glints, "  (first clear!)" if r.first_clear else "", "  (+daily bonus)" if r.get("daily", false) else "", int(r.get("gold", 0))])
-	lines.append("+%d XP to each deployed Lantern" % r.xp)
+	lines.append("%d XP split between %d Lanterns: +%d each" % [int(r.get("xp_total", r.xp)), maxi(1, int(r.get("xp_total", r.xp)) / maxi(1, r.xp)), r.xp])
 	for g in r.get("gear", []):
 		lines.append("First-clear reward: " + Gear.describe(g))
 	for id in r.levels:
@@ -1011,7 +1018,7 @@ func _show_lab_result() -> void:
 			if u.team == BattleUnit.Team.PLAYER and u.is_alive():
 				survivors.append(u.def_id)
 		var r := p.grant_encounter_rewards(encounter.enemies, survivors, Game.rng, String(encounter.get("floor", "")))
-		lines.append("+%d XP to each Lantern still standing" % r.xp)
+		lines.append("%d XP split between the Lanterns still standing: +%d each" % [int(r.get("xp_total", r.xp)), r.xp])
 		lines.append("+%d Gold   ·   +%d Glints" % [r.gold, r.glints])
 		var drops := []
 		for item in r.drops:

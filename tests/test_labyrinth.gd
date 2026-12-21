@@ -228,3 +228,13 @@ func test_deeper_floors_need_a_waystone() -> void:
 	assert_true(p.begin_dive_from_town("b3"))
 	assert_false(p.consumables.has("waystone"), "used up")
 	assert_false(p.begin_dive_from_town("b4"), "can't start on unreached floors")
+
+
+func test_xp_is_split_between_survivors() -> void:
+	var p := PlayerProfile.new_game()
+	var rng := RandomNumberGenerator.new()
+	var four := p.grant_encounter_rewards([{"id": "mist_hound", "level": 5}], p.team.slice(0, 4), rng)
+	var two := p.grant_encounter_rewards([{"id": "mist_hound", "level": 5}], p.team.slice(0, 2), rng)
+	assert_eq(int(four.xp_total), int(two.xp_total))
+	assert_eq(int(four.xp), int(four.xp_total) / 4)
+	assert_eq(int(two.xp), int(two.xp_total) / 2, "fewer survivors = bigger share")

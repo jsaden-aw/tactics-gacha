@@ -28,5 +28,5 @@ func test_flank_sides() -> void:
 	assert_eq(Rules.flank_side(Vector2i(5, 4), t, f), "back")
 	assert_eq(Rules.flank_side(Vector2i(6, 5), t, f), "side")
 	assert_eq(Rules.flank_side(Vector2i(4, 5), t, f), "side")
-	assert_eq(Rules.flank_mult("back"), 1.25)
-	assert_eq(Rules.flank_mult("side"), 1.1)
+	assert_eq(Rules.flank_mult("back"), 1.3)
+	assert_eq(Rules.flank_mult("side"), 1.15)

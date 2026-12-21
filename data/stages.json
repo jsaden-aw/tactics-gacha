@@ -1,5 +1,5 @@
 {
-  "_doc": "Boss Gates: 3 hand-made boss fights per town (town = which town they belong to; open once you reach it, in order). map: one string per row (row index = y, char index = x). Digits 0-9 = tile height, x = void (no tile). player_spawns: [x, y] in deploy order. enemies: id, pos [x, y], level. rewards: glints for first clear / replays, xp for every deployed Lantern, first_clear_gear: equipment given once (data/gear.json). First clears give a relic (data/gear.json, slot relic).",
+  "_doc": "Boss Gates: 3 hand-made boss fights per town (town = which town they belong to; open once you reach it, in order). map: one string per row (row index = y, char index = x). Digits 0-9 = tile height, x = void (no tile). player_spawns: [x, y] in deploy order. enemies: id, pos [x, y], level. rewards: glints for first clear / replays, xp split between the deployed Lanterns, first_clear_gear: equipment given once (data/gear.json). First clears give a relic (data/gear.json, slot relic).",
   "order": ["ferry_ruins", "cliffside_steps", "ghals_spire", "moth_cathedral", "sunken_bell", "gloamheart_throne"],
   "stages": {
     "ferry_ruins": {
@@ -25,7 +25,7 @@
         {"id": "mist_hound", "pos": [8, 3], "level": 3},
         {"id": "hollow_archer", "pos": [6, 1], "level": 3}
       ],
-      "rewards": {"first_clear_glints": 300, "replay_glints": 15, "xp": 150, "first_clear_gear": ["packmother_fang"]},
+      "rewards": {"first_clear_glints": 300, "replay_glints": 15, "xp": 600, "first_clear_gear": ["packmother_fang"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 6}, {"type": "no_ko"}],
       "boss": true,
       "town": "lantern_harbor"
@@ -53,7 +53,7 @@
         {"id": "hollow_archer", "pos": [9, 0], "level": 7},
         {"id": "bog_shaman", "pos": [9, 4], "level": 7}
       ],
-      "rewards": {"first_clear_glints": 400, "replay_glints": 20, "xp": 400, "first_clear_gear": ["marshal_sigil"]},
+      "rewards": {"first_clear_glints": 400, "replay_glints": 20, "xp": 1600, "first_clear_gear": ["marshal_sigil"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 8}, {"type": "no_ko"}],
       "boss": true,
       "town": "lantern_harbor"
@@ -83,7 +83,7 @@
         {"id": "cinder_wisp", "pos": [7, 3], "level": 11},
         {"id": "bog_shaman", "pos": [5, 2], "level": 12}
       ],
-      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 800, "first_clear_gear": ["ghal_mistheart"]},
+      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 3200, "first_clear_gear": ["ghal_mistheart"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 10}, {"type": "no_ko"}],
       "town": "lantern_harbor"
     },
@@ -112,7 +112,7 @@
         {"id": "glowmoth", "pos": [7, 2], "level": 18},
         {"id": "glowmoth", "pos": [5, 1], "level": 18}
       ],
-      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 1500, "first_clear_gear": ["matriarch_lamp"]},
+      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 6000, "first_clear_gear": ["matriarch_lamp"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 10}, {"type": "no_ko"}]
     },
     "sunken_bell": {
@@ -141,7 +141,7 @@
         {"id": "gloam_seer", "pos": [5, 0], "level": 26},
         {"id": "memory_eater", "pos": [6, 0], "level": 25}
       ],
-      "rewards": {"first_clear_glints": 600, "replay_glints": 30, "xp": 2500, "first_clear_gear": ["drowned_bell"]},
+      "rewards": {"first_clear_glints": 600, "replay_glints": 30, "xp": 10000, "first_clear_gear": ["drowned_bell"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 12}, {"type": "no_ko"}]
     },
     "gloamheart_throne": {
@@ -169,7 +169,7 @@
         {"id": "memory_eater", "pos": [7, 3], "level": 28},
         {"id": "gloam_seer", "pos": [5, 1], "level": 28}
       ],
-      "rewards": {"first_clear_glints": 800, "replay_glints": 40, "xp": 4000, "first_clear_gear": ["name_remembered"]},
+      "rewards": {"first_clear_glints": 800, "replay_glints": 40, "xp": 16000, "first_clear_gear": ["name_remembered"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 12}, {"type": "no_ko"}]
     }
   }

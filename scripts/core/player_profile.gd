@@ -257,11 +257,13 @@ func grant_battle_rewards(stage_id: String, won: bool, rounds: int, kos: int, de
 	var xp := int(rw.get("xp", 50))
 	if not won:
 		xp = xp / 4
-	for id in deployed:
-		if owned.has(id):
-			var lv := give_xp(id, xp)
-			if lv > 0:
-				res.levels[id] = lv
+	var takers: Array = deployed.filter(func(id): return owned.has(id))
+	res["xp_total"] = xp
+	xp = xp / maxi(1, takers.size())   # the fight's XP is split between the Lanterns who fought
+	for id in takers:
+		var lv := give_xp(id, xp)
+		if lv > 0:
+			res.levels[id] = lv
 	res.xp = xp
 	if won:
 		var stars := stars_for(stage_id, won, rounds, kos)
@@ -466,12 +468,14 @@ func grant_encounter_rewards(enemies: Array, survivors: Array, rng: RandomNumber
 	if not rare.is_empty() and not rare.get("pool", []).is_empty() and rng.randf() < float(rare.get("chance", 0.0)):
 		var pool: Array = rare.pool
 		res.gear.append(String(pool[rng.randi_range(0, pool.size() - 1)]))
+	var takers: Array = survivors.filter(func(id): return owned.has(id))
+	res["xp_total"] = xp
+	xp = xp / maxi(1, takers.size())   # split between the Lanterns still standing
 	res.xp = xp
-	for id in survivors:
-		if owned.has(id):
-			var lv := give_xp(id, xp)
-			if lv > 0:
-				res.levels[id] = lv
+	for id in takers:
+		var lv := give_xp(id, xp)
+		if lv > 0:
+			res.levels[id] = lv
 	glints += res.glints
 	gold += res.gold
 	for item in res.drops:

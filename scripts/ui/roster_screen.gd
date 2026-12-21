@@ -115,6 +115,7 @@ func _show_detail() -> void:
 		"",
 		"HP %d   Power %d   Defense %d" % [u.max_hp, u.power, u.defense],
 		"AP %d   MP %d   Jump %d   Initiative %d" % [u.base_ap, u.base_mp, u.jump, u.initiative],
+		"Dodge %d (slip away from melee)   Lock %d (stop enemies walking away)" % [u.dodge, u.lock],
 	]
 	if owned:
 		var o: Dictionary = Game.profile.owned[_selected]

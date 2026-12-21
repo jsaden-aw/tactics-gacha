@@ -44,6 +44,9 @@ var status_dur_bonus := 0
 
 var pos := Vector2i.ZERO
 var facing := Vector2i(0, 1)
+var dodge := 0                   # chance to slip away from adjacent enemies (combat.dodge)
+var lock := 0                    # how hard this unit is to walk away from
+var dodged_from: Array = []      # tiles this unit already slipped away from this turn
 var cooldowns: Dictionary = {}   # skill_id -> turns left
 var statuses: Array = []         # [{id, value, duration}]
 
@@ -92,6 +95,10 @@ static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int 
 	u.initiative = int(s.get("initiative", 10))
 	u.jump = int(s.get("jump", 1))
 	u.crit = int(s.get("crit", 0))
+	var dc: Dictionary = DataDB.combat_cfg().get("dodge", {})
+	var ci := Classes.info(u.cls) if DataDB.characters().has(id) else {}
+	u.dodge = int(s.get("dodge", ci.get("dodge", dc.get("monster_dodge", 0))))
+	u.lock = int(s.get("lock", ci.get("lock", dc.get("boss_lock" if u.is_boss else "monster_lock", 0))))
 	for k in d.get("resist", {}):
 		u.resist[k] = float(d["resist"][k])
 	for sk in d.get("skills", []):

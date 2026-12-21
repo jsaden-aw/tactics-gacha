@@ -227,6 +227,7 @@ func _begin_turn(u: BattleUnit) -> Array:
 		u.cooldowns[k] = int(u.cooldowns[k]) - 1
 		if u.cooldowns[k] <= 0:
 			u.cooldowns.erase(k)
+	u.dodged_from = []
 	u.ap = u.base_ap + u.status_value("haste")
 	u.mp = maxi(0, u.base_mp - u.status_value("slow") + int(terrain(u.pos, "mp")))
 	if u.has_status("root"):
@@ -289,6 +290,25 @@ func _adjacent_enemy(p: Vector2i, u: BattleUnit) -> bool:
 	return false
 
 
+## Chance (0..1) to slip away when leaving tile p, or -1 if no enemy is adjacent (no roll).
+func dodge_chance(u: BattleUnit, p: Vector2i = Vector2i(-999, -999)) -> float:
+	if p.x == -999:
+		p = u.pos
+	if u.dodged_from.has(p):
+		return -1.0
+	var lock_sum := 0
+	var any := false
+	for d in BattleGrid.DIRS:
+		var o := unit_at(p + d)
+		if o != null and o.team != u.team and o.is_alive():
+			any = true
+			lock_sum += o.lock
+	if not any:
+		return -1.0
+	var dc: Dictionary = cfg.get("dodge", {})
+	return clampf(float(dc.get("base", 0.5)) + (u.dodge - lock_sum) / 100.0, float(dc.get("min", 0.1)), float(dc.get("max", 0.95)))
+
+
 ## Tiles the unit can reach this turn: {Vector2i: {"cost": int, "prev": Vector2i}}.
 ## Includes the unit's own tile at cost 0.
 func reachable(u: BattleUnit) -> Dictionary:
@@ -342,11 +362,36 @@ func move_unit(u: BattleUnit, dest: Vector2i) -> Array:
 	if not reach.has(dest):
 		return [{"type": "error", "msg": "unreachable"}]
 	var path := path_from(reach, dest)
-	u.mp -= int(reach[dest].cost)
-	if path.size() >= 2:
-		u.facing = path[-1] - path[-2]
-	u.pos = dest
-	return [{"type": "move", "uid": u.uid, "path": path}]
+	var ev: Array = []
+	var stop := path.size() - 1
+	var tackled := false
+	for i in path.size() - 1:   # dodge roll each time you leave a tile next to an enemy
+		var ch := dodge_chance(u, path[i])
+		if ch < 0.0:
+			continue
+		if rng.randf() < ch:
+			u.dodged_from.append(path[i])
+			ev.append({"type": "dodge", "uid": u.uid, "ok": true, "chance": ch})
+		else:
+			stop = i
+			tackled = true
+			ev.append({"type": "dodge", "uid": u.uid, "ok": false, "chance": ch})
+			break
+	var walked := path.slice(0, stop + 1)
+	var end: Vector2i = walked[-1]
+	u.mp -= int(reach[end].cost)
+	if walked.size() >= 2:
+		u.facing = walked[-1] - walked[-2]
+	u.pos = end
+	if tackled:
+		u.mp = 0
+		u.ap = maxi(0, u.ap - int(cfg.get("dodge", {}).get("ap_loss", 1)))
+	# order: successful dodges, the walk, then a failed roll ("Tackled!") where you stopped
+	var out: Array = ev.filter(func(x): return x.ok)
+	if walked.size() >= 2:
+		out.append({"type": "move", "uid": u.uid, "path": walked})
+	out.append_array(ev.filter(func(x): return not x.ok))
+	return out
 
 
 # ---------------------------------------------------------------- line of sight

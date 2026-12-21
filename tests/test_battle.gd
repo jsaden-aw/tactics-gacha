@@ -39,16 +39,44 @@ func test_movement_costs_mp() -> void:
 	assert_eq(u.facing, Vector2i(1, 0), "faces direction of last step")
 
 
-func test_units_block_and_lock_costs_extra() -> void:
+func test_units_block_and_dodge_rolls() -> void:
 	var b := flat_battle()
 	var u := _unit(b, 0, Vector2i(0, 0))
 	var e := _unit(b, 1, Vector2i(1, 0))
 	u.mp = 3
 	var reach := b.reachable(u)
 	assert_false(reach.has(Vector2i(1, 0)), "can't enter enemy tile")
-	# leaving (0,0) which is next to an enemy costs 2
-	assert_eq(int(reach[Vector2i(0, 1)].cost), 2)
-	assert_false(reach.has(Vector2i(0, 3)), "lock makes 3 tiles cost 4")
+	u.dodge = 0
+	e.lock = 20
+	assert_near(b.dodge_chance(u), 0.3, 0.001, "base 50% + dodge - lock")
+	assert_eq(b.dodge_chance(u, Vector2i(0, 2)), -1.0, "no roll away from enemies")
+	e.lock = 100
+	assert_near(b.dodge_chance(u), float(b.cfg.dodge.min), 0.001, "never below the minimum")
+	# force a fail: you stay put, lose MP and AP
+	b.cfg.dodge.min = 0.0
+	u.ap = 6
+	var ev := b.move_unit(u, Vector2i(0, 2))
+	assert_eq(u.pos, Vector2i(0, 0), "tackled: can't walk away")
+	assert_eq(u.mp, 0)
+	assert_eq(u.ap, 6 - int(b.cfg.dodge.ap_loss))
+	assert_true(ev.any(func(x): return x.type == "dodge" and not x.ok))
+	# force a success: walk away, and no second roll from that tile this turn
+	b.cfg.dodge.max = 1.0
+	b.cfg.dodge.base = 5.0
+	u.mp = 3
+	b.move_unit(u, Vector2i(0, 2))
+	assert_eq(u.pos, Vector2i(0, 2))
+	assert_eq(u.mp, 1, "dodging costs no extra MP")
+	b.cfg.dodge.base = 0.5
+	b.cfg.dodge.min = 0.1
+	b.cfg.dodge.max = 0.95
+
+
+func test_side_is_half_the_back_bonus() -> void:
+	var side := Rules.flank_mult("side") - 1.0
+	var back := Rules.flank_mult("back") - 1.0
+	assert_true(back > 0.0)
+	assert_near(side, back / 2.0, 0.001)
 
 
 func test_jump_limits_climbing() -> void:

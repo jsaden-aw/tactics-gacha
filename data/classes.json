@@ -1,5 +1,5 @@
 {
-  "_doc": "Classes: name, role, short description and badge color shown in menus and battle. unlocks: extra skills every Lantern of that class learns at the given level (on top of its own skills). Class skills use element 'caster' = the Lantern's own element.",
+  "_doc": "Classes: name, role, short description and badge color shown in menus and battle. unlocks: extra skills every Lantern of that class learns at the given level (on top of its own skills). Class skills use element 'caster' = the Lantern's own element. dodge/lock: base dodge and lock (tackle) for the class's Lanterns (see config combat.dodge).",
   "classes": {
     "vanguard": {
       "name": "Vanguard",
@@ -23,7 +23,9 @@
           "level": 20,
           "skill": "cls_earthbreaker"
         }
-      ]
+      ],
+      "dodge": 0,
+      "lock": 30
     },
     "striker": {
       "name": "Striker",
@@ -47,7 +49,9 @@
           "level": 20,
           "skill": "cls_executioner"
         }
-      ]
+      ],
+      "dodge": 30,
+      "lock": 10
     },
     "marksman": {
       "name": "Marksman",
@@ -71,7 +75,9 @@
           "level": 20,
           "skill": "cls_arrow_storm"
         }
-      ]
+      ],
+      "dodge": 15,
+      "lock": 0
     },
     "arcanist": {
       "name": "Arcanist",
@@ -95,7 +101,9 @@
           "level": 20,
           "skill": "cls_cataclysm"
         }
-      ]
+      ],
+      "dodge": 10,
+      "lock": 0
     },
     "warden": {
       "name": "Warden",
@@ -119,7 +127,9 @@
           "level": 20,
           "skill": "cls_graceful_dawn"
         }
-      ]
+      ],
+      "dodge": 10,
+      "lock": 5
     }
   }
 }

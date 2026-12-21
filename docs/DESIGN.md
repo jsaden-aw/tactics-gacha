@@ -260,6 +260,17 @@ damage dealt), Brittle Stone (+20% damage taken). Blessings: Lantern Post (+1 ra
 (+20% damage), Ward Stone (−20% damage taken), Glow Spring (+8% HP at turn start), Wind Rune
 (+1 MP). The AI seeks blessings and avoids hazards.
 
+## 5j. Flanking, dodge rolls, XP split (decided)
+
+- **Flanking:** hitting from the side gives +15% damage, from behind +30% (side = half of back).
+- **Dodge rolls (tackle):** leaving a tile next to enemies rolls to slip away:
+  50% + your Dodge − the adjacent enemies' total Lock, from 10% to 95%. Fail: you stop there,
+  lose all MP and 1 AP. Success: free to leave that tile for the rest of the turn. Teleports skip
+  it. Class values (Dodge/Lock): Vanguard 0/30, Striker 30/10, Marksman 15/0, Arcanist 10/0,
+  Warden 10/5. Monsters 5/15, bosses lock 35.
+- **XP split:** a fight's XP is divided between the Lanterns still standing (story: those
+  deployed). Totals were raised 4× so a full party levels at the same pace as before.
+
 ## 5g. Boss Gates (decided, replaces Story Isles)
 
 - **3 hand-made boss fights per town** (`data/stages.json`, `town` field). They open when you
