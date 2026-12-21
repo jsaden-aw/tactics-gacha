@@ -624,8 +624,10 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 		if DataDB.characters().has(id):   # drop ids removed from data
 			var o: Dictionary = d.owned[id]
 			var tal := {}
+			var cls: String = DataDB.unit_def(id).get("class", "")
 			for k in o.get("talents", {}):
-				tal[k] = int(o.talents[k])
+				if not Talents.find(cls, k).is_empty():   # drop talents removed from data (refunds the points)
+					tal[k] = int(o.talents[k])
 			var eq := {}
 			for slot in o.get("gear", {}):
 				if not Gear.item(String(o.gear[slot])).is_empty():

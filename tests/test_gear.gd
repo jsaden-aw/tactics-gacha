@@ -212,3 +212,10 @@ func test_town_rosters_and_banners() -> void:
 		assert_eq(count, {3: 4, 4: 4, 5: 2}, "%s roster" % tid)
 	for id in DataDB.characters():
 		assert_true(on_banner.has(id), "%s can be kindled somewhere" % id)
+
+
+func test_old_talents_are_refunded_on_load() -> void:
+	var p := PlayerProfile.new_game()
+	p.owned["tamsin_reed"]["talents"] = {"keen_edge": 1, "talent_that_no_longer_exists": 3}
+	var q := PlayerProfile.from_dict(p.to_dict())
+	assert_eq(q.talents_of("tamsin_reed"), {"keen_edge": 1})
