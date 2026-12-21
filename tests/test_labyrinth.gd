@@ -212,3 +212,19 @@ func test_profile_lab_state_saves() -> void:
 	assert_eq(q.current_hp("odo_brine"), 5)
 	assert_eq(q.deepest, 1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_deeper_floors_need_a_waystone() -> void:
+	var p := PlayerProfile.new_game()
+	p.reach_floor("b3")
+	assert_eq(p.dive_item_needed("b1"), "", "first floor is free")
+	assert_true(p.begin_dive_from_town("b1"))
+	assert_eq(p.dive_item_needed("b3"), "waystone")
+	assert_false(p.begin_dive_from_town("b3"), "no waystone, no skipping")
+	p.gold = 1000
+	assert_true(p.buy("waystone"))
+	assert_false(p.use_item("waystone").ok, "not usable as a normal item")
+	assert_eq(int(p.consumables.waystone), 1)
+	assert_true(p.begin_dive_from_town("b3"))
+	assert_false(p.consumables.has("waystone"), "used up")
+	assert_false(p.begin_dive_from_town("b4"), "can't start on unreached floors")

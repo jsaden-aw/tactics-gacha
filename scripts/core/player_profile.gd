@@ -150,6 +150,31 @@ func unlock_town(tid: String) -> bool:
 	return true
 
 
+## Shop item needed to start a dive on this floor ("" = free: the town's first floor).
+func dive_item_needed(floor_id: String) -> String:
+	var floors: Array = Towns.town(town).get("floors", [])
+	if floors.is_empty() or floors[0] == floor_id:
+		return ""
+	for id in shop_items():
+		if shop_items()[id].get("effect", {}).has("skip_floor"):
+			return String(id)
+	return ""
+
+
+## Starts a dive from town, spending a Waystone for floors past the first. False if you have none.
+func begin_dive_from_town(floor_id: String) -> bool:
+	if not dive_floors().has(floor_id):
+		return false
+	var need := dive_item_needed(floor_id)
+	if need != "":
+		if int(consumables.get(need, 0)) <= 0:
+			return false
+		consumables[need] = int(consumables[need]) - 1
+		if consumables[need] <= 0:
+			consumables.erase(need)
+	return true
+
+
 ## Floors you can start a dive on from the current town (reached ones only).
 func dive_floors() -> Array:
 	var order := Labyrinth.floor_order()
@@ -507,6 +532,8 @@ func use_item(item: String, target_id: String = "") -> Dictionary:
 		expedition["ward"] = int(expedition.get("ward", 0)) + int(e.ward_steps)
 		res["ward_steps"] = int(e.ward_steps)
 		res.msg = "A calming smoke spreads. Monsters keep away for a while."
+	elif e.has("skip_floor"):
+		return {"ok": false, "msg": "Used from the Labyrinth menu in town to start on a deeper floor."}
 	elif e.has("return_town"):
 		if expedition.is_empty():
 			return {"ok": false, "msg": "Use it in the Labyrinth."}

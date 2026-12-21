@@ -187,6 +187,8 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 - **Shop (Harbor Market → Buy):** labyrinth supplies — Mist Tonic (heal one 50%), Grand Tonic
   (heal team 40%), Revival Ember (revive at 30%), Ward Incense (30 steps without random fights),
   Return Lantern (warp home keeping the bag). Used from the Items button in the labyrinth.
+  Waystone (150 Gold): start a dive on a deeper floor you've reached; without one, dives start on
+  the town's first floor.
 - **Talents:** see 5f. Effects: stats, damage/heal %, range, opening shields, regen, longer statuses,
   backstab damage, lifesteal, +AP/+MP. **Reset any time for Gold.**
 - **Full Auto** (AI plays your Lanterns, stays on between fights) and **1×/2×/3× speed** for grinding.

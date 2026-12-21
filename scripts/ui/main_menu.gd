@@ -138,10 +138,21 @@ func _labyrinth() -> void:
 	scroll.add_child(list)
 	v.add_child(scroll)
 	for fid in p.dive_floors():
-		var b := UIKit.button("Descend to " + String(Labyrinth.floors()[fid].name), func():
+		var need := p.dive_item_needed(fid)
+		var have := int(p.consumables.get(need, 0)) if need != "" else 0
+		var label := "Descend to " + String(Labyrinth.floors()[fid].name)
+		if need != "":
+			label += "   (uses 1 %s — you have %d)" % [String(PlayerProfile.shop_items()[need].name), have]
+		var b := UIKit.button(label, func():
+			if not Game.profile.begin_dive_from_town(fid):
+				return
 			Game.start_dive(fid)
+			Game.save()
 			Game.goto("res://scenes/labyrinth.tscn"), 0, 58)
+		b.disabled = need != "" and have <= 0
 		list.add_child(b)
+	if p.dive_floors().size() > 1:
+		list.add_child(UIKit.label("Deeper floors you've reached need a Waystone (Market → Supplies) to start on.", 15, UIKit.MUTED))
 	var floors: Array = Towns.town(p.town).get("floors", [])
 	var last_floor: Dictionary = Labyrinth.floors().get(floors[-1], {}) if not floors.is_empty() else {}
 	if last_floor.has("next_town") and not p.towns.has(last_floor.next_town):
