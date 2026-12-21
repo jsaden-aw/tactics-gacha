@@ -1031,6 +1031,9 @@ func _show_lab_result() -> void:
 			lines.append("%s reached Lv %d!" % [DataDB.unit_def(id).name, int(p.owned[id].level)])
 		if foe_i >= 0 and lab != null:
 			lab.foes[foe_i].alive = false
+			var bonus := p.claim_foe_first(String(encounter.get("floor", "")), foe_i, int(encounter.enemies[0].get("level", 1)))
+			if bonus > 0:
+				lines.append("FIRST TIME BEATING THIS FOE!  +%d Glints" % bonus)
 			lines.append("The FOE is gone... for this dive.")
 	elif fled:
 		title = "You slipped away"

@@ -45,9 +45,11 @@ func _ready() -> void:
 		b.disabled = not unlocked
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.add_child(b)
-		var relic := ""
+		var relic := "   First clear: +%d Glints" % int(st.get("rewards", {}).get("first_clear_glints", 0))
 		for g in st.get("rewards", {}).get("first_clear_gear", []):
-			relic = "   First clear: " + Gear.describe(g) + ("  (claimed)" if Game.profile.cleared.has(sid) else "")
+			relic += " and " + Gear.describe(g)
+		if Game.profile.cleared.has(sid):
+			relic += "  (claimed)"
 		var intro := UIKit.label("     " + String(st.get("intro", "")) + relic + "   Objectives: win · within %d rounds · no Lantern falls" % _rounds(st), 16, UIKit.MUTED)
 		intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		list.add_child(intro)

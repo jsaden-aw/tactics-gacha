@@ -238,3 +238,14 @@ func test_xp_is_split_between_survivors() -> void:
 	assert_eq(int(four.xp_total), int(two.xp_total))
 	assert_eq(int(four.xp), int(four.xp_total) / 4)
 	assert_eq(int(two.xp), int(two.xp_total) / 2, "fewer survivors = bigger share")
+
+
+func test_foe_first_kill_bonus_once() -> void:
+	var p := PlayerProfile.new_game()
+	var g := p.glints
+	var bonus := p.claim_foe_first("b1", 0, 9)
+	assert_true(bonus > 0)
+	assert_eq(p.glints, g + bonus)
+	assert_eq(p.claim_foe_first("b1", 0, 9), 0, "only the first time")
+	assert_eq(PlayerProfile.from_dict(p.to_dict()).claim_foe_first("b1", 0, 9), 0, "remembered in the save")
+	assert_true(p.claim_foe_first("b2", 0, 12) > 0, "each FOE has its own bonus")

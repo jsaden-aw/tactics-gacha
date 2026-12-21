@@ -1,5 +1,5 @@
 {
-  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor below each town, see towns.json), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you; escort = monsters that fight alongside the FOE. chests: contents by [x, y] (glints, item + count, or gear). rare_drops: chance per won fight to find one random rare gear piece from pool (data/gear.json). arena: colors + height variety for generated battle maps. next_town: the floor's > stairs lead to that town (data/towns.json). next_town: the floor's > stairs lead to that town (data/towns.json).",
+  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor below each town, see towns.json), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you; escort = monsters that fight alongside the FOE. chests: contents by [x, y] (glints, item + count, or gear). rare_drops: chance per won fight to find one random rare gear piece from pool (data/gear.json). arena: colors + height variety for generated battle maps. next_town: the floor's > stairs lead to that town (data/towns.json). rewards.foe_first_glints_per_level: one-time Glints the first time each FOE is beaten (x its level).",
   "order": ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10"],
   "floors": {
     "b1": {
@@ -703,5 +703,5 @@
       "arena": {"top": "#3a2e50", "side": "#241c34", "bg": "#08060e", "max_height": 3}
     }
   },
-  "rewards": {"xp_per_enemy_level": 32, "glints_per_enemy": 1, "gold_per_enemy_level": 4, "spring_heal": 0.4}
+  "rewards": {"xp_per_enemy_level": 32, "glints_per_enemy": 2, "foe_first_glints_per_level": 10, "gold_per_enemy_level": 4, "spring_heal": 0.4}
 }

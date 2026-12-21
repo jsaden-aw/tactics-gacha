@@ -24,6 +24,7 @@ var hp: Dictionary = {}         # id -> current HP (missing = full). Persists un
 var expedition: Dictionary = {} # active labyrinth dive (empty = in town)
 var lab_maps: Dictionary = {}   # floor id -> ["x,y", ...] explored tiles (kept forever)
 var lab_chests: Dictionary = {} # floor id -> ["x,y", ...] opened chests (kept forever)
+var foes_beaten: Array = []     # "floor:index" of FOEs beaten at least once (first-kill bonus claimed)
 var deepest := 0                # index into labyrinth order of the deepest floor reached
 var towns: Array = []           # unlocked towns (data/towns.json), in the order reached
 var town := ""                  # the town you're currently in
@@ -173,6 +174,18 @@ func begin_dive_from_town(floor_id: String) -> bool:
 		if consumables[need] <= 0:
 			consumables.erase(need)
 	return true
+
+
+## One-time Glints for beating a FOE the first time (labyrinth rewards foe_first_glints_per_level x level).
+## Returns the Glints granted (0 if already claimed).
+func claim_foe_first(floor_id: String, foe_index: int, level: int) -> int:
+	var key := "%s:%d" % [floor_id, foe_index]
+	if foes_beaten.has(key):
+		return 0
+	foes_beaten.append(key)
+	var g := level * int(Labyrinth.rewards_cfg().get("foe_first_glints_per_level", 0))
+	glints += g
+	return g
 
 
 ## Floors you can start a dive on from the current town (reached ones only).
@@ -666,13 +679,14 @@ func to_dict() -> Dictionary:
 		"pity": pity, "history": history, "cleared": cleared, "account_level": account_level,
 		"account_xp": account_xp, "last_daily_win": last_daily_win, "materials": materials, "hp": hp,
 		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest,
-		"gold": gold, "consumables": consumables, "gear": gear, "towns": towns, "town": town}
+		"gold": gold, "consumables": consumables, "gear": gear, "towns": towns, "town": town, "foes_beaten": foes_beaten}
 
 
 static func from_dict(d: Dictionary) -> PlayerProfile:
 	var p := PlayerProfile.new()
 	p.glints = int(d.get("glints", 0))
 	p.shards = int(d.get("shards", 0))
+	p.foes_beaten = Array(d.get("foes_beaten", []))
 	for id in d.get("fragments", {}):
 		if DataDB.characters().has(id):
 			p.fragments[id] = int(d.fragments[id])
