@@ -60,15 +60,21 @@ func _refresh() -> void:
 	_header.text = "  Team %d/%d   ·   Shards %d   ·   ✦ %d Glints   ·   %d Gold" % [p.team.size(), int(PlayerProfile.eco().party_size), p.shards, p.glints, p.gold]
 	for c in _grid.get_children():
 		c.queue_free()
-	var ids := DataDB.characters().keys()
-	ids.sort_custom(func(a, b):
-		var oa := p.owned.has(a)
-		var ob := p.owned.has(b)
-		if oa != ob:
-			return oa
-		var ra := int(DataDB.characters()[a].rarity)
-		var rb := int(DataDB.characters()[b].rarity)
-		return ra > rb if ra != rb else a < b)
+	var ids := []   # only Lanterns from towns you've reached, town by town
+	for tid in p.towns:
+		var town_ids: Array = Towns.roster(tid).filter(func(id): return not ids.has(id))
+		town_ids.sort_custom(func(a, b):
+			var oa := p.owned.has(a)
+			var ob := p.owned.has(b)
+			if oa != ob:
+				return oa
+			var ra := int(DataDB.characters()[a].rarity)
+			var rb := int(DataDB.characters()[b].rarity)
+			return ra > rb if ra != rb else a < b)
+		ids.append_array(town_ids)
+	for id in p.owned:   # anything owned that no reached town offers
+		if not ids.has(id):
+			ids.append(id)
 	for id in ids:
 		var owned := p.owned.has(id)
 		var sub := ""
@@ -79,7 +85,8 @@ func _refresh() -> void:
 			if slot >= 0:
 				sub = "[Team %d] " % (slot + 1) + sub
 		else:
-			sub = "not kindled yet"
+			var need := PlayerProfile.copies_to_unlock(int(DataDB.characters()[id].rarity))
+			sub = "Copies %d/%d to unlock" % [int(p.fragments.get(id, 0)), need]
 		_grid.add_child(UIKit.unit_card(id, sub, _tap.bind(id), p.team.has(id), not owned))
 	_show_detail()
 
@@ -102,7 +109,9 @@ func _show_detail() -> void:
 	var u := Game.profile.unit_of(_selected) if owned else BattleUnit.from_def(_selected, lvl, echo)
 	var lines := [
 		"%s — %s" % [d.name, d.get("title", "")],
-		"%s %s  %s %s" % [UIKit.stars(int(d.rarity)), UIKit.rarity_name(int(d.rarity)), String(d.element).capitalize(), String(d["class"]).capitalize()],
+		"%s %s   ·   %s element" % [UIKit.stars(int(d.rarity)), UIKit.rarity_name(int(d.rarity)), String(d.element).capitalize()],
+		"CLASS: %s" % Classes.badge(String(d["class"])).to_upper(),
+		Classes.info(String(d["class"])).get("desc", ""),
 		"",
 		"HP %d   Power %d   Defense %d" % [u.max_hp, u.power, u.defense],
 		"AP %d   MP %d   Jump %d   Initiative %d" % [u.base_ap, u.base_mp, u.jump, u.initiative],
@@ -126,9 +135,15 @@ func _show_detail() -> void:
 	if not res.is_empty():
 		lines.append("Resist: " + ", ".join(res))
 	lines.append("")
+	if not owned:
+		lines.append("Locked: %d / %d copies collected from the Kindle Shrine." % [int(Game.profile.fragments.get(_selected, 0)), PlayerProfile.copies_to_unlock(int(d.rarity))])
+		lines.append("")
 	lines.append("Skills:")
 	for sk in d.skills:
-		lines.append("• " + UIKit.skill_text(sk))
+		lines.append("• " + UIKit.skill_text(sk, String(d.element)))
+	lines.append("%s skills (learned by level):" % Classes.display_name(String(d["class"])))
+	for un in Classes.unlocks(String(d["class"])):
+		lines.append("%s Lv %d: %s" % ["•" if lvl >= int(un.level) else "  (locked)", int(un.level), UIKit.skill_text(String(un.skill), String(d.element))])
 	_detail.text = "\n".join(lines)
 	if owned:
 		var in_team := Game.profile.team.has(_selected)

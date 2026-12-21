@@ -177,7 +177,7 @@ func test_profile_haul_hp_inn_and_market() -> void:
 	assert_eq(int(wipe.gold_lost), int(1000 * float(PlayerProfile.eco().wipe_gold_loss)), "rescuers take a cut")
 	assert_eq(p.gold, 1000 - int(wipe.gold_lost))
 	p.hp["tamsin_reed"] = 0
-	assert_eq(p.alive_team_count(), 2)
+	assert_eq(p.alive_team_count(), p.team.size() - 1)
 	p.heal_team_fraction(0.5)
 	assert_eq(p.current_hp("tamsin_reed"), 0, "springs don't revive")
 	var cost := p.inn_cost()

@@ -43,8 +43,14 @@ func test_banners_pools_exist() -> void:
 			for id in b.pool[r]:
 				assert_true(DataDB.characters().has(id), "%s: %s exists" % [bid, id])
 				assert_eq(int(DataDB.characters()[id].rarity), int(r), "%s rarity of %s" % [bid, id])
-	for id in DataDB.config().economy.starting_roster:
-		assert_true(DataDB.characters().has(id))
+	for cls in DataDB.load_json("classes.json").classes:
+		var lv := []
+		for un in Classes.unlocks(cls):
+			assert_false(DataDB.skill(String(un.skill)).is_empty(), "%s class skill %s exists" % [cls, un.skill])
+			lv.append(int(un.level))
+		assert_eq(lv, [5, 10, 15, 20], "%s learns skills at 5/10/15/20" % cls)
+	for id in DataDB.characters():
+		assert_false(Classes.info(String(DataDB.characters()[id]["class"])).is_empty(), "%s has a known class" % id)
 
 
 func test_stages_valid() -> void:

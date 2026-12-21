@@ -327,10 +327,14 @@ func _build_ui() -> void:
 	unit_label = UIKit.label("", 17)
 	up.add_child(unit_label)
 	row.add_child(up)
+	var skill_scroll := ScrollContainer.new()   # 8+ skills at high level: scroll sideways if they don't fit
+	skill_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skill_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	skill_scroll.custom_minimum_size = Vector2(0, 74)
 	skill_bar = HBoxContainer.new()
-	skill_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skill_bar.add_theme_constant_override("separation", 6)
-	row.add_child(skill_bar)
+	skill_scroll.add_child(skill_bar)
+	row.add_child(skill_scroll)
 	confirm_btn = UIKit.button("Confirm", _confirm_cast, 120, 72)
 	confirm_btn.visible = false
 	confirm_btn.add_theme_color_override("font_color", UIKit.ACCENT)
@@ -382,7 +386,7 @@ func _refresh_ui() -> void:
 	var st := []
 	for s in u.statuses:
 		st.append("%s(%d)" % [s.id, int(s.duration)])
-	unit_label.text = "%s  Lv%d\nHP %d/%d\nAP %d   MP %d%s" % [u.display_name, u.level, u.hp, u.max_hp, u.ap, u.mp,
+	unit_label.text = "%s  Lv%d%s\nHP %d/%d\nAP %d   MP %d%s" % [u.display_name, u.level, ("  " + Classes.display_name(u.cls)) if u.team == BattleUnit.Team.PLAYER else "", u.hp, u.max_hp, u.ap, u.mp,
 		("\n" + " ".join(st)) if not st.is_empty() else ""]
 	if not mine:
 		return
@@ -392,12 +396,13 @@ func _refresh_ui() -> void:
 		var txt := "%s\n%d AP" % [s.get("name", sk), int(s.get("ap", 0))]
 		if cd > 0:
 			txt = "%s\nwait %d" % [s.get("name", sk), cd - 1 if cd > 1 else 1]
-		var b := UIKit.button(txt, _select_skill.bind(sk), 120, 72)
-		b.add_theme_font_size_override("font_size", 17)
+		var many := u.skills.size() > 5
+		var b := UIKit.button(txt, _select_skill.bind(sk), 104 if many else 120, 72)
+		b.add_theme_font_size_override("font_size", 15 if many else 17)
 		b.disabled = busy or u.ap < int(s.get("ap", 0)) or cd > 0
 		if sk == selected_skill:
 			b.add_theme_color_override("font_color", UIKit.ACCENT)
-		b.add_theme_color_override("font_outline_color", UIKit.ELEMENT_COLORS.get(s.get("element", "none"), Color.WHITE))
+		b.add_theme_color_override("font_outline_color", UIKit.ELEMENT_COLORS.get(Rules.skill_element(u, s), Color.WHITE))
 		b.add_theme_constant_override("outline_size", 2)
 		skill_bar.add_child(b)
 
@@ -729,7 +734,7 @@ func _anim_teleport(uid: int, to: Vector2i) -> void:
 
 func _anim_cast(e: Dictionary) -> void:
 	var s := DataDB.skill(e.skill)
-	var col: Color = UIKit.ELEMENT_COLORS.get(s.get("element", "none"), Color.WHITE)
+	var col: Color = UIKit.ELEMENT_COLORS.get(Rules.skill_element(battle.unit_by_uid(e.uid), s), Color.WHITE)
 	col.a = 0.8
 	for p in e.tiles:
 		_hl(p, col)

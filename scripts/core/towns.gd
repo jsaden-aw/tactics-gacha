@@ -37,3 +37,23 @@ static func of_banner(banner_id: String) -> String:
 
 static func display_name(id: String) -> String:
 	return town(id).get("name", id)
+
+
+## Every Lantern that can be kindled from a town's banners.
+static func roster(tid: String) -> Array:
+	var out := []
+	for bid in town(tid).get("banners", []):
+		var pool: Dictionary = DataDB.load_json("banners.json").get("banners", {}).get(bid, {}).get("pool", {})
+		for r in pool:
+			for id in pool[r]:
+				if not out.has(id):
+					out.append(id)
+	return out
+
+
+## Town whose banners offer this Lantern ("" if none).
+static func of_character(id: String) -> String:
+	for tid in order():
+		if roster(tid).has(id):
+			return tid
+	return ""

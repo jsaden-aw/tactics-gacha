@@ -239,6 +239,17 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
   healing and shields) plus +3% damage dealt. Nothing else.
 - **Copies give no stats**, only 1 talent point each. After 75 copies, a duplicate becomes Shards.
 
+## 5h. Classes, level skills, unlocking (decided)
+
+- **Classes** (`data/classes.json`): Vanguard (Tank), Striker (Melee damage), Marksman (Ranged
+  damage), Arcanist (Magic / area), Warden (Healer). Shown on every Lantern card, in the roster
+  details and in battle.
+- **Level skills:** every Lantern learns its class's extra skills at levels 5, 10, 15 and 20.
+  They use the Lantern's own element.
+- **Start:** 100 Glints and every Rare of Lantern Harbor (4). Reaching a town gives its Rares.
+- **Unlocking:** Epics need 5 copies from the Kindle Shrine, Legendaries 10. After unlocking,
+  each copy is +1 talent point. The roster only shows Lanterns of towns you've reached.
+
 ## 5g. Boss Gates (decided, replaces Story Isles)
 
 - **3 hand-made boss fights per town** (`data/stages.json`, `town` field). They open when you

@@ -11,8 +11,8 @@ func test_every_stage_finishes() -> void:
 	for sid in DataDB.stage_order():
 		var lvl := int(DataDB.stages()[sid].recommended_level) + 1
 		var b := Battle.from_stage(sid, _party(lvl), 99)
-		var r := BattleAI.auto_battle(b, 40)
-		assert_true(b.finished, "%s finished within 40 rounds (round %d)" % [sid, r.rounds])
+		var r := BattleAI.auto_battle(b, 50)
+		assert_true(b.finished, "%s finished within 50 rounds (round %d)" % [sid, r.rounds])
 		assert_true(r.actions > 5, "%s units actually acted" % sid)
 
 

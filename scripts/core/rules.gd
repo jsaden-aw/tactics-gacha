@@ -67,3 +67,9 @@ static func damage_multiplier(attacker: BattleUnit, attacker_pos: Vector2i, atta
 
 static func heal_multiplier(caster: BattleUnit) -> float:
 	return (1.0 + caster.power / 100.0) * (1.0 + caster.heal_bonus)
+
+
+## A skill's element; "caster" (class skills) means the caster's own element.
+static func skill_element(u: BattleUnit, s: Dictionary) -> String:
+	var e := String(s.get("element", "none"))
+	return u.element if e == "caster" and u != null else e

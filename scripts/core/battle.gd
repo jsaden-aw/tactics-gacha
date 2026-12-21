@@ -547,7 +547,7 @@ func cast(u: BattleUnit, skill_id: String, target: Vector2i) -> Array:
 
 
 func _apply_effect(u: BattleUnit, v: BattleUnit, s: Dictionary, e: Dictionary, ev: Array) -> void:
-	var element := String(s.get("element", "none"))
+	var element := Rules.skill_element(u, s)
 	match String(e.type):
 		"damage":
 			var roll := rng.randi_range(int(e.min), int(e.max))
@@ -648,7 +648,7 @@ func preview(u: BattleUnit, skill_id: String, target: Vector2i, origin: Vector2i
 	var out: Array = []
 	var affects := String(s.get("affects", "all"))
 	var area := area_tiles(s, origin, target)
-	var element := String(s.get("element", "none"))
+	var element := Rules.skill_element(u, s)
 	var att_pos := origin
 	var behind_target: BattleUnit = null
 	for e in s.get("effects", []):

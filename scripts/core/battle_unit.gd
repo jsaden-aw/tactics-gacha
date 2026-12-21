@@ -96,6 +96,10 @@ static func from_def(id: String, p_level: int = 1, p_echo: int = 0, p_team: int 
 		u.resist[k] = float(d["resist"][k])
 	for sk in d.get("skills", []):
 		u.skills.append(String(sk))
+	if DataDB.characters().has(id):
+		for sk in Classes.skills_at(u.cls, p_level):
+			if not u.skills.has(sk):
+				u.skills.append(sk)
 	if not p_talents.is_empty() or not p_gear.is_empty():
 		u.apply_talents(p_talents, p_gear)
 	return u

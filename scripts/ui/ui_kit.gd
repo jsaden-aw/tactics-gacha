@@ -101,7 +101,7 @@ static func unit_card(id: String, subtitle: String, cb: Callable = Callable(), h
 	var d := DataDB.unit_def(id)
 	var r := int(d.get("rarity", 3))
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(150, 190)
+	b.custom_minimum_size = Vector2(150, 210)
 	b.clip_contents = true
 	var sb := _box(Color("#2c3250") if not highlight else Color("#45507e"), 10)
 	sb.border_color = RARITY_COLORS.get(r, Color.WHITE)
@@ -126,7 +126,9 @@ static func unit_card(id: String, subtitle: String, cb: Callable = Callable(), h
 	if dim:
 		tr.modulate = Color(0, 0, 0, 0.7)
 	v.add_child(tr)
-	for l in [label(d.get("name", id) if not dim else "???", 16), label(stars(r), 16, RARITY_COLORS.get(r, TEXT)), label(subtitle, 14, MUTED)]:
+	var cls := String(d.get("class", ""))
+	var cls_l := label(Classes.badge(cls) if cls != "" else "", 13, Classes.color(cls))
+	for l in [label(d.get("name", id), 16), cls_l, label(stars(r), 16, RARITY_COLORS.get(r, TEXT)), label(subtitle, 14, MUTED)]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -134,8 +136,10 @@ static func unit_card(id: String, subtitle: String, cb: Callable = Callable(), h
 	return b
 
 
-static func skill_text(skill_id: String) -> String:
-	var s := DataDB.skill(skill_id)
+static func skill_text(skill_id: String, caster_element: String = "") -> String:
+	var s := DataDB.skill(skill_id).duplicate()
+	if String(s.get("element", "")) == "caster":
+		s.element = caster_element if caster_element != "" else "own-element"
 	var r: Array = s.get("range", [1, 1])
 	var parts := ["%s (%d AP, range %d-%d)" % [s.get("name", skill_id), int(s.get("ap", 0)), int(r[0]), int(r[1])]]
 	var fx := []

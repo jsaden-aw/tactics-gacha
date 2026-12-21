@@ -10,6 +10,7 @@ var gold := 0                   # earned from fights / selling; buys shop items 
 var consumables: Dictionary = {} # shop item id -> count
 var gear: Dictionary = {}        # unequipped gear: item id -> count (data/gear.json)
 var shards := 0
+var fragments: Dictionary = {} # id -> copies collected toward unlocking (Epics need 5, Legendaries 10)
 var owned: Dictionary = {}      # id -> {"level", "xp", "echo", "talents": {id: rank}, "gear": {slot: item}}
 var team: Array = []            # ids, deploy order
 var pity: Dictionary = {}       # banner type -> Gacha state
@@ -35,10 +36,21 @@ static func new_game() -> PlayerProfile:
 	p.gold = int(eco.get("starting_gold", 0))
 	p.towns = [Towns.first()]
 	p.town = Towns.first()
-	for id in eco.starting_roster:
+	for id in p._town_rares(Towns.first()):
 		p.owned[id] = {"level": 1, "xp": 0, "echo": 0}
-		p.team.append(id)
+		if p.team.size() < int(eco.party_size):
+			p.team.append(id)
 	return p
+
+
+## The Rare (3-star) Lanterns of a town: owned for free once you reach it.
+func _town_rares(tid: String) -> Array:
+	return Towns.roster(tid).filter(func(id): return int(DataDB.unit_def(id).get("rarity", 3)) <= 3)
+
+
+## Copies needed to unlock a Lantern of this rarity (economy.unlock_copies).
+static func copies_to_unlock(rarity: int) -> int:
+	return int(eco().get("unlock_copies", {}).get(str(rarity), 1))
 
 
 static func eco() -> Dictionary:
@@ -67,10 +79,17 @@ func toggle_team(id: String) -> bool:
 	return true
 
 
-## Adds a Lantern from a kindle. Duplicates raise echo, then convert to shards.
-func add_character(id: String) -> Dictionary:
+## Adds one copy of a Lantern from a kindle. Not owned yet: the copy counts toward unlocking it
+## (copies_to_unlock; full = unlock right away). Owned: raises echo (+talent point), then shards.
+func add_character(id: String, full: bool = false) -> Dictionary:
 	var rarity := int(DataDB.unit_def(id).get("rarity", 3))
 	if not owned.has(id):
+		var need := copies_to_unlock(rarity)
+		var have := int(fragments.get(id, 0)) + 1
+		if not full and have < need:
+			fragments[id] = have
+			return {"new": false, "echo_up": false, "shards": 0, "progress": have, "need": need}
+		fragments.erase(id)
 		owned[id] = {"level": 1, "xp": 0, "echo": 0}
 		if team.size() < int(eco().party_size):
 			team.append(id)
@@ -89,7 +108,7 @@ func buy_with_shards(id: String) -> bool:
 	if shards < price or not shard_exchange_pool().has(id):
 		return false
 	shards -= price
-	add_character(id)
+	add_character(id, true)
 	return true
 
 
@@ -122,6 +141,9 @@ func unlock_town(tid: String) -> bool:
 	if towns.has(tid):
 		return false
 	towns.append(tid)
+	for id in _town_rares(tid):
+		if not owned.has(id):
+			add_character(id, true)
 	var floors: Array = Towns.town(tid).get("floors", [])
 	if not floors.is_empty():
 		reach_floor(floors[0])
@@ -609,7 +631,7 @@ func reset_talents(id: String) -> bool:
 # ---------------------------------------------------------------- persistence
 
 func to_dict() -> Dictionary:
-	return {"version": SAVE_VERSION, "glints": glints, "shards": shards, "owned": owned, "team": team,
+	return {"version": SAVE_VERSION, "glints": glints, "shards": shards, "fragments": fragments, "owned": owned, "team": team,
 		"pity": pity, "history": history, "cleared": cleared, "account_level": account_level,
 		"account_xp": account_xp, "last_daily_win": last_daily_win, "materials": materials, "hp": hp,
 		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest,
@@ -620,6 +642,9 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	var p := PlayerProfile.new()
 	p.glints = int(d.get("glints", 0))
 	p.shards = int(d.get("shards", 0))
+	for id in d.get("fragments", {}):
+		if DataDB.characters().has(id):
+			p.fragments[id] = int(d.fragments[id])
 	for id in d.get("owned", {}):
 		if DataDB.characters().has(id):   # drop ids removed from data
 			var o: Dictionary = d.owned[id]

@@ -1,0 +1,125 @@
+{
+  "_doc": "Classes: name, role, short description and badge color shown in menus and battle. unlocks: extra skills every Lantern of that class learns at the given level (on top of its own skills). Class skills use element 'caster' = the Lantern's own element.",
+  "classes": {
+    "vanguard": {
+      "name": "Vanguard",
+      "role": "Tank",
+      "color": "#7fa7d9",
+      "desc": "Front-line defender. High HP and defense; shields allies, pushes and taunts enemies.",
+      "unlocks": [
+        {
+          "level": 5,
+          "skill": "cls_guard_strike"
+        },
+        {
+          "level": 10,
+          "skill": "cls_rallying_guard"
+        },
+        {
+          "level": 15,
+          "skill": "cls_challenge"
+        },
+        {
+          "level": 20,
+          "skill": "cls_earthbreaker"
+        }
+      ]
+    },
+    "striker": {
+      "name": "Striker",
+      "role": "Melee damage",
+      "color": "#e0605a",
+      "desc": "Fast melee killer. Big single-target hits, mobility and backstabs.",
+      "unlocks": [
+        {
+          "level": 5,
+          "skill": "cls_quick_slash"
+        },
+        {
+          "level": 10,
+          "skill": "cls_crippling_strike"
+        },
+        {
+          "level": 15,
+          "skill": "cls_battle_rush"
+        },
+        {
+          "level": 20,
+          "skill": "cls_executioner"
+        }
+      ]
+    },
+    "marksman": {
+      "name": "Marksman",
+      "role": "Ranged damage",
+      "color": "#7ccf6b",
+      "desc": "Long-range archer. Likes high ground and line of sight; roots and pins enemies.",
+      "unlocks": [
+        {
+          "level": 5,
+          "skill": "cls_hobbling_shot"
+        },
+        {
+          "level": 10,
+          "skill": "cls_volley"
+        },
+        {
+          "level": 15,
+          "skill": "cls_piercing_arrow"
+        },
+        {
+          "level": 20,
+          "skill": "cls_arrow_storm"
+        }
+      ]
+    },
+    "arcanist": {
+      "name": "Arcanist",
+      "role": "Magic / area",
+      "color": "#b47cf0",
+      "desc": "Spellcaster. Area damage and control from mid range, but fragile.",
+      "unlocks": [
+        {
+          "level": 5,
+          "skill": "cls_arc_bolt"
+        },
+        {
+          "level": 10,
+          "skill": "cls_gravity_well"
+        },
+        {
+          "level": 15,
+          "skill": "cls_blink"
+        },
+        {
+          "level": 20,
+          "skill": "cls_cataclysm"
+        }
+      ]
+    },
+    "warden": {
+      "name": "Warden",
+      "role": "Healer",
+      "color": "#f2d16b",
+      "desc": "Support. Heals and shields the team; weak damage.",
+      "unlocks": [
+        {
+          "level": 5,
+          "skill": "cls_soothing_light"
+        },
+        {
+          "level": 10,
+          "skill": "cls_purifying_ward"
+        },
+        {
+          "level": 15,
+          "skill": "cls_circle_of_renewal"
+        },
+        {
+          "level": 20,
+          "skill": "cls_graceful_dawn"
+        }
+      ]
+    }
+  }
+}

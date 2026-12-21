@@ -14,7 +14,7 @@ open `project.godot`, press F5.
 
 - **Towns (Lantern Harbor, then Gloamwell below B5F):** Labyrinth, Boss Gates (3 per town, relic rewards), Kindle Shrine, Roster & Team (tap a Lantern
   → Talents), Inn (heal for Gold), Market (supplies, gear, selling). Equip gear from Roster & Team → Gear.
-- **Labyrinth (first person):** ▲/▼ to step, ↺/↻ to turn (or swipe; WASD/arrows/QE on PC),
+- **Labyrinth (first person):** ▲/▼ to step, ◀/▶ to turn (or swipe the same way; WASD/arrows/QE on PC),
   M = full map. The orb shows danger (blue → yellow → red = fight soon). Red dots = FOEs.
 - **Battles:** tap/click a blue tile to move, pick a skill, tap a red tile to aim, tap again (or
   Confirm) to cast. Drag to pan, pinch/scroll to zoom, ↺/↻ (or Q/E) to rotate, Space = end turn.

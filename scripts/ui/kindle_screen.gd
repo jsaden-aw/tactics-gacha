@@ -110,7 +110,8 @@ func _refresh() -> void:
 			names.append(DataDB.unit_def(id).name)
 		lines.append("%s %s  %s" % [UIKit.stars(int(r)), UIKit.rarity_name(int(r)), ", ".join(names)])
 	lines.append("")
-	lines.append("Each extra copy of a Lantern gives it +%d talent point(s) (up to %d copies); after that, copies become shards. Shards %d." % [
+	lines.append("Unlocking: Rares join with 1 copy, Epics need %d copies, Legendaries %d. Once unlocked, each extra copy gives +%d talent point (up to %d); after that, copies become shards. Shards %d." % [
+		PlayerProfile.copies_to_unlock(4), PlayerProfile.copies_to_unlock(5),
 		int(Talents.cfg().get("points_per_copy", 1)), int(DataDB.config().growth.max_echo), p.shards])
 	lines.append("Glints are earned by playing only.")
 	_info.text = "\n".join(lines)
@@ -130,7 +131,8 @@ func _kindle(count: int) -> void:
 		c.queue_free()
 	var i := 0
 	for r in res:
-		var sub := "NEW!" if r.new else ("+%d talent pt" % int(Talents.cfg().get("points_per_copy", 1)) if r.echo_up else "+%d shards" % r.shards)
+		var sub := "UNLOCKED!" if r.new else ("+%d talent pt" % int(Talents.cfg().get("points_per_copy", 1)) if r.echo_up else
+			("Copies %d/%d" % [int(r.progress), int(r.need)] if r.has("progress") else "+%d shards" % r.shards))
 		var card := UIKit.unit_card(r.id, sub)
 		card.modulate = Color(1, 1, 1, 0)
 		_results.add_child(card)

@@ -309,9 +309,9 @@ func _build_ui() -> void:
 	pad.offset_bottom = -12
 	pad.add_theme_constant_override("h_separation", 6)
 	pad.add_theme_constant_override("v_separation", 6)
-	pad.add_child(UIKit.button("↺", func(): _turn(-1), 72, 72))
+	pad.add_child(UIKit.button("◀", func(): _turn(-1), 72, 72))
 	pad.add_child(UIKit.button("▲", func(): _step(1), 72, 72))
-	pad.add_child(UIKit.button("↻", func(): _turn(1), 72, 72))
+	pad.add_child(UIKit.button("▶", func(): _turn(1), 72, 72))
 	pad.add_child(Control.new())
 	pad.add_child(UIKit.button("▼", func(): _step(-1), 72, 72))
 	pad.add_child(Control.new())
@@ -681,7 +681,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_ENTER, KEY_SPACE:
 				if action_btn.visible:
 					_do_action()
-	# swipe: up = forward, down = back, left/right = turn
+	# swipe: up = forward, down = back, swipe left = turn left, swipe right = turn right (matches ◀ ▶)
 	var pressed := false
 	var released := false
 	var pos := Vector2.ZERO
@@ -702,6 +702,6 @@ func _unhandled_input(e: InputEvent) -> void:
 		if d.length() < 40:
 			return
 		if absf(d.x) > absf(d.y):
-			_turn(1 if d.x < 0 else -1)
+			_turn(-1 if d.x < 0 else 1)
 		else:
 			_step(1 if d.y < 0 else -1)
