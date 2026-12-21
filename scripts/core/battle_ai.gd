@@ -8,6 +8,53 @@ const ALLY_HIT_PENALTY := 1.5
 const MOVE_COST := 0.15
 const HEIGHT_PREF := 0.4
 const TAUNT_WEIGHT := 2.0
+const RISK_WEIGHT := 0.7        # how much a fragile unit dislikes standing where enemies can hit it
+const DEATH_RISK := 25.0        # extra penalty when the enemies in reach could kill it
+
+
+## Rough damage the enemies could deal to u if it stood on p next enemy turn.
+static func _threat(b: Battle, u: BattleUnit, p: Vector2i) -> float:
+	var total := 0.0
+	for e in b.alive_units(1 - u.team):
+		var rng_max := 1
+		for sk in e.skills:
+			var s := DataDB.skill(sk)
+			if s.get("effects", []).any(func(x): return x.type == "damage"):
+				rng_max = maxi(rng_max, int(s.get("range", [1, 1])[1]))
+		if BattleGrid.manhattan(e.pos, p) <= e.base_mp + rng_max:
+			total += 14.0 * (1.0 + e.power / 100.0) * (100.0 / (100.0 + maxf(0.0, u.defense))) * (1.0 + e.dmg_bonus)
+	return total
+
+
+## 1 = squishy (avoids danger, stays behind the tank), lower = sturdy front-liners.
+static func _fragility(u: BattleUnit) -> float:
+	if u.is_boss:
+		return 0.2
+	if u.cls == "vanguard" or u.lock >= 30:
+		return 0.3
+	if u.team == BattleUnit.Team.ENEMY:
+		return 0.5
+	return 1.0
+
+
+static func _risk(b: Battle, u: BattleUnit, p: Vector2i) -> float:
+	var t := _threat(b, u, p)
+	var f := _fragility(u)
+	return f * (t * RISK_WEIGHT + (DEATH_RISK if t >= u.hp + u.status_value("shield") else 0.0))
+
+
+## Distance from the team's nearest-to-the-enemy tank to the enemies (-1 if no other tank).
+static func _tank_front(b: Battle, u: BattleUnit, enemies: Array[BattleUnit]) -> int:
+	var best := -1
+	for a in b.alive_units(u.team):
+		if a == u or not (a.cls == "vanguard" or a.lock >= 30) or a.is_boss:
+			continue
+		var d := 9999
+		for e in enemies:
+			d = mini(d, BattleGrid.manhattan(a.pos, e.pos))
+		if best < 0 or d < best:
+			best = d
+	return best
 
 
 static func choose_action(b: Battle, u: BattleUnit) -> Dictionary:
@@ -17,6 +64,8 @@ static func choose_action(b: Battle, u: BattleUnit) -> Dictionary:
 	var best_score := 0.5
 	var best: Dictionary = {}
 	var taunters := _taunters(b, u)
+	var risk_at := {}
+	var risk_here := _risk(b, u, u.pos)
 	for dest in reach:
 		var move_cost: int = reach[dest].cost
 		for skill_id in u.skills:
@@ -32,6 +81,9 @@ static func choose_action(b: Battle, u: BattleUnit) -> Dictionary:
 				sc -= MOVE_COST * move_cost
 				sc += HEIGHT_PREF * b.height_at(dest) * 0.25
 				sc += 3.0 * b.terrain(dest, "ai")
+				if not risk_at.has(dest):
+					risk_at[dest] = _risk(b, u, dest)
+				sc -= maxf(0.0, float(risk_at[dest]) - risk_here)   # only the extra danger of moving there
 				if sc > best_score:
 					best_score = sc
 					best = {"dest": dest, "skill": skill_id, "target": t}
@@ -142,16 +194,28 @@ static func _approach(b: Battle, u: BattleUnit, reach: Dictionary) -> Dictionary
 		var s := DataDB.skill(sk)
 		if s.get("effects", []).any(func(e): return e.type == "damage"):
 			want = maxi(want, int(s.get("range", [1, 1])[1]) - 1)
+	var tank_d := _tank_front(b, u, enemies) if _fragility(u) >= 1.0 else -1
 	var best_tile := u.pos
-	var best_val := _approach_value(b, u, u.pos, enemies, want) + 0.6 * b.terrain(u.pos, "ai")
+	var best_val := _approach_value(b, u, u.pos, enemies, want) + 0.6 * b.terrain(u.pos, "ai") + _caution(b, u, u.pos, enemies, tank_d)
 	for p in reach:
-		var val := _approach_value(b, u, p, enemies, want) - 0.01 * int(reach[p].cost) + 0.6 * b.terrain(p, "ai")
+		var val := _approach_value(b, u, p, enemies, want) - 0.01 * int(reach[p].cost) + 0.6 * b.terrain(p, "ai") + _caution(b, u, p, enemies, tank_d)
 		if val > best_val + 0.001:
 			best_val = val
 			best_tile = p
 	if best_tile == u.pos:
 		return {"type": "end"}
 	return {"type": "move", "dest": best_tile}
+
+
+## Fragile units don't walk ahead of their tank and keep out of enemy reach while closing in.
+static func _caution(b: Battle, u: BattleUnit, p: Vector2i, enemies: Array[BattleUnit], tank_d: int) -> float:
+	var c := -0.03 * _risk(b, u, p)
+	if tank_d >= 0:
+		var nearest := 9999
+		for e in enemies:
+			nearest = mini(nearest, BattleGrid.manhattan(p, e.pos))
+		c -= 1.5 * maxi(0, tank_d - nearest)
+	return c
 
 
 static func _approach_value(b: Battle, u: BattleUnit, p: Vector2i, enemies: Array[BattleUnit], want: int) -> float:
