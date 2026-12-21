@@ -31,6 +31,7 @@ static func choose_action(b: Battle, u: BattleUnit) -> Dictionary:
 					continue
 				sc -= MOVE_COST * move_cost
 				sc += HEIGHT_PREF * b.height_at(dest) * 0.25
+				sc += 3.0 * b.terrain(dest, "ai")
 				if sc > best_score:
 					best_score = sc
 					best = {"dest": dest, "skill": skill_id, "target": t}
@@ -142,9 +143,9 @@ static func _approach(b: Battle, u: BattleUnit, reach: Dictionary) -> Dictionary
 		if s.get("effects", []).any(func(e): return e.type == "damage"):
 			want = maxi(want, int(s.get("range", [1, 1])[1]) - 1)
 	var best_tile := u.pos
-	var best_val := _approach_value(b, u, u.pos, enemies, want)
+	var best_val := _approach_value(b, u, u.pos, enemies, want) + 0.6 * b.terrain(u.pos, "ai")
 	for p in reach:
-		var val := _approach_value(b, u, p, enemies, want) - 0.01 * int(reach[p].cost)
+		var val := _approach_value(b, u, p, enemies, want) - 0.01 * int(reach[p].cost) + 0.6 * b.terrain(p, "ai")
 		if val > best_val + 0.001:
 			best_val = val
 			best_tile = p

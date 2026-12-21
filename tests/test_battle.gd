@@ -283,3 +283,27 @@ func test_area_shapes() -> void:
 	assert_eq(circle.size(), 5)
 	var line := b.area_tiles({"area": {"shape": "line", "length": 3}}, Vector2i(4, 0), Vector2i(4, 2))
 	assert_eq(line, [Vector2i(4, 2), Vector2i(4, 3), Vector2i(4, 4)] as Array[Vector2i])
+
+
+func test_special_tiles() -> void:
+	var b := Battle.from_stage("ferry_ruins", [{"id": "corvin_ashby", "level": 5}], 3)
+	assert_true(b.grid.features.size() >= 3, "maps get special tiles")
+	for e in b.units:
+		assert_eq(b.grid.feature_at(e.pos), "", "never on spawn tiles")
+	var u: BattleUnit = b.units[0]
+	var v: BattleUnit = b.units[1]
+	b.grid.features = {u.pos: "ember", v.pos: "brittle"}
+	assert_near(b.terrain_damage_mult(u.pos, v.pos), 1.2 * 1.2, 0.001)
+	var s := DataDB.skill(u.skills[0])
+	var base := Battle.from_stage("ferry_ruins", [{"id": "corvin_ashby", "level": 5}], 3)
+	base.grid.features = {}
+	var mx := b.skill_range(u, s, u.pos, u.pos).y
+	b.grid.features = {u.pos: "beacon"}
+	assert_eq(b.skill_range(u, s, u.pos, u.pos).y, mx + (1 if mx >= 2 else 0), "lantern post adds range")
+	b.grid.features = {u.pos: "mire"}
+	b._begin_turn(u)
+	assert_eq(u.mp, maxi(0, u.base_mp - 2), "mire: -2 MP")
+	b.grid.features = {u.pos: "thorns"}
+	var hp := u.hp
+	b._begin_turn(u)
+	assert_true(u.hp < hp, "thorns hurt")

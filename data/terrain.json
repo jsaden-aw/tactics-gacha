@@ -1,0 +1,15 @@
+{
+  "_doc": "Special battle tiles, scattered on every battle map (count tiles, never on spawn tiles). Effects while a unit stands on the tile: mp (+/- move points at turn start), hp_pct (+heal / -damage as % of max HP at turn start), dmg_pct (+/- % damage dealt), taken_pct (+/- % damage taken), range (+/- max range of skills that reach 2+). good: shown as a blessing or a hazard. ai: how much the AI likes standing there (negative = avoid). weight: how often it's picked.",
+  "count": [4, 7],
+  "types": {
+    "mire":        {"name": "Mire",          "good": false, "color": "#5b4a2e", "desc": "-2 MP at turn start.",              "mp": -2,        "ai": -2.0, "weight": 3},
+    "thorns":      {"name": "Thornbrush",    "good": false, "color": "#7a2f3a", "desc": "Lose 8% HP at turn start.",          "hp_pct": -8,    "ai": -2.5, "weight": 2},
+    "hushfog":     {"name": "Hush Fog",      "good": false, "color": "#8a8fa6", "desc": "-25% damage dealt.",                 "dmg_pct": -25,  "ai": -1.5, "weight": 2},
+    "brittle":     {"name": "Brittle Stone", "good": false, "color": "#6e6a63", "desc": "+20% damage taken.",                 "taken_pct": 20, "ai": -1.5, "weight": 2},
+    "beacon":      {"name": "Lantern Post",  "good": true,  "color": "#ffcf5a", "desc": "+1 range for ranged skills.",        "range": 1,      "ai": 1.5,  "weight": 2},
+    "ember":       {"name": "Ember Rune",    "good": true,  "color": "#ff7a3d", "desc": "+20% damage dealt.",                 "dmg_pct": 20,   "ai": 2.0,  "weight": 2},
+    "wardstone":   {"name": "Ward Stone",    "good": true,  "color": "#a685f0", "desc": "-20% damage taken.",                 "taken_pct": -20,"ai": 1.5,  "weight": 2},
+    "spring":      {"name": "Glow Spring",   "good": true,  "color": "#6fe0b0", "desc": "Heal 8% HP at turn start.",          "hp_pct": 8,     "ai": 1.5,  "weight": 2},
+    "windrune":    {"name": "Wind Rune",     "good": true,  "color": "#c6f27a", "desc": "+1 MP at turn start.",               "mp": 1,         "ai": 1.0,  "weight": 1}
+  }
+}

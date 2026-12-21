@@ -250,6 +250,14 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 - **Unlocking:** Epics need 5 copies from the Kindle Shrine, Legendaries 10. After unlocking,
   each copy is +1 talent point. The roster only shows Lanterns of towns you've reached.
 
+## 5i. Special battle tiles (decided)
+
+Every battle map gets 4–7 special tiles (`data/terrain.json`), never on spawn tiles. Tap one to
+read it. Hazards: Mire (−2 MP at turn start), Thornbrush (−8% HP at turn start), Hush Fog (−25%
+damage dealt), Brittle Stone (+20% damage taken). Blessings: Lantern Post (+1 range), Ember Rune
+(+20% damage), Ward Stone (−20% damage taken), Glow Spring (+8% HP at turn start), Wind Rune
+(+1 MP). The AI seeks blessings and avoids hazards.
+
 ## 5g. Boss Gates (decided, replaces Story Isles)
 
 - **3 hand-made boss fights per town** (`data/stages.json`, `town` field). They open when you

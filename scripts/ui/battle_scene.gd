@@ -144,8 +144,21 @@ func _build_world() -> void:
 		var shade := Color(th.top).lightened(0.05 * h)
 		if (p.x + p.y) % 2 == 1:
 			shade = shade.darkened(0.07)
+		var feat := g.feature_at(p)
+		if feat != "":
+			shade = Color(Terrain.info(feat).get("color", "#ffffff"))
 		top.material_override = _mat(shade)
 		add_child(top)
+		if feat != "":   # a small glowing marker so special tiles stand out from any angle
+			var mk := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.12
+			cm.bottom_radius = 0.18
+			cm.height = 0.18 if Terrain.info(feat).get("good", false) else 0.08
+			mk.mesh = cm
+			mk.position = Vector3(p.x + 0.5, h * LH + 0.1, p.y + 0.5)
+			mk.material_override = _mat(Color(Terrain.info(feat).get("color", "#ffffff")).lightened(0.35), true)
+			add_child(mk)
 		var hl := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
 		pm.size = Vector2(0.9, 0.9)
@@ -387,7 +400,8 @@ func _refresh_ui() -> void:
 	for s in u.statuses:
 		st.append("%s(%d)" % [s.id, int(s.duration)])
 	unit_label.text = "%s  Lv%d%s\nHP %d/%d\nAP %d   MP %d%s" % [u.display_name, u.level, ("  " + Classes.display_name(u.cls)) if u.team == BattleUnit.Team.PLAYER else "", u.hp, u.max_hp, u.ap, u.mp,
-		("\n" + " ".join(st)) if not st.is_empty() else ""]
+		("\n" + " ".join(st)) if not st.is_empty() else ""] + \
+		(("\nOn " + String(Terrain.info(battle.grid.feature_at(u.pos)).get("name", ""))) if battle.grid.feature_at(u.pos) != "" else "")
 	if not mine:
 		return
 	for sk in u.skills:
@@ -648,6 +662,9 @@ func _on_tile_tapped(p: Vector2i) -> void:
 	if tu != null and tu != u:
 		_inspect(tu)
 		return
+	if battle.grid.feature_at(p) != "" and not reach.has(p):
+		_set_info("Special tile — " + Terrain.describe(battle.grid.feature_at(p)))
+		return
 	if reach.has(p) and p != u.pos:
 		busy = true
 		_clear_highlights()
@@ -663,7 +680,8 @@ func _inspect(v: BattleUnit, prefix: String = "") -> void:
 		st.append("%s %d" % [s.id, int(s.duration)])
 	_set_info("%s%s Lv%d — %s %s — HP %d/%d, Power %d, Def %d, MP %d, Jump %d%s" % [prefix, v.display_name, v.level,
 		v.element.capitalize(), v.cls.capitalize(), v.hp, v.max_hp, v.power, v.defense, v.base_mp, v.jump,
-		(" — " + ", ".join(st)) if not st.is_empty() else ""])
+		(" — " + ", ".join(st)) if not st.is_empty() else ""] +
+		(("\nStanding on " + Terrain.describe(battle.grid.feature_at(v.pos))) if battle.grid.feature_at(v.pos) != "" else ""))
 
 
 # ======================================================================= animation

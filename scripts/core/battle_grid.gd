@@ -8,6 +8,11 @@ const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), 
 var width := 0
 var depth := 0
 var heights := PackedInt32Array()
+var features: Dictionary = {}   # Vector2i -> special tile id (data/terrain.json)
+
+
+func feature_at(p: Vector2i) -> String:
+	return String(features.get(p, ""))
 
 
 static func from_rows(rows: Array) -> BattleGrid:

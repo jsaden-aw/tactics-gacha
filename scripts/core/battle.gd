@@ -49,7 +49,26 @@ static func from_stage(p_stage_id: String, party: Array, p_seed: int = 0) -> Bat
 		var u := BattleUnit.from_def(e["id"], int(e.get("level", 1)), 0, BattleUnit.Team.ENEMY)
 		u.facing = Vector2i(0, 1)
 		b.add_unit(u, Vector2i(int(e["pos"][0]), int(e["pos"][1])))
+	b._scatter_terrain(spawns + st["enemies"].map(func(e): return e["pos"]))
 	return b
+
+
+func _scatter_terrain(spawns: Array) -> void:
+	var ex := []
+	for s in spawns:
+		ex.append(Vector2i(int(s[0]), int(s[1])))
+	var r := RandomNumberGenerator.new()   # own rng so combat rolls stay the same per seed
+	r.seed = rng.seed ^ 0x5eed
+	grid.features = Terrain.scatter(grid, ex, r)
+
+
+func terrain(p: Vector2i, key: String) -> float:
+	return Terrain.val(grid.feature_at(p), key)
+
+
+## Damage multiplier from special tiles: attacker's tile (dmg_pct) x victim's tile (taken_pct).
+func terrain_damage_mult(att_pos: Vector2i, victim_pos: Vector2i) -> float:
+	return maxf(0.0, (1.0 + terrain(att_pos, "dmg_pct") / 100.0) * (1.0 + terrain(victim_pos, "taken_pct") / 100.0))
 
 
 ## Labyrinth fight on a generated arena. party: [{id, level, echo, hp?}] (hp <= 0 = stays out).
@@ -75,6 +94,7 @@ static func from_encounter(arena: Dictionary, party: Array, enemies: Array, p_se
 		var u := BattleUnit.from_def(e["id"], int(e.get("level", 1)), 0, BattleUnit.Team.ENEMY)
 		u.facing = Vector2i(0, 1)
 		b.add_unit(u, Vector2i(int(es[j][0]), int(es[j][1])))
+	b._scatter_terrain(ps + es)
 	return b
 
 
@@ -208,7 +228,7 @@ func _begin_turn(u: BattleUnit) -> Array:
 		if u.cooldowns[k] <= 0:
 			u.cooldowns.erase(k)
 	u.ap = u.base_ap + u.status_value("haste")
-	u.mp = maxi(0, u.base_mp - u.status_value("slow"))
+	u.mp = maxi(0, u.base_mp - u.status_value("slow") + int(terrain(u.pos, "mp")))
 	if u.has_status("root"):
 		u.mp = 0
 	var burn := u.status_value("burn")
@@ -224,6 +244,13 @@ func _begin_turn(u: BattleUnit) -> Array:
 		_deal_damage(u, burn, false, ev, "burn")
 		_actor = null
 		_skill = ""
+	var tile_hp := terrain(u.pos, "hp_pct")
+	if tile_hp < 0.0 and u.is_alive():
+		_deal_damage(u, maxi(1, int(round(u.max_hp * -tile_hp / 100.0))), false, ev, "terrain")
+	elif tile_hp > 0.0 and u.is_alive():
+		var th := u.heal(maxi(1, int(round(u.max_hp * tile_hp / 100.0))))
+		if th > 0:
+			ev.append({"type": "heal", "uid": u.uid, "amount": th})
 	if u.regen > 0 and u.is_alive():
 		var g := u.heal(u.regen)
 		if g > 0:
@@ -363,7 +390,7 @@ func skill_range(u: BattleUnit, s: Dictionary, origin: Vector2i, target: Vector2
 	if mx >= 2 and grid.height_at(origin) - grid.height_at(target) >= int(cfg.get("height_range_bonus_min_diff", 2)):
 		mx += 1
 	if mx >= 2:
-		mx += u.range_bonus
+		mx += u.range_bonus + int(terrain(origin, "range"))
 	return Vector2i(mn, mx)
 
 
@@ -552,7 +579,7 @@ func _apply_effect(u: BattleUnit, v: BattleUnit, s: Dictionary, e: Dictionary, e
 		"damage":
 			var roll := rng.randi_range(int(e.min), int(e.max))
 			var m := Rules.damage_multiplier(u, u.pos, grid.height_at(u.pos), v, grid.height_at(v.pos), element)
-			var dmg: float = roll * m.mult
+			var dmg: float = roll * m.mult * terrain_damage_mult(u.pos, v.pos)
 			var crit := rng.randf() < Rules.crit_chance(u)
 			if crit:
 				dmg *= float(cfg.get("crit_multiplier", 1.5))
@@ -676,8 +703,9 @@ func preview(u: BattleUnit, skill_id: String, target: Vector2i, origin: Vector2i
 					var m := Rules.damage_multiplier(u, att_pos, grid.height_at(att_pos), v, grid.height_at(v.pos), element)
 					u.facing = saved_facing
 					var shield := v.status_value("shield")
-					var mn := maxi(1, int(round(int(e.min) * m.mult)))
-					var mx := maxi(1, int(round(int(e.max) * m.mult)))
+					var tm := terrain_damage_mult(att_pos, v.pos)
+					var mn := maxi(1, int(round(int(e.min) * m.mult * tm)))
+					var mx := maxi(1, int(round(int(e.max) * m.mult * tm)))
 					out.append({"uid": v.uid, "kind": "damage", "min": mn, "max": mx,
 						"lethal": mn - shield >= v.hp, "flank": m.flank, "element_mult": m.element})
 				"heal":
