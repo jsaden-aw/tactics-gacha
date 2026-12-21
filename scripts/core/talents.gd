@@ -18,9 +18,9 @@ static func find(cls: String, talent_id: String) -> Dictionary:
 	return {}
 
 
-## 1 point every points_every_levels levels, plus points_per_echo for each duplicate (echo rank).
+## points_per_level per level, plus points_per_copy for each extra copy (echo) of the Lantern.
 static func points_total(level: int, echo: int = 0) -> int:
-	return level / maxi(1, int(cfg().get("points_every_levels", 2))) + echo * int(cfg().get("points_per_echo", 1))
+	return level * int(cfg().get("points_per_level", 1)) + echo * int(cfg().get("points_per_copy", 5))
 
 
 static func points_spent(talents: Dictionary) -> int:
@@ -30,9 +30,19 @@ static func points_spent(talents: Dictionary) -> int:
 	return n
 
 
+## Points spent in one tree (branch index).
+static func points_in_branch(cls: String, talents: Dictionary, branch: int) -> int:
+	var n := 0
+	for k in talents:
+		var t := find(cls, k)
+		if not t.is_empty() and int(t.branch) == branch:
+			n += int(talents[k])
+	return n
+
+
+## Points that must be spent in the same tree before a tier opens.
 static func tier_requirement(tier: int) -> int:
-	var req: Array = cfg().get("tier_requirements", [0, 3, 6])
-	return int(req[clampi(tier - 1, 0, req.size() - 1)])
+	return int(cfg().get("tier_points", 5)) * (tier - 1)
 
 
 ## "" if the next rank can be learned, else the reason.
@@ -43,10 +53,11 @@ static func can_learn(cls: String, level: int, talents: Dictionary, talent_id: S
 	if int(talents.get(talent_id, 0)) >= int(t.get("max", 1)):
 		return "already at max rank"
 	if points_spent(talents) >= points_total(level, echo):
-		return "no talent points left (1 every %d levels, +1 per echo)" % int(cfg().get("points_every_levels", 2))
+		return "no talent points left"
 	var need := tier_requirement(int(t.get("tier", 1)))
-	if points_spent(talents) < need:
-		return "spend %d points in this tree first" % need
+	var have := points_in_branch(cls, talents, int(t.branch))
+	if have < need:
+		return "spend %d more in %s first" % [need - have, String(tree(cls).branches[int(t.branch)])]
 	return ""
 
 
@@ -77,3 +88,15 @@ static func describe_effects(e: Dictionary) -> String:
 	for k in e:
 		parts.append(String(names.get(k, k + " %d")) % int(e[k]))
 	return ", ".join(parts)
+
+
+## Spends points greedily, tree by tree and tier by tier (for simulations and quick tests).
+static func auto_fill(cls: String, level: int, echo: int = 0) -> Dictionary:
+	var t := {}
+	for b in 3:
+		for tal in tree(cls).talents:
+			if int(tal.branch) != b:
+				continue
+			while can_learn(cls, level, t, tal.id, echo) == "":
+				t[tal.id] = int(t.get(tal.id, 0)) + 1
+	return t

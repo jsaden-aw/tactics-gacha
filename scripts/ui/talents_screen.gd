@@ -1,5 +1,6 @@
 extends Control
-## Talent tree for one Lantern (Game.selected_char). Points: 1 every N levels; reset costs Gold.
+## Talent trees for one Lantern (Game.selected_char): 3 trees x 7 tiers, 50 points each.
+## Points come from levels and extra copies; reset costs Gold.
 
 var _id := ""
 var _cls := ""
@@ -33,11 +34,15 @@ func _ready() -> void:
 	h.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	h.add_theme_constant_override("separation", 14)
 	v.add_child(h)
+	var cscroll := ScrollContainer.new()
+	cscroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cscroll.size_flags_stretch_ratio = 2.2
+	cscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	h.add_child(cscroll)
 	_cols = HBoxContainer.new()
 	_cols.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_cols.size_flags_stretch_ratio = 1.6
 	_cols.add_theme_constant_override("separation", 10)
-	h.add_child(_cols)
+	cscroll.add_child(_cols)
 	var side := VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(side)
@@ -67,22 +72,27 @@ func _refresh() -> void:
 		c.queue_free()
 	var tr := Talents.tree(_cls)
 	for b in tr.branches.size():
+		var in_tree := Talents.points_in_branch(_cls, t, b)
 		var col := VBoxContainer.new()
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.add_theme_constant_override("separation", 8)
-		var bl := UIKit.label(tr.branches[b], 20, UIKit.ACCENT)
+		col.add_theme_constant_override("separation", 6)
+		var bl := UIKit.label("%s  %d/50" % [tr.branches[b], in_tree], 19, UIKit.ACCENT)
 		bl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		col.add_child(bl)
-		for tier in [1, 2, 3]:
+		for tier in range(1, int(Talents.cfg().get("tiers", 7)) + 1):
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 4)
+			var locked := in_tree < Talents.tier_requirement(tier)
 			for tal in tr.talents:
 				if int(tal.branch) != b or int(tal.tier) != tier:
 					continue
 				var rank := int(t.get(tal.id, 0))
-				var locked := spent < Talents.tier_requirement(tier)
-				var btn := UIKit.button("%s\n%d / %d" % [tal.name, rank, int(tal.max)], _select.bind(tal.id), 0, 78)
-				btn.add_theme_font_size_override("font_size", 17)
+				var btn := UIKit.button("%s\n%d/%d" % [tal.name, rank, int(tal.max)], _select.bind(tal.id), 0, 58)
+				btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				btn.clip_text = true
+				btn.add_theme_font_size_override("font_size", 13)
 				var sb := StyleBoxFlat.new()
-				sb.set_corner_radius_all(10)
+				sb.set_corner_radius_all(8)
 				sb.bg_color = Color("#3e4a7a") if rank > 0 else (Color("#22263a") if locked else Color("#323855"))
 				sb.border_color = UIKit.ACCENT if tal.id == _selected else (Color("#f2c14e88") if rank >= int(tal.max) else Color(0, 0, 0, 0))
 				sb.set_border_width_all(3)
@@ -90,7 +100,8 @@ func _refresh() -> void:
 					btn.add_theme_stylebox_override(st, sb)
 				if locked:
 					btn.add_theme_color_override("font_color", Color("#6b7088"))
-				col.add_child(btn)
+				row.add_child(btn)
+			col.add_child(row)
 		_cols.add_child(col)
 	_show_info()
 
@@ -107,8 +118,8 @@ func _show_info() -> void:
 	if _selected == "":
 		lines.append("Tap a talent to see what it does.")
 		lines.append("")
-		lines.append("You get 1 point every %d levels. Tier 2 opens after %d points in the tree, tier 3 after %d." % [
-			int(Talents.cfg().get("points_every_levels", 2)), Talents.tier_requirement(2), Talents.tier_requirement(3)])
+		lines.append("1 point per level, +%d for each extra copy you kindle (max 75 with 5 copies at level 50). Each tree holds 50 points; every tier needs %d more points spent in that same tree." % [
+			int(Talents.cfg().get("points_per_copy", 5)), Talents.tier_requirement(2)])
 		_learn_btn.disabled = true
 		_learn_btn.text = "Learn"
 	else:

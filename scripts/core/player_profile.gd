@@ -24,6 +24,8 @@ var expedition: Dictionary = {} # active labyrinth dive (empty = in town)
 var lab_maps: Dictionary = {}   # floor id -> ["x,y", ...] explored tiles (kept forever)
 var lab_chests: Dictionary = {} # floor id -> ["x,y", ...] opened chests (kept forever)
 var deepest := 0                # index into labyrinth order of the deepest floor reached
+var towns: Array = []           # unlocked towns (data/towns.json), in the order reached
+var town := ""                  # the town you're currently in
 
 
 static func new_game() -> PlayerProfile:
@@ -31,6 +33,8 @@ static func new_game() -> PlayerProfile:
 	var eco: Dictionary = DataDB.config().economy
 	p.glints = int(eco.starting_glints)
 	p.gold = int(eco.get("starting_gold", 0))
+	p.towns = [Towns.first()]
+	p.town = Towns.first()
 	for id in eco.starting_roster:
 		p.owned[id] = {"level": 1, "xp": 0, "echo": 0}
 		p.team.append(id)
@@ -82,12 +86,52 @@ func add_character(id: String) -> Dictionary:
 
 func buy_with_shards(id: String) -> bool:
 	var price := int(eco().shard_price_5star)
-	var pool: Array = DataDB.banners()["standard"]["pool"]["5"]
-	if shards < price or not pool.has(id):
+	if shards < price or not shard_exchange_pool().has(id):
 		return false
 	shards -= price
 	add_character(id)
 	return true
+
+
+## 5-stars you can buy with shards: those on banners of towns you've reached.
+func shard_exchange_pool() -> Array:
+	var out := []
+	for bid in unlocked_banners():
+		for id in DataDB.banners()[bid].get("pool", {}).get("5", []):
+			if not out.has(id):
+				out.append(id)
+	return out
+
+
+# ---------------------------------------------------------------- towns
+
+func is_banner_unlocked(banner_id: String) -> bool:
+	var t := Towns.of_banner(banner_id)
+	return t == "" or towns.has(t)
+
+
+func unlocked_banners() -> Array:
+	return DataDB.banners().keys().filter(func(b): return is_banner_unlocked(b))
+
+
+## Returns true the first time the town is reached.
+func unlock_town(tid: String) -> bool:
+	if Towns.town(tid).is_empty():
+		return false
+	town = tid
+	if towns.has(tid):
+		return false
+	towns.append(tid)
+	var floors: Array = Towns.town(tid).get("floors", [])
+	if not floors.is_empty():
+		reach_floor(floors[0])
+	return true
+
+
+## Floors you can start a dive on from the current town (reached ones only).
+func dive_floors() -> Array:
+	var order := Labyrinth.floor_order()
+	return Towns.town(town).get("floors", []).filter(func(f): return order.find(f) <= deepest)
 
 
 # ---------------------------------------------------------------- kindling
@@ -106,7 +150,7 @@ func kindle_cost(banner_id: String, count: int) -> int:
 ## Returns [] if not enough Glints. Each result: roll dict + add_character result.
 func kindle(banner_id: String, count: int, rng: RandomNumberGenerator) -> Array:
 	var cost := kindle_cost(banner_id, count)
-	if glints < cost:
+	if glints < cost or not is_banner_unlocked(banner_id):
 		return []
 	glints -= cost
 	var state := pity_state(banner_id)
@@ -200,10 +244,18 @@ func grant_battle_rewards(stage_id: String, won: bool, rounds: int, kos: int, de
 	return res
 
 
+## Boss Gates open once you've reached their town, in order within the town.
 func is_unlocked(stage_id: String) -> bool:
-	var order := DataDB.stage_order()
-	var i := order.find(stage_id)
-	return i <= 0 or cleared.has(order[i - 1])
+	var tid: String = DataDB.stages()[stage_id].get("town", Towns.first())
+	if not towns.has(tid):
+		return false
+	var prev := ""
+	for sid in DataDB.stage_order():
+		if sid == stage_id:
+			break
+		if DataDB.stages()[sid].get("town", Towns.first()) == tid:
+			prev = sid
+	return prev == "" or cleared.has(prev)
 
 
 # ---------------------------------------------------------------- labyrinth / HP / materials
@@ -499,7 +551,7 @@ func _fix_hp(id: String, was_full: bool) -> void:
 
 func buy_gear(item: String) -> bool:
 	var d := Gear.item(item)
-	if d.is_empty() or not Gear.shop_list().has(item) or gold < int(d.price):
+	if d.is_empty() or not Gear.shop_list(towns).has(item) or gold < int(d.price):
 		return false
 	gold -= int(d.price)
 	add_gear(item, 1)
@@ -507,7 +559,7 @@ func buy_gear(item: String) -> bool:
 
 
 func sell_gear(item: String) -> int:
-	if int(gear.get(item, 0)) <= 0:
+	if int(gear.get(item, 0)) <= 0 or Gear.item(item).get("slot", "") == "relic":
 		return 0
 	gear[item] = int(gear[item]) - 1
 	if gear[item] <= 0:
@@ -561,7 +613,7 @@ func to_dict() -> Dictionary:
 		"pity": pity, "history": history, "cleared": cleared, "account_level": account_level,
 		"account_xp": account_xp, "last_daily_win": last_daily_win, "materials": materials, "hp": hp,
 		"expedition": expedition, "lab_maps": lab_maps, "lab_chests": lab_chests, "deepest": deepest,
-		"gold": gold, "consumables": consumables, "gear": gear}
+		"gold": gold, "consumables": consumables, "gear": gear, "towns": towns, "town": town}
 
 
 static func from_dict(d: Dictionary) -> PlayerProfile:
@@ -606,6 +658,14 @@ static func from_dict(d: Dictionary) -> PlayerProfile:
 	for k in d.get("gear", {}):
 		if not Gear.item(k).is_empty():
 			p.gear[k] = int(d.gear[k])
+	for t in d.get("towns", []):
+		if not Towns.town(String(t)).is_empty() and not p.towns.has(String(t)):
+			p.towns.append(String(t))
+	if p.towns.is_empty():
+		p.towns = [Towns.first()]
+	p.town = String(d.get("town", p.towns[0]))
+	if not p.towns.has(p.town):
+		p.town = p.towns[0]
 	if p.team.is_empty() and not p.owned.is_empty():
 		p.team.append(p.owned.keys()[0])
 	return p

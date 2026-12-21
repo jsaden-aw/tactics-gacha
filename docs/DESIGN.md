@@ -113,26 +113,25 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 
 | Rarity | Base rate | Pity |
 |--------|-----------|------|
-| 5★ | 1.0% | Soft pity from kindle 50: +6% per kindle. Hard pity: guaranteed by kindle 70 |
-| 4★ | 10% | Guaranteed at least one every 10 kindles |
-| 3★ | rest | — |
+| 5★ Legendary | 10% | Soft pity from kindle 15: +10% per kindle. Hard pity: guaranteed by kindle 20 |
+| 4★ Epic | 25% | Guaranteed at least one every 10 kindles |
+| 3★ Rare | rest | — |
 
-- With pity, the effective ("consolidated") 5★ rate is **2.4%** (one every ~41 kindles on
-  average; the soft-pity ramp means in practice never more than 66). `tools/simulate.gd`
-  measures it over 100k kindles and the Kindle screen shows both numbers.
+- With pity, the effective ("consolidated") 5★ rate is **~11.9%** (one every ~8–9 kindles on
+  average, never more than 20). Raised from 1% so copies (= talent points) come often enough.
+  `tools/simulate.gd` measures it and the Kindle screen shows both numbers.
 - **Featured banner:** a 5★ has a 50% chance to be the featured Lantern; if it isn't, the next
   5★ is guaranteed featured. Pity carries over between banners of the same type.
-- **Duplicates** raise a Lantern's **Echo rank** (max 5): each rank +4% to HP/Power/Defense,
-  rank 3 also −1 cooldown on the signature skill. Duplicates past rank 5 become 
-  **Shards** (3★ 5, 4★ 20, 5★ 100) — 300 Shards buy any 5★ from the standard pool, so bad luck
-  is capped.
+- **Duplicates:** each copy gives the Lantern +5 talent points (max 5 copies, see 5f). Past that
+  they become **Shards** (3★ 5, 4★ 20, 5★ 100); 300 Shards buy any 5★ from the banners of towns
+  you've reached.
 - Kindle history is kept in the save and visible in-game.
 
 ## 5. Progression
 
-- **Lantern level** 1–40, from XP earned in fights (all deployed Lanterns get XP).
-  HP/Power/Defense grow 5% of base per level. AP/MP/Jump don't grow with level.
-- **Echo rank** from duplicates (above).
+- **Lantern level** 1–50, from XP earned in fights (all deployed Lanterns get XP).
+  HP/Power/Defense grow 8% of base per level, plus 3% damage. AP/MP/Jump don't grow with level.
+- **Copies** from duplicates give talent points, not stats (see 5f).
 - **Skill tiers** (later): spend materials dropped by stages to raise a skill's power.
 - **Account level** from stage clears; unlocks campaign chapters and gives Glints.
 - **Campaign:** chapters of 5–8 stages, each a handcrafted isle map with fixed enemies;
@@ -154,9 +153,9 @@ Hollow), Shard Golem (slow tank, pushes), Cinder Wisp (flame caster), and the fi
 
 ## 5c. Game structure: town + labyrinth (decided, Etrian Odyssey-style)
 
-**Lantern Harbor (town hub, menu-based, dusk):** Labyrinth gate, Story Isles (the campaign
-stages), Kindle Shrine (summons), Inn (free full heal + revive), Market (sell materials for
-Glints), Roster & Team.
+**Town hubs (menu-based):** Lantern Harbor first, then Gloamwell (see 5f). Each has a Labyrinth
+gate, Boss Gates (see 5g), Kindle Shrine (summons), Inn (heal for Gold), Market,
+Roster & Team.
 
 **The Hush Labyrinth (below the isles):** floors going down into the mist, explored in
 **first-person on a grid** (step forward/back, turn 90°). Swipe or buttons on the phone,
@@ -177,7 +176,7 @@ WASD/arrows on PC.
   gathered on that dive (XP is kept).
 
 **Grinding loop (intended):** dive → fight → XP + material drops → sell materials at the Market
-for Glints → kindle new Lanterns / level up → push deeper floors and FOEs. Story Isles stay as
+for Glints → kindle new Lanterns / level up → push deeper floors and FOEs. Boss Gates (5g) are the
 hand-made set-piece fights. Later: materials also used for skill upgrades and gear.
 
 ## 5d. Gold, shop, talents, battle tools (decided)
@@ -217,10 +216,40 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
   - Recommended story levels: 1 / 5 / 9.
 - **Inn costs Gold** (4 per level per hurt Lantern, +6 per level if fallen). It's free if you can't pay, so you can never get stuck.
 - **Party wipe:** carried back to town, the bag is lost (materials and gear), and the rescuers take 10% of your Gold.
-- **Duplicates:** each copy is +1 echo (max 5): +4% stats **and +1 talent point**. After echo 5,
-  copies become Shards; 300 Shards buy a standard 5★ of your choice.
-- **Story Isles:** hand-made fights with story, 3-star goals and one-time first-clear rewards
-  (Glints and gear). They're the boss fights; the labyrinth is the grind.
+- **Duplicates:** see 5f (copies give talent points). After 5 copies, they become Shards;
+  300 Shards buy a 5★ of your choice from the banners of towns you've reached.
+- **Story Isles:** replaced by Boss Gates (5g).
+
+## 5f. Towns, talent trees, copies (decided)
+
+- **Towns** (`data/towns.json`). Each town has 5 labyrinth floors below it. Walking down the last
+  floor's stairs leads to the next town.
+  - **Lantern Harbor:** floors B1F–B5F. The B5F Mistgate is guarded by the Mistgate Sentinel FOE.
+  - **Gloamwell:** floors B6F–B10F. A hidden glowmoss town deep in the Hush.
+  - Reaching a town unlocks its **Kindle banner**, its **Market gear**, and its floors as dive starts.
+  - The Skyferry ("Travel" in town) moves you between towns you've found, for free.
+- **Each town's roster:** 2 Legendary (5★), 4 Epic (4★) and 4 Rare (3★) Lanterns.
+  - Harbor's banners: Kindling of the Drift and Radiant Dawn.
+  - Gloamwell's banner: Echoes of Gloamwell, with its own pity counter.
+- **Talent trees (WoW-style):** each class has 3 trees × 7 tiers, and every tree holds 50 points.
+  - A tier opens after 5 × (tier − 1) points spent **in that same tree**.
+  - Capstones (tier 7) give things like +1 AP, +1 MP or big shields.
+  - **Points:** 1 per level, plus **5 per extra copy** (max 5 copies). That's up to 75 at level 50,
+    enough for one full tree plus half of another.
+  - Reset for Gold: 100 + 10 per point.
+- **Copies give no stats any more**, only talent points. After 5 copies, a duplicate becomes Shards.
+
+## 5g. Boss Gates (decided, replaces Story Isles)
+
+- **3 hand-made boss fights per town** (`data/stages.json`, `town` field). They open when you
+  reach the town and go in order. Recommended levels: Harbor 4 / 9 / 14, Gloamwell 20 / 26 / 32.
+  - Harbor: Mist Packmother, Hollow Marshal, Mistwarden Ghal.
+  - Gloamwell: Moth Matriarch, the Bell Knight, the Unremembered.
+- **First clear gives a relic.** A relic is a one-of-a-kind item for a 4th gear slot, with strong
+  bonuses: damage, crit, HP + shield, healing + regen, defense, or lifesteal.
+  - **Refundable:** take a relic off and give it to another Lantern at any time, for free.
+  - Relics can't be sold.
+- Replays give XP, Gold and a few Glints. 3-star objectives are kept.
 
 ## 6. First playable slice (what gets built first)
 
@@ -254,6 +283,7 @@ hand-made set-piece fights. Later: materials also used for skill upgrades and ge
 | Party size | Up to 4 Lanterns in single player; up to 8 in co-op dungeons/raids (bigger maps), split between players |
 | Structure | Etrian Odyssey-style: menu town + first-person grid labyrinth with auto-map, FOEs, random encounters; fights are the 2.5D tactics battles. Grinding is intended |
 | Currencies | Glints for summons; Gold (fights, selling) for shop and talent resets |
-| Customization | Talent trees per class (reset for Gold; +1 point per echo) and gear (Market commons, rare monster drops, epic FOE/boss drops) |
+| Customization | WoW-style talent trees: 3 × 50 points per class, up to 75 points (1 per level to 50, +5 per copy); and gear (Market commons, rare monster drops, epic FOE/boss drops) |
+| Towns | 5 labyrinth floors per town. Each new town unlocks a banner of 10 new Lanterns (2 Legendary, 4 Epic, 4 Rare). Built: Lantern Harbor (B1–B5) and Gloamwell (B6–B10) |
 | Difficulty | Harder and grindier (see 5e); Inn costs Gold; a wipe loses the bag and 10% Gold |
-| Pulls | Kept: 1% base 5★, pity 70 (avg 1 in 41). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 100, first clears 300–500, replays 15–25, 1 per labyrinth fight), 20 free at start |
+| Pulls | 10% base 5★ (Legendary), 25% 4★ (Epic), hard pity 20 (avg 1 in ~8.4). ~3–5 pulls per day of normal play (100 Glints per pull: daily first win 100, first clears 300–500, replays 15–25, 1 per labyrinth fight), 20 free at start |

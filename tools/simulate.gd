@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless balance simulations.
 ##   godot --headless --path . -s res://tools/simulate.gd -- [--fights=40] [--pulls=100000] [--stage=ferry_ruins]
-## For every stage and a few teams/levels, plays AI-vs-AI fights and prints win rate, rounds and
+## For every Boss Gate and a few teams/levels (talents auto-spent), plays AI-vs-AI fights and prints win rate, rounds and
 ## survivors. Then simulates kindles and prints measured vs. advertised odds.
 
 const TEAMS := {
@@ -42,7 +42,7 @@ func _run(sid: String, ids: Array, lvl: int, n: int) -> Dictionary:
 	var rounds := 0.0
 	var alive := 0.0
 	for i in n:
-		var party := ids.map(func(id): return {"id": id, "level": lvl, "echo": 0})
+		var party := ids.map(func(id): return {"id": id, "level": lvl, "echo": 0, "talents": Talents.auto_fill(DataDB.unit_def(id).class, lvl)})
 		var b := Battle.from_stage(sid, party, 1000 + i)
 		var r := BattleAI.auto_battle(b, int(DataDB.combat_cfg().get("max_rounds", 40)))
 		if r.winner == BattleUnit.Team.PLAYER:

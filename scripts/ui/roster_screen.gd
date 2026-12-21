@@ -74,7 +74,7 @@ func _refresh() -> void:
 		var sub := ""
 		if owned:
 			var o: Dictionary = p.owned[id]
-			sub = "Lv %d · Echo %d" % [int(o.level), int(o.echo)]
+			sub = "Lv %d · Copies %d" % [int(o.level), int(o.echo)]
 			var slot := p.team.find(id)
 			if slot >= 0:
 				sub = "[Team %d] " % (slot + 1) + sub
@@ -102,14 +102,15 @@ func _show_detail() -> void:
 	var u := Game.profile.unit_of(_selected) if owned else BattleUnit.from_def(_selected, lvl, echo)
 	var lines := [
 		"%s — %s" % [d.name, d.get("title", "")],
-		"%s  %s %s" % [UIKit.stars(int(d.rarity)), String(d.element).capitalize(), String(d["class"]).capitalize()],
+		"%s %s  %s %s" % [UIKit.stars(int(d.rarity)), UIKit.rarity_name(int(d.rarity)), String(d.element).capitalize(), String(d["class"]).capitalize()],
 		"",
 		"HP %d   Power %d   Defense %d" % [u.max_hp, u.power, u.defense],
 		"AP %d   MP %d   Jump %d   Initiative %d" % [u.base_ap, u.base_mp, u.jump, u.initiative],
 	]
 	if owned:
 		var o: Dictionary = Game.profile.owned[_selected]
-		lines.append("XP %d / %d to next level" % [int(o.xp), PlayerProfile.xp_to_next(int(o.level))])
+		lines.append("XP %d / %d to next level   ·   Copies %d / %d (+%d talent points each)" % [int(o.xp), PlayerProfile.xp_to_next(int(o.level)),
+			int(o.echo), int(DataDB.config().growth.max_echo), int(Talents.cfg().get("points_per_copy", 5))])
 		var eq := Game.profile.equipped(_selected)
 		var gl := []
 		for slot in Gear.slots():
@@ -141,7 +142,7 @@ func _show_detail() -> void:
 		_detail_btns.add_child(UIKit.button("Talents", func():
 			Game.selected_char = _selected
 			Game.goto("res://scenes/talents.tscn"), 160, 56))
-	if int(d.rarity) == 5 and DataDB.banners()["standard"]["pool"]["5"].has(_selected):
+	if int(d.rarity) == 5 and Game.profile.shard_exchange_pool().has(_selected):
 		var price := int(PlayerProfile.eco().shard_price_5star)
 		var b := UIKit.button("Exchange %d shards" % price, func():
 			if Game.profile.buy_with_shards(_selected):

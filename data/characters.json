@@ -2,7 +2,10 @@
   "_doc": "Playable Lanterns. Stats are level-1 values; hp/power/defense grow with level and echo rank (see config.growth). resist values are percent (negative = weakness). color is used by placeholder art.",
   "characters": {
     "seren_vale": {
-      "name": "Seren Vale", "rarity": 5, "class": "warden", "element": "radiant",
+      "name": "Seren Vale",
+      "rarity": 5,
+      "class": "warden",
+      "element": "radiant",
       "title": "The Last Dawnkeeper",
       "stats": {"hp": 95, "ap": 6, "mp": 3, "power": 22, "defense": 18, "initiative": 11, "jump": 1, "crit": 0},
       "resist": {"radiant": 20, "umbral": -10},
@@ -10,7 +13,10 @@
       "color": "#f4d35e"
     },
     "kaelo_thorne": {
-      "name": "Kaelo Thorne", "rarity": 5, "class": "striker", "element": "umbral",
+      "name": "Kaelo Thorne",
+      "rarity": 5,
+      "class": "striker",
+      "element": "umbral",
       "title": "Who Walks Behind",
       "stats": {"hp": 100, "ap": 6, "mp": 4, "power": 32, "defense": 16, "initiative": 16, "jump": 2, "crit": 10},
       "resist": {"umbral": 20, "radiant": -10},
@@ -18,7 +24,10 @@
       "color": "#6b4fa0"
     },
     "brakka_stoneheart": {
-      "name": "Brakka Stoneheart", "rarity": 4, "class": "vanguard", "element": "stone",
+      "name": "Brakka Stoneheart",
+      "rarity": 4,
+      "class": "vanguard",
+      "element": "stone",
       "title": "The Unmoved",
       "stats": {"hp": 130, "ap": 6, "mp": 3, "power": 12, "defense": 32, "initiative": 8, "jump": 1, "crit": 0},
       "resist": {"stone": 25, "gale": 10, "tide": -10},
@@ -26,7 +35,10 @@
       "color": "#9c7a4b"
     },
     "ilyse_marrow": {
-      "name": "Ilyse Marrow", "rarity": 4, "class": "arcanist", "element": "tide",
+      "name": "Ilyse Marrow",
+      "rarity": 4,
+      "class": "arcanist",
+      "element": "tide",
       "title": "Drowned Scholar",
       "stats": {"hp": 75, "ap": 6, "mp": 3, "power": 26, "defense": 10, "initiative": 10, "jump": 1, "crit": 0},
       "resist": {"tide": 20, "stone": -10},
@@ -34,7 +46,10 @@
       "color": "#3a86c8"
     },
     "corvin_ashby": {
-      "name": "Corvin Ashby", "rarity": 4, "class": "marksman", "element": "gale",
+      "name": "Corvin Ashby",
+      "rarity": 4,
+      "class": "marksman",
+      "element": "gale",
       "title": "Skyferry Lookout",
       "stats": {"hp": 80, "ap": 6, "mp": 3, "power": 24, "defense": 10, "initiative": 13, "jump": 2, "crit": 8},
       "resist": {"gale": 20, "flame": -10},
@@ -42,7 +57,10 @@
       "color": "#5fbf8f"
     },
     "mira_flint": {
-      "name": "Mira Flint", "rarity": 4, "class": "arcanist", "element": "flame",
+      "name": "Mira Flint",
+      "rarity": 4,
+      "class": "arcanist",
+      "element": "flame",
       "title": "Spark of the Lower Isles",
       "stats": {"hp": 72, "ap": 6, "mp": 3, "power": 27, "defense": 10, "initiative": 11, "jump": 1, "crit": 0},
       "resist": {"flame": 20, "tide": -10},
@@ -50,7 +68,10 @@
       "color": "#e2552b"
     },
     "tamsin_reed": {
-      "name": "Tamsin Reed", "rarity": 3, "class": "striker", "element": "stone",
+      "name": "Tamsin Reed",
+      "rarity": 3,
+      "class": "striker",
+      "element": "stone",
       "title": "Quarry Runner",
       "stats": {"hp": 90, "ap": 6, "mp": 4, "power": 20, "defense": 14, "initiative": 13, "jump": 2, "crit": 5},
       "resist": {"stone": 10},
@@ -58,7 +79,10 @@
       "color": "#b08d57"
     },
     "odo_brine": {
-      "name": "Odo Brine", "rarity": 3, "class": "warden", "element": "tide",
+      "name": "Odo Brine",
+      "rarity": 3,
+      "class": "warden",
+      "element": "tide",
       "title": "Ferryman's Apprentice",
       "stats": {"hp": 85, "ap": 6, "mp": 3, "power": 14, "defense": 15, "initiative": 9, "jump": 1, "crit": 0},
       "resist": {"tide": 10},
@@ -66,12 +90,136 @@
       "color": "#7fb7d9"
     },
     "pell_harrow": {
-      "name": "Pell Harrow", "rarity": 3, "class": "marksman", "element": "flame",
+      "name": "Pell Harrow",
+      "rarity": 3,
+      "class": "marksman",
+      "element": "flame",
       "title": "Lamp-Lighter",
       "stats": {"hp": 72, "ap": 6, "mp": 3, "power": 18, "defense": 10, "initiative": 12, "jump": 1, "crit": 5},
       "resist": {"flame": 10},
       "skills": ["flare_shot", "scorch_arrow"],
       "color": "#f08a4b"
+    },
+    "wren_callow": {
+      "name": "Wren Callow",
+      "rarity": 3,
+      "class": "vanguard",
+      "element": "gale",
+      "title": "Dockhand",
+      "stats": {"hp": 110, "ap": 6, "mp": 3, "power": 11, "defense": 26, "initiative": 8, "jump": 1, "crit": 0},
+      "resist": {"gale": 10},
+      "skills": ["oar_swing", "brace"],
+      "color": "#9fb8a8"
+    },
+    "vesper_nightbloom": {
+      "name": "Vesper Nightbloom",
+      "rarity": 5,
+      "class": "arcanist",
+      "element": "umbral",
+      "title": "The Moth Queen",
+      "stats": {"hp": 80, "ap": 6, "mp": 3, "power": 30, "defense": 11, "initiative": 12, "jump": 1, "crit": 0},
+      "resist": {"umbral": 20, "radiant": -10},
+      "skills": ["umbral_bolt", "moth_swarm", "eclipse"],
+      "color": "#7a5aa8"
+    },
+    "ashen_vael": {
+      "name": "Ashen Vael",
+      "rarity": 5,
+      "class": "striker",
+      "element": "flame",
+      "title": "The Ember Unbound",
+      "stats": {"hp": 105, "ap": 6, "mp": 4, "power": 33, "defense": 15, "initiative": 15, "jump": 2, "crit": 8},
+      "resist": {"flame": 20, "tide": -10},
+      "skills": ["ember_strike", "blaze_step", "inferno_spin"],
+      "color": "#d4552e"
+    },
+    "mossa_greenwick": {
+      "name": "Mossa Greenwick",
+      "rarity": 4,
+      "class": "warden",
+      "element": "stone",
+      "title": "Glowmoss Keeper",
+      "stats": {"hp": 92, "ap": 6, "mp": 3, "power": 18, "defense": 17, "initiative": 9, "jump": 1, "crit": 0},
+      "resist": {"stone": 15},
+      "skills": ["moss_mend", "thornroot", "barkskin"],
+      "color": "#6fa860"
+    },
+    "ilo_tideborn": {
+      "name": "Ilo Tideborn",
+      "rarity": 4,
+      "class": "striker",
+      "element": "tide",
+      "title": "Riptide Duelist",
+      "stats": {"hp": 95, "ap": 6, "mp": 4, "power": 25, "defense": 14, "initiative": 14, "jump": 2, "crit": 6},
+      "resist": {"tide": 15},
+      "skills": ["tide_slash", "surge_step", "whirlpool"],
+      "color": "#3aa0b8"
+    },
+    "garran_hollowell": {
+      "name": "Garran Hollowell",
+      "rarity": 4,
+      "class": "vanguard",
+      "element": "umbral",
+      "title": "Oath of the Unlit",
+      "stats": {"hp": 135, "ap": 6, "mp": 3, "power": 13, "defense": 30, "initiative": 7, "jump": 1, "crit": 0},
+      "resist": {"umbral": 15},
+      "skills": ["dread_strike", "gloom_guard", "grim_shove"],
+      "color": "#4a4560"
+    },
+    "lyra_lightcatcher": {
+      "name": "Lyra Lightcatcher",
+      "rarity": 4,
+      "class": "marksman",
+      "element": "radiant",
+      "title": "Lightcatcher",
+      "stats": {"hp": 78, "ap": 6, "mp": 3, "power": 25, "defense": 10, "initiative": 13, "jump": 2, "crit": 8},
+      "resist": {"radiant": 15},
+      "skills": ["prism_shot", "blinding_arrow", "sunlance"],
+      "color": "#f0d890"
+    },
+    "bram_mudfoot": {
+      "name": "Bram Mudfoot",
+      "rarity": 3,
+      "class": "vanguard",
+      "element": "tide",
+      "title": "Bog Ferryman",
+      "stats": {"hp": 115, "ap": 6, "mp": 3, "power": 11, "defense": 24, "initiative": 7, "jump": 1, "crit": 0},
+      "resist": {"tide": 10},
+      "skills": ["pole_jab", "mud_wall"],
+      "color": "#6d7f6a"
+    },
+    "nell_quillon": {
+      "name": "Nell Quillon",
+      "rarity": 3,
+      "class": "arcanist",
+      "element": "gale",
+      "title": "Kite-Mage",
+      "stats": {"hp": 70, "ap": 6, "mp": 3, "power": 19, "defense": 9, "initiative": 11, "jump": 1, "crit": 0},
+      "resist": {"gale": 10},
+      "skills": ["gust_bolt", "gale_push"],
+      "color": "#9ad0e0"
+    },
+    "fen_marlow": {
+      "name": "Fen Marlow",
+      "rarity": 3,
+      "class": "striker",
+      "element": "umbral",
+      "title": "Lamp-Thief",
+      "stats": {"hp": 85, "ap": 6, "mp": 4, "power": 19, "defense": 12, "initiative": 13, "jump": 2, "crit": 6},
+      "resist": {"umbral": 10},
+      "skills": ["dusk_knife", "smoke_step"],
+      "color": "#55506e"
+    },
+    "pip_glimmer": {
+      "name": "Pip Glimmer",
+      "rarity": 3,
+      "class": "warden",
+      "element": "radiant",
+      "title": "Wick-Tender",
+      "stats": {"hp": 80, "ap": 6, "mp": 3, "power": 13, "defense": 14, "initiative": 10, "jump": 1, "crit": 0},
+      "resist": {"radiant": 10},
+      "skills": ["glow_heal", "spark", "tiny_ward"],
+      "color": "#f5e6a8"
     }
   }
 }

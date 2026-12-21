@@ -23,19 +23,27 @@ func test_floors_are_connected_and_valid() -> void:
 				var p := Vector2i(x, y)
 				if l.is_open(p):
 					assert_true(seen.has(p), "%s tile %s reachable from start" % [fid, p])
-		var i := Labyrinth.floor_order().find(fid)
-		if i == 0:
+		var tid := Towns.of_floor(fid)
+		assert_ne_str(tid, "", "%s belongs to a town" % fid)
+		var tfloors: Array = Towns.town(tid).get("floors", [])
+		if tfloors.find(fid) == 0:
 			assert_true(l.find_tile("S").x >= 0, "%s has town exit S" % fid)
+			assert_true(l.find_tile("<").x < 0, "%s: first floor has no stairs up" % fid)
 		else:
 			assert_true(l.find_tile("<").x >= 0, "%s has stairs up" % fid)
-		if i < Labyrinth.floor_order().size() - 1:
-			assert_true(l.find_tile(">").x >= 0, "%s has stairs down" % fid)
+		assert_true(l.find_tile(">").x >= 0, "%s has stairs down" % fid)
+		if fid == tfloors[-1] and l.data.has("next_town"):
+			assert_false(Towns.town(l.data.next_town).is_empty(), "%s leads to a real town" % fid)
+		for fd in l.data.get("foes", []):
+			for e in fd.get("escort", []):
+				assert_true(DataDB.enemies().has(e.id), "%s escort %s exists" % [fid, e.id])
 		for k in l.data.get("chests", {}):
 			var parts: PackedStringArray = k.split(",")
 			assert_eq(l.tile(Vector2i(parts[0].to_int(), parts[1].to_int())), "T", "%s chest %s on a T tile" % [fid, k])
 		for f in l.foes:
 			for w in f.path:
 				assert_true(l.is_open(w), "%s FOE path %s open" % [fid, w])
+				assert_false(Labyrinth.STAIRS.has(l.tile(w)), "%s FOE waypoint %s not on stairs" % [fid, w])
 			assert_true(DataDB.enemies().has(f.id), "FOE %s exists" % f.id)
 		for g in l.data.encounters:
 			for e in g.enemies:

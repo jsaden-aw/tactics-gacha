@@ -92,6 +92,10 @@ static func stars(n: int) -> String:
 	return "★".repeat(n)
 
 
+static func rarity_name(n: int) -> String:
+	return {5: "Legendary", 4: "Epic", 3: "Rare"}.get(n, "")
+
+
 ## A tappable card for a Lantern (roster / kindle results).
 static func unit_card(id: String, subtitle: String, cb: Callable = Callable(), highlight: bool = false, dim: bool = false) -> Button:
 	var d := DataDB.unit_def(id)

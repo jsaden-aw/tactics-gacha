@@ -1,88 +1,900 @@
 {
   "_doc": "Skills. range: [min, max] Manhattan distance. los: needs line of sight. line: target must be in a straight row/column. target: enemy | ally | unit | empty | self | tile. area.shape: single | circle (radius) | cross (radius) | line (length, extends from target away from caster). affects: enemies | allies | all (who the area hits; an effect can override with 'to'). Effects: damage{min,max}, heal{min,max}, shield{value,duration}, status{status,value,duration} (burn, slow, root, haste, weaken, taunt), push{distance}, pull{distance}, teleport_behind, teleport. Effects with 'to':'self' apply to the caster.",
   "skills": {
-    "lumen_spark": {"name": "Lumen Spark", "desc": "A mote of dawnlight.", "ap": 3, "range": [1, 5], "los": true, "target": "enemy", "element": "radiant",
-      "effects": [{"type": "damage", "min": 8, "max": 11}]},
-    "radiant_mend": {"name": "Radiant Mend", "desc": "Heals an ally.", "ap": 3, "range": [0, 4], "los": true, "target": "ally", "element": "radiant",
-      "effects": [{"type": "heal", "min": 18, "max": 24}]},
-    "sunward_ward": {"name": "Sunward Ward", "desc": "Shields an ally for 2 turns.", "ap": 2, "range": [0, 3], "los": false, "target": "ally", "element": "radiant", "cooldown": 2,
-      "effects": [{"type": "shield", "value": 25, "duration": 2}]},
-    "dawnbreak": {"name": "Dawnbreak", "desc": "Area: heals allies, burns enemies.", "ap": 5, "range": [1, 4], "los": true, "target": "tile", "element": "radiant", "cooldown": 3,
-      "area": {"shape": "circle", "radius": 1}, "affects": "all",
-      "effects": [{"type": "damage", "min": 14, "max": 18, "to": "enemies"}, {"type": "heal", "min": 12, "max": 16, "to": "allies"}]},
-
-    "umbral_rend": {"name": "Umbral Rend", "desc": "A tearing strike.", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "umbral",
-      "effects": [{"type": "damage", "min": 15, "max": 19}]},
-    "shadowstep": {"name": "Shadowstep", "desc": "Teleport behind an enemy.", "ap": 2, "range": [2, 5], "los": false, "target": "enemy", "element": "umbral", "cooldown": 2,
-      "effects": [{"type": "teleport_behind"}]},
-    "nightfall": {"name": "Nightfall", "desc": "Heavy strike that weakens.", "ap": 4, "range": [1, 1], "los": true, "target": "enemy", "element": "umbral", "cooldown": 3,
-      "effects": [{"type": "damage", "min": 24, "max": 30}, {"type": "status", "status": "weaken", "value": 1, "duration": 1}]},
-
-    "hammer_strike": {"name": "Hammer Strike", "desc": "Solid hit.", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "stone",
-      "effects": [{"type": "damage", "min": 12, "max": 15}]},
-    "shield_bash": {"name": "Shield Bash", "desc": "Pushes the target 2 tiles.", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "stone", "cooldown": 1,
-      "effects": [{"type": "damage", "min": 6, "max": 8}, {"type": "push", "distance": 2}]},
-    "bulwark": {"name": "Bulwark", "desc": "Shield self and taunt enemies.", "ap": 2, "range": [0, 0], "los": false, "target": "self", "element": "stone", "cooldown": 3,
-      "effects": [{"type": "shield", "value": 30, "duration": 2, "to": "self"}, {"type": "status", "status": "taunt", "value": 1, "duration": 1, "to": "self"}]},
-
-    "water_lance": {"name": "Water Lance", "desc": "Pierces 3 tiles in a line.", "ap": 3, "range": [1, 5], "los": true, "line": true, "target": "tile", "element": "tide",
-      "area": {"shape": "line", "length": 3}, "affects": "enemies",
-      "effects": [{"type": "damage", "min": 10, "max": 13}]},
-    "undertow": {"name": "Undertow", "desc": "Pulls the target 2 tiles closer.", "ap": 3, "range": [2, 5], "los": true, "line": true, "target": "unit", "element": "tide", "cooldown": 2,
-      "effects": [{"type": "damage", "min": 5, "max": 7, "to": "enemies"}, {"type": "pull", "distance": 2}]},
-    "tidal_crash": {"name": "Tidal Crash", "desc": "Area damage that slows.", "ap": 5, "range": [2, 5], "los": true, "target": "tile", "element": "tide", "cooldown": 3,
-      "area": {"shape": "circle", "radius": 1}, "affects": "enemies",
-      "effects": [{"type": "damage", "min": 14, "max": 18}, {"type": "status", "status": "slow", "value": 1, "duration": 1}]},
-
-    "gale_arrow": {"name": "Gale Arrow", "desc": "Reliable shot.", "ap": 3, "range": [2, 7], "los": true, "target": "enemy", "element": "gale",
-      "effects": [{"type": "damage", "min": 10, "max": 13}]},
-    "longshot": {"name": "Longshot", "desc": "Very long range.", "ap": 4, "range": [3, 9], "los": true, "target": "enemy", "element": "gale", "cooldown": 1,
-      "effects": [{"type": "damage", "min": 14, "max": 18}]},
-    "pinning_arrow": {"name": "Pinning Arrow", "desc": "Roots the target.", "ap": 3, "range": [2, 6], "los": true, "target": "enemy", "element": "gale", "cooldown": 2,
-      "effects": [{"type": "damage", "min": 6, "max": 8}, {"type": "status", "status": "root", "value": 1, "duration": 1}]},
-
-    "firebolt": {"name": "Firebolt", "desc": "Classic.", "ap": 3, "range": [1, 6], "los": true, "target": "enemy", "element": "flame",
-      "effects": [{"type": "damage", "min": 11, "max": 14}]},
-    "cinder_burst": {"name": "Cinder Burst", "desc": "Area damage + burn.", "ap": 3, "range": [2, 5], "los": true, "target": "tile", "element": "flame", "cooldown": 2,
-      "area": {"shape": "circle", "radius": 1}, "affects": "enemies",
-      "effects": [{"type": "damage", "min": 8, "max": 11}, {"type": "status", "status": "burn", "value": 5, "duration": 2}]},
-
-    "pick_strike": {"name": "Pick Strike", "desc": "Quick melee hit.", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "stone",
-      "effects": [{"type": "damage", "min": 13, "max": 16}]},
-    "quake": {"name": "Quake", "desc": "Hits every adjacent enemy.", "ap": 4, "range": [0, 0], "los": false, "target": "self", "element": "stone", "cooldown": 2,
-      "area": {"shape": "circle", "radius": 1}, "affects": "enemies",
-      "effects": [{"type": "damage", "min": 10, "max": 13}]},
-
-    "water_flick": {"name": "Water Flick", "desc": "Weak ranged splash.", "ap": 3, "range": [1, 4], "los": true, "target": "enemy", "element": "tide",
-      "effects": [{"type": "damage", "min": 7, "max": 9}]},
-    "splash_heal": {"name": "Splash Heal", "desc": "Heals an ally.", "ap": 3, "range": [0, 3], "los": true, "target": "ally", "element": "tide",
-      "effects": [{"type": "heal", "min": 14, "max": 18}]},
-    "bubble": {"name": "Bubble", "desc": "Small shield.", "ap": 2, "range": [0, 3], "los": false, "target": "ally", "element": "tide", "cooldown": 1,
-      "effects": [{"type": "shield", "value": 15, "duration": 2}]},
-
-    "flare_shot": {"name": "Flare Shot", "desc": "Cheap ranged hit.", "ap": 2, "range": [2, 6], "los": true, "target": "enemy", "element": "flame",
-      "effects": [{"type": "damage", "min": 7, "max": 9}]},
-    "scorch_arrow": {"name": "Scorch Arrow", "desc": "Sets the target alight.", "ap": 4, "range": [2, 6], "los": true, "target": "enemy", "element": "flame", "cooldown": 2,
-      "effects": [{"type": "damage", "min": 9, "max": 12}, {"type": "status", "status": "burn", "value": 4, "duration": 2}]},
-
-    "hound_bite": {"name": "Bite", "desc": "", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "gale",
-      "effects": [{"type": "damage", "min": 9, "max": 12}]},
-    "hollow_shot": {"name": "Hollow Shot", "desc": "", "ap": 3, "range": [2, 6], "los": true, "target": "enemy", "element": "umbral",
-      "effects": [{"type": "damage", "min": 8, "max": 11}]},
-    "bog_bolt": {"name": "Bog Bolt", "desc": "", "ap": 3, "range": [1, 5], "los": true, "target": "enemy", "element": "tide",
-      "effects": [{"type": "damage", "min": 7, "max": 9}]},
-    "murk_heal": {"name": "Murk Mend", "desc": "", "ap": 3, "range": [0, 4], "los": true, "target": "ally", "element": "tide", "cooldown": 1,
-      "effects": [{"type": "heal", "min": 14, "max": 18}]},
-    "golem_slam": {"name": "Slam", "desc": "", "ap": 4, "range": [1, 1], "los": true, "target": "enemy", "element": "stone",
-      "effects": [{"type": "damage", "min": 13, "max": 17}, {"type": "push", "distance": 1}]},
-    "wisp_flame": {"name": "Wisp Flame", "desc": "", "ap": 3, "range": [1, 5], "los": true, "target": "enemy", "element": "flame",
-      "effects": [{"type": "damage", "min": 9, "max": 12}]},
-    "stalker_claw": {"name": "Stalker Claw", "desc": "", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "umbral",
-      "effects": [{"type": "damage", "min": 15, "max": 19}]},
-    "hush_blade": {"name": "Hush Blade", "desc": "", "ap": 3, "range": [1, 1], "los": true, "target": "enemy", "element": "umbral",
-      "effects": [{"type": "damage", "min": 16, "max": 20}]},
-    "mist_wave": {"name": "Mist Wave", "desc": "", "ap": 4, "range": [1, 4], "los": true, "target": "tile", "element": "umbral", "cooldown": 2,
-      "area": {"shape": "circle", "radius": 1}, "affects": "enemies",
-      "effects": [{"type": "damage", "min": 11, "max": 14}, {"type": "status", "status": "slow", "value": 1, "duration": 1}]}
+    "lumen_spark": {
+      "name": "Lumen Spark",
+      "desc": "A mote of dawnlight.",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "radiant",
+      "effects": [{"type": "damage", "min": 8, "max": 11}]
+    },
+    "radiant_mend": {
+      "name": "Radiant Mend",
+      "desc": "Heals an ally.",
+      "ap": 3,
+      "range": [0, 4],
+      "los": true,
+      "target": "ally",
+      "element": "radiant",
+      "effects": [{"type": "heal", "min": 18, "max": 24}]
+    },
+    "sunward_ward": {
+      "name": "Sunward Ward",
+      "desc": "Shields an ally for 2 turns.",
+      "ap": 2,
+      "range": [0, 3],
+      "los": false,
+      "target": "ally",
+      "element": "radiant",
+      "cooldown": 2,
+      "effects": [{"type": "shield", "value": 25, "duration": 2}]
+    },
+    "dawnbreak": {
+      "name": "Dawnbreak",
+      "desc": "Area: heals allies, burns enemies.",
+      "ap": 5,
+      "range": [1, 4],
+      "los": true,
+      "target": "tile",
+      "element": "radiant",
+      "cooldown": 3,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "all",
+      "effects": [
+        {"type": "damage", "min": 14, "max": 18, "to": "enemies"},
+        {"type": "heal", "min": 12, "max": 16, "to": "allies"}
+      ]
+    },
+    "umbral_rend": {
+      "name": "Umbral Rend",
+      "desc": "A tearing strike.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 15, "max": 19}]
+    },
+    "shadowstep": {
+      "name": "Shadowstep",
+      "desc": "Teleport behind an enemy.",
+      "ap": 2,
+      "range": [2, 5],
+      "los": false,
+      "target": "enemy",
+      "element": "umbral",
+      "cooldown": 2,
+      "effects": [{"type": "teleport_behind"}]
+    },
+    "nightfall": {
+      "name": "Nightfall",
+      "desc": "Heavy strike that weakens.",
+      "ap": 4,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "cooldown": 3,
+      "effects": [
+        {"type": "damage", "min": 24, "max": 30},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "hammer_strike": {
+      "name": "Hammer Strike",
+      "desc": "Solid hit.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "stone",
+      "effects": [{"type": "damage", "min": 12, "max": 15}]
+    },
+    "shield_bash": {
+      "name": "Shield Bash",
+      "desc": "Pushes the target 2 tiles.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "stone",
+      "cooldown": 1,
+      "effects": [{"type": "damage", "min": 6, "max": 8}, {"type": "push", "distance": 2}]
+    },
+    "bulwark": {
+      "name": "Bulwark",
+      "desc": "Shield self and taunt enemies.",
+      "ap": 2,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "stone",
+      "cooldown": 3,
+      "effects": [
+        {"type": "shield", "value": 30, "duration": 2, "to": "self"},
+        {"type": "status", "status": "taunt", "value": 1, "duration": 1, "to": "self"}
+      ]
+    },
+    "water_lance": {
+      "name": "Water Lance",
+      "desc": "Pierces 3 tiles in a line.",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "line": true,
+      "target": "tile",
+      "element": "tide",
+      "area": {"shape": "line", "length": 3},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 10, "max": 13}]
+    },
+    "undertow": {
+      "name": "Undertow",
+      "desc": "Pulls the target 2 tiles closer.",
+      "ap": 3,
+      "range": [2, 5],
+      "los": true,
+      "line": true,
+      "target": "unit",
+      "element": "tide",
+      "cooldown": 2,
+      "effects": [{"type": "damage", "min": 5, "max": 7, "to": "enemies"}, {"type": "pull", "distance": 2}]
+    },
+    "tidal_crash": {
+      "name": "Tidal Crash",
+      "desc": "Area damage that slows.",
+      "ap": 5,
+      "range": [2, 5],
+      "los": true,
+      "target": "tile",
+      "element": "tide",
+      "cooldown": 3,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 14, "max": 18},
+        {"type": "status", "status": "slow", "value": 1, "duration": 1}
+      ]
+    },
+    "gale_arrow": {
+      "name": "Gale Arrow",
+      "desc": "Reliable shot.",
+      "ap": 3,
+      "range": [2, 7],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "effects": [{"type": "damage", "min": 10, "max": 13}]
+    },
+    "longshot": {
+      "name": "Longshot",
+      "desc": "Very long range.",
+      "ap": 4,
+      "range": [3, 9],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "cooldown": 1,
+      "effects": [{"type": "damage", "min": 14, "max": 18}]
+    },
+    "pinning_arrow": {
+      "name": "Pinning Arrow",
+      "desc": "Roots the target.",
+      "ap": 3,
+      "range": [2, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "cooldown": 2,
+      "effects": [
+        {"type": "damage", "min": 6, "max": 8},
+        {"type": "status", "status": "root", "value": 1, "duration": 1}
+      ]
+    },
+    "firebolt": {
+      "name": "Firebolt",
+      "desc": "Classic.",
+      "ap": 3,
+      "range": [1, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "flame",
+      "effects": [{"type": "damage", "min": 11, "max": 14}]
+    },
+    "cinder_burst": {
+      "name": "Cinder Burst",
+      "desc": "Area damage + burn.",
+      "ap": 3,
+      "range": [2, 5],
+      "los": true,
+      "target": "tile",
+      "element": "flame",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 8, "max": 11},
+        {"type": "status", "status": "burn", "value": 5, "duration": 2}
+      ]
+    },
+    "pick_strike": {
+      "name": "Pick Strike",
+      "desc": "Quick melee hit.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "stone",
+      "effects": [{"type": "damage", "min": 13, "max": 16}]
+    },
+    "quake": {
+      "name": "Quake",
+      "desc": "Hits every adjacent enemy.",
+      "ap": 4,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "stone",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 10, "max": 13}]
+    },
+    "water_flick": {
+      "name": "Water Flick",
+      "desc": "Weak ranged splash.",
+      "ap": 3,
+      "range": [1, 4],
+      "los": true,
+      "target": "enemy",
+      "element": "tide",
+      "effects": [{"type": "damage", "min": 7, "max": 9}]
+    },
+    "splash_heal": {
+      "name": "Splash Heal",
+      "desc": "Heals an ally.",
+      "ap": 3,
+      "range": [0, 3],
+      "los": true,
+      "target": "ally",
+      "element": "tide",
+      "effects": [{"type": "heal", "min": 14, "max": 18}]
+    },
+    "bubble": {
+      "name": "Bubble",
+      "desc": "Small shield.",
+      "ap": 2,
+      "range": [0, 3],
+      "los": false,
+      "target": "ally",
+      "element": "tide",
+      "cooldown": 1,
+      "effects": [{"type": "shield", "value": 15, "duration": 2}]
+    },
+    "flare_shot": {
+      "name": "Flare Shot",
+      "desc": "Cheap ranged hit.",
+      "ap": 2,
+      "range": [2, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "flame",
+      "effects": [{"type": "damage", "min": 7, "max": 9}]
+    },
+    "scorch_arrow": {
+      "name": "Scorch Arrow",
+      "desc": "Sets the target alight.",
+      "ap": 4,
+      "range": [2, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "flame",
+      "cooldown": 2,
+      "effects": [
+        {"type": "damage", "min": 9, "max": 12},
+        {"type": "status", "status": "burn", "value": 4, "duration": 2}
+      ]
+    },
+    "hound_bite": {
+      "name": "Bite",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "effects": [{"type": "damage", "min": 9, "max": 12}]
+    },
+    "hollow_shot": {
+      "name": "Hollow Shot",
+      "desc": "",
+      "ap": 3,
+      "range": [2, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 8, "max": 11}]
+    },
+    "bog_bolt": {
+      "name": "Bog Bolt",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "tide",
+      "effects": [{"type": "damage", "min": 7, "max": 9}]
+    },
+    "murk_heal": {
+      "name": "Murk Mend",
+      "desc": "",
+      "ap": 3,
+      "range": [0, 4],
+      "los": true,
+      "target": "ally",
+      "element": "tide",
+      "cooldown": 1,
+      "effects": [{"type": "heal", "min": 14, "max": 18}]
+    },
+    "golem_slam": {
+      "name": "Slam",
+      "desc": "",
+      "ap": 4,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "stone",
+      "effects": [{"type": "damage", "min": 13, "max": 17}, {"type": "push", "distance": 1}]
+    },
+    "wisp_flame": {
+      "name": "Wisp Flame",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "flame",
+      "effects": [{"type": "damage", "min": 9, "max": 12}]
+    },
+    "stalker_claw": {
+      "name": "Stalker Claw",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 15, "max": 19}]
+    },
+    "hush_blade": {
+      "name": "Hush Blade",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 16, "max": 20}]
+    },
+    "mist_wave": {
+      "name": "Mist Wave",
+      "desc": "",
+      "ap": 4,
+      "range": [1, 4],
+      "los": true,
+      "target": "tile",
+      "element": "umbral",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 11, "max": 14},
+        {"type": "status", "status": "slow", "value": 1, "duration": 1}
+      ]
+    },
+    "oar_swing": {
+      "name": "Oar Swing",
+      "desc": "A heavy swing with a ferry oar.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "effects": [{"type": "damage", "min": 11, "max": 14}]
+    },
+    "brace": {
+      "name": "Brace",
+      "desc": "Shield self and taunt.",
+      "ap": 2,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "gale",
+      "cooldown": 3,
+      "effects": [
+        {"type": "shield", "value": 20, "duration": 2, "to": "self"},
+        {"type": "status", "status": "taunt", "value": 1, "duration": 1, "to": "self"}
+      ]
+    },
+    "umbral_bolt": {
+      "name": "Umbral Bolt",
+      "desc": "A bolt of living dark.",
+      "ap": 3,
+      "range": [1, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 12, "max": 15}]
+    },
+    "moth_swarm": {
+      "name": "Moth Swarm",
+      "desc": "Area: moths weaken everyone they touch.",
+      "ap": 4,
+      "range": [2, 5],
+      "los": true,
+      "target": "tile",
+      "element": "umbral",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 10, "max": 13},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "eclipse": {
+      "name": "Eclipse",
+      "desc": "A wide circle of darkness.",
+      "ap": 5,
+      "range": [2, 5],
+      "los": true,
+      "target": "tile",
+      "element": "umbral",
+      "cooldown": 3,
+      "area": {"shape": "circle", "radius": 2},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 16, "max": 20}]
+    },
+    "ember_strike": {
+      "name": "Ember Strike",
+      "desc": "A burning blade.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "flame",
+      "effects": [{"type": "damage", "min": 16, "max": 20}]
+    },
+    "blaze_step": {
+      "name": "Blaze Step",
+      "desc": "Dash to an empty tile.",
+      "ap": 2,
+      "range": [2, 4],
+      "los": false,
+      "target": "empty",
+      "element": "flame",
+      "cooldown": 2,
+      "effects": [{"type": "teleport"}]
+    },
+    "inferno_spin": {
+      "name": "Inferno Spin",
+      "desc": "Hits every adjacent enemy and burns them.",
+      "ap": 4,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "flame",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 14, "max": 18},
+        {"type": "status", "status": "burn", "value": 6, "duration": 2}
+      ]
+    },
+    "moss_mend": {
+      "name": "Moss Mend",
+      "desc": "Glowmoss closes wounds.",
+      "ap": 3,
+      "range": [0, 4],
+      "los": true,
+      "target": "ally",
+      "element": "stone",
+      "effects": [{"type": "heal", "min": 16, "max": 21}]
+    },
+    "thornroot": {
+      "name": "Thornroot",
+      "desc": "Roots the target.",
+      "ap": 3,
+      "range": [2, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "stone",
+      "cooldown": 2,
+      "effects": [
+        {"type": "damage", "min": 6, "max": 8},
+        {"type": "status", "status": "root", "value": 1, "duration": 1}
+      ]
+    },
+    "barkskin": {
+      "name": "Barkskin",
+      "desc": "Shields an ally.",
+      "ap": 2,
+      "range": [0, 3],
+      "los": false,
+      "target": "ally",
+      "element": "stone",
+      "cooldown": 2,
+      "effects": [{"type": "shield", "value": 20, "duration": 2}]
+    },
+    "tide_slash": {
+      "name": "Tide Slash",
+      "desc": "A flowing cut.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "tide",
+      "effects": [{"type": "damage", "min": 14, "max": 17}]
+    },
+    "surge_step": {
+      "name": "Surge Step",
+      "desc": "Ride a wave behind an enemy.",
+      "ap": 2,
+      "range": [2, 4],
+      "los": false,
+      "target": "enemy",
+      "element": "tide",
+      "cooldown": 2,
+      "effects": [{"type": "teleport_behind"}]
+    },
+    "whirlpool": {
+      "name": "Whirlpool",
+      "desc": "Hits adjacent enemies and slows them.",
+      "ap": 4,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "tide",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 10, "max": 13},
+        {"type": "status", "status": "slow", "value": 1, "duration": 1}
+      ]
+    },
+    "dread_strike": {
+      "name": "Dread Strike",
+      "desc": "A blow that saps strength.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "cooldown": 1,
+      "effects": [
+        {"type": "damage", "min": 11, "max": 14},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "gloom_guard": {
+      "name": "Gloom Guard",
+      "desc": "Big shield on self and taunt.",
+      "ap": 2,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "umbral",
+      "cooldown": 3,
+      "effects": [
+        {"type": "shield", "value": 32, "duration": 2, "to": "self"},
+        {"type": "status", "status": "taunt", "value": 1, "duration": 1, "to": "self"}
+      ]
+    },
+    "grim_shove": {
+      "name": "Grim Shove",
+      "desc": "Pushes the target 2 tiles.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "cooldown": 1,
+      "effects": [{"type": "damage", "min": 5, "max": 7}, {"type": "push", "distance": 2}]
+    },
+    "prism_shot": {
+      "name": "Prism Shot",
+      "desc": "A shot of bent light.",
+      "ap": 3,
+      "range": [2, 7],
+      "los": true,
+      "target": "enemy",
+      "element": "radiant",
+      "effects": [{"type": "damage", "min": 10, "max": 13}]
+    },
+    "blinding_arrow": {
+      "name": "Blinding Arrow",
+      "desc": "Weakens the target.",
+      "ap": 3,
+      "range": [2, 6],
+      "los": true,
+      "target": "enemy",
+      "element": "radiant",
+      "cooldown": 2,
+      "effects": [
+        {"type": "damage", "min": 7, "max": 9},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "sunlance": {
+      "name": "Sunlance",
+      "desc": "Pierces 3 tiles in a line.",
+      "ap": 4,
+      "range": [2, 7],
+      "los": true,
+      "target": "tile",
+      "element": "radiant",
+      "cooldown": 1,
+      "line": true,
+      "area": {"shape": "line", "length": 3},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 13, "max": 17}]
+    },
+    "pole_jab": {
+      "name": "Pole Jab",
+      "desc": "Reaches 2 tiles in a line.",
+      "ap": 3,
+      "range": [1, 2],
+      "los": true,
+      "target": "enemy",
+      "element": "tide",
+      "line": true,
+      "effects": [{"type": "damage", "min": 9, "max": 12}]
+    },
+    "mud_wall": {
+      "name": "Mud Wall",
+      "desc": "Shield self and taunt.",
+      "ap": 2,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "tide",
+      "cooldown": 3,
+      "effects": [
+        {"type": "shield", "value": 18, "duration": 2, "to": "self"},
+        {"type": "status", "status": "taunt", "value": 1, "duration": 1, "to": "self"}
+      ]
+    },
+    "gust_bolt": {
+      "name": "Gust Bolt",
+      "desc": "A sharp gust.",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "effects": [{"type": "damage", "min": 9, "max": 11}]
+    },
+    "gale_push": {
+      "name": "Gale Push",
+      "desc": "Blows the target 2 tiles away.",
+      "ap": 3,
+      "range": [1, 3],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "cooldown": 2,
+      "effects": [{"type": "damage", "min": 4, "max": 6}, {"type": "push", "distance": 2}]
+    },
+    "dusk_knife": {
+      "name": "Dusk Knife",
+      "desc": "Quick stab.",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 12, "max": 15}]
+    },
+    "smoke_step": {
+      "name": "Smoke Step",
+      "desc": "Vanish and reappear behind an enemy.",
+      "ap": 2,
+      "range": [2, 4],
+      "los": false,
+      "target": "enemy",
+      "element": "umbral",
+      "cooldown": 2,
+      "effects": [{"type": "teleport_behind"}]
+    },
+    "glow_heal": {
+      "name": "Glow Heal",
+      "desc": "Heals an ally.",
+      "ap": 3,
+      "range": [0, 3],
+      "los": true,
+      "target": "ally",
+      "element": "radiant",
+      "effects": [{"type": "heal", "min": 13, "max": 17}]
+    },
+    "spark": {
+      "name": "Spark",
+      "desc": "Tiny ranged zap.",
+      "ap": 2,
+      "range": [1, 4],
+      "los": true,
+      "target": "enemy",
+      "element": "radiant",
+      "effects": [{"type": "damage", "min": 6, "max": 8}]
+    },
+    "tiny_ward": {
+      "name": "Tiny Ward",
+      "desc": "Small shield.",
+      "ap": 2,
+      "range": [0, 3],
+      "los": false,
+      "target": "ally",
+      "element": "radiant",
+      "cooldown": 1,
+      "effects": [{"type": "shield", "value": 12, "duration": 2}]
+    },
+    "moth_dust": {
+      "name": "Moth Dust",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "gale",
+      "effects": [{"type": "damage", "min": 9, "max": 12}]
+    },
+    "crawler_bite": {
+      "name": "Crawler Bite",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "stone",
+      "effects": [{"type": "damage", "min": 10, "max": 13}]
+    },
+    "tide_slam": {
+      "name": "Tide Slam",
+      "desc": "",
+      "ap": 4,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "tide",
+      "effects": [{"type": "damage", "min": 13, "max": 17}, {"type": "push", "distance": 1}]
+    },
+    "mind_bite": {
+      "name": "Mind Bite",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "cooldown": 1,
+      "effects": [
+        {"type": "damage", "min": 11, "max": 14},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "gloom_bolt": {
+      "name": "Gloom Bolt",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 5],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 8, "max": 10}]
+    },
+    "seer_mend": {
+      "name": "Seer Mend",
+      "desc": "",
+      "ap": 3,
+      "range": [0, 4],
+      "los": true,
+      "target": "ally",
+      "element": "umbral",
+      "cooldown": 1,
+      "effects": [{"type": "heal", "min": 14, "max": 18}]
+    },
+    "wraith_scythe": {
+      "name": "Wraith Scythe",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [{"type": "damage", "min": 16, "max": 20}]
+    },
+    "quake_stomp": {
+      "name": "Quake Stomp",
+      "desc": "",
+      "ap": 4,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "stone",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 13, "max": 16}]
+    },
+    "sentinel_beam": {
+      "name": "Sentinel Beam",
+      "desc": "",
+      "ap": 4,
+      "range": [2, 6],
+      "los": true,
+      "target": "tile",
+      "element": "umbral",
+      "cooldown": 1,
+      "line": true,
+      "area": {"shape": "line", "length": 3},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 14, "max": 18}]
+    },
+    "hydra_bite": {
+      "name": "Hydra Bite",
+      "desc": "",
+      "ap": 3,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "tide",
+      "effects": [{"type": "damage", "min": 15, "max": 19}]
+    },
+    "tyrant_cleave": {
+      "name": "Tyrant Cleave",
+      "desc": "",
+      "ap": 4,
+      "range": [1, 1],
+      "los": true,
+      "target": "enemy",
+      "element": "umbral",
+      "effects": [
+        {"type": "damage", "min": 18, "max": 22},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "howl": {
+      "name": "Howl",
+      "desc": "",
+      "ap": 4,
+      "range": [0, 0],
+      "los": false,
+      "target": "self",
+      "element": "gale",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [
+        {"type": "damage", "min": 10, "max": 13},
+        {"type": "status", "status": "weaken", "value": 1, "duration": 1}
+      ]
+    },
+    "marshal_volley": {
+      "name": "Volley",
+      "desc": "",
+      "ap": 4,
+      "range": [2, 6],
+      "los": true,
+      "target": "tile",
+      "element": "umbral",
+      "cooldown": 2,
+      "area": {"shape": "circle", "radius": 1},
+      "affects": "enemies",
+      "effects": [{"type": "damage", "min": 12, "max": 15}]
+    }
   }
 }

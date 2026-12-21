@@ -3,14 +3,16 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/sim_lab.gd -- [--dives=30] [--floor=b1] [--team=4star]
 ## Prints: win% of a single fight at full HP, average % of team HP lost in a won fight, rounds,
 ## fights per trip (start full, fight until a wipe or the team drops under 50% HP, max 25), and
-## the win rate vs. the floor's FOE group at full HP. "gear" equips the best common Market weapon+armor.
+## the win rate vs. the floor's FOE group at full HP. "gear" equips the best common Market weapon+armor (towns reached so far). Lanterns spend their level's
+## talent points automatically.
 
 const TEAMS := {
 	"starters": ["tamsin_reed", "odo_brine", "pell_harrow"],
 	"starters+4star": ["brakka_stoneheart", "tamsin_reed", "odo_brine", "pell_harrow"],
 	"4star team": ["brakka_stoneheart", "corvin_ashby", "mira_flint", "odo_brine"],
 }
-const LEVELS := {"b1": [1, 4, 7, 10], "b2": [6, 9, 12, 15]}
+## Team levels tried per floor: relative to the floor's highest encounter level.
+const LEVEL_OFFSETS := [-1, 2, 5]
 
 
 func _init() -> void:
@@ -31,12 +33,34 @@ func _init() -> void:
 		for tn in TEAMS:
 			if team_only != "" and not tn.begins_with(team_only):
 				continue
-			for lvl in LEVELS.get(fid, [1, 5]):
+			var top := 1
+			for g in Labyrinth.floors()[fid].encounters:
+				for e in g.enemies:
+					top = maxi(top, int(e.level))
+			for off in LEVEL_OFFSETS:
+				var lvl := maxi(1, top + off)
 				for geared in [false, true]:
 					var r := _trips(fid, TEAMS[tn], lvl, geared, dives)
 					print("%-5s %-15s %4d %5s %5.0f%% %7.0f%% %7.1f %11.1f %5.0f%%" % [fid, tn, lvl, "yes" if geared else "-", r.win * 100, r.lost * 100, r.rounds, r.fights, r.foe * 100])
 	print("\nXP per level: " + ", ".join(range(1, 16).map(func(l): return "%d:%d" % [l, PlayerProfile.xp_to_next(l)])))
 	quit()
+
+
+## Spends all talent points (level points, no copies) tree by tree, tier by tier.
+static func auto_talents(cls: String, lvl: int) -> Dictionary:
+	var t := {}
+	var left := Talents.points_total(lvl)
+	for b in 3:
+		for tal in Talents.tree(cls).talents:
+			if int(tal.branch) != b:
+				continue
+			while left > 0 and Talents.can_learn(cls, lvl, t, tal.id) == "":
+				t[tal.id] = int(t.get(tal.id, 0)) + 1
+				left -= 1
+	return t
+
+
+var _towns: Array = []   # towns reached when diving the floor being simulated (for Market gear)
 
 
 func _party(ids: Array, lvl: int, geared: bool) -> Array:
@@ -45,15 +69,16 @@ func _party(ids: Array, lvl: int, geared: bool) -> Array:
 		var cls: String = DataDB.unit_def(id).class
 		var g := {}
 		if geared:
-			for item in Gear.shop_list():
+			for item in Gear.shop_list(_towns):
 				var d := Gear.item(item)
 				if Gear.can_wear(cls, item) and d.slot != "charm" and (not g.has(d.slot) or int(d.price) > int(Gear.item(g[d.slot]).price)):
 					g[d.slot] = item
-		out.append({"id": id, "level": lvl, "echo": 0, "gear": g})
+		out.append({"id": id, "level": lvl, "echo": 0, "gear": g, "talents": auto_talents(cls, lvl)})
 	return out
 
 
 func _trips(fid: String, ids: Array, lvl: int, geared: bool, n: int) -> Dictionary:
+	_towns = Towns.order().slice(0, Towns.order().find(Towns.of_floor(fid)) + 1)
 	var lab := Labyrinth.create(fid)
 	var floor: Dictionary = Labyrinth.floors()[fid]
 	var mh := int(floor.arena.get("max_height", 2))
@@ -83,7 +108,7 @@ func _trips(fid: String, ids: Array, lvl: int, geared: bool, n: int) -> Dictiona
 		var party := _party(ids, lvl, geared)
 		var max_total := 0
 		for m in party:
-			m["hp"] = BattleUnit.from_def(m.id, lvl, 0, 0, {}, m.gear).max_hp
+			m["hp"] = BattleUnit.from_def(m.id, lvl, 0, 0, m.talents, m.gear).max_hp
 			max_total += int(m.hp)
 		for _f in 25:
 			seed += 1

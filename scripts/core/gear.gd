@@ -37,10 +37,12 @@ static func effects(equipped: Dictionary) -> Dictionary:
 	return out
 
 
-static func shop_list() -> Array:
+## Common gear sold at the Market. towns: unlocked towns (items with a "town" need it); [] = all.
+static func shop_list(towns: Array = []) -> Array:
 	var out := []
 	for id in items():
-		if items()[id].get("rarity", "") == "common" and items()[id].has("price"):
+		var d: Dictionary = items()[id]
+		if d.get("rarity", "") == "common" and d.has("price") and (towns.is_empty() or towns.has(d.get("town", Towns.first()))):
 			out.append(id)
 	return out
 
@@ -70,4 +72,5 @@ static func describe(id: String) -> String:
 	var who := ""
 	if not d.get("classes", []).is_empty():
 		who = ", " + "/".join(d.classes.map(func(c): return String(c).capitalize()))
-	return "%s (%s %s%s): %s" % [d.get("name", id), rarity_name(id), d.get("slot", ""), who, Talents.describe_effects(d.get("stats", {}))]
+	var kind := "Relic" if d.get("slot", "") == "relic" else "%s %s" % [rarity_name(id), d.get("slot", "")]
+	return "%s (%s%s): %s" % [d.get("name", id), kind, who, Talents.describe_effects(d.get("stats", {}))]

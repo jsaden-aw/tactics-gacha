@@ -1,33 +1,48 @@
 {
   "_doc": "Kindling (summon) banners and odds. Rates are probabilities (0.01 = 1%). pity5 counts kindles since the last 5-star; from soft_pity_start the 5-star rate rises by soft_pity_step per kindle, and kindle number hard_pity is a guaranteed 5-star. A 4-star or better is guaranteed every guarantee4 kindles. Featured banners: a 5-star is the featured one with featured_chance; losing that makes the next 5-star featured. Pity is shared by banners of the same type. Glints are earned in-game only.",
   "rules": {
-    "base5": 0.01,
-    "soft_pity_start": 50,
-    "soft_pity_step": 0.06,
-    "hard_pity": 70,
-    "base4": 0.10,
+    "base5": 0.1,
+    "soft_pity_start": 15,
+    "soft_pity_step": 0.1,
+    "hard_pity": 20,
+    "base4": 0.25,
     "guarantee4": 10,
     "featured_chance": 0.5,
     "featured4_chance": 0.5
   },
   "banners": {
     "standard": {
-      "name": "Kindling of the Drift", "type": "standard", "cost": 100,
+      "name": "Kindling of the Drift",
+      "type": "standard",
+      "cost": 100,
       "desc": "Every Lantern can answer.",
       "pool": {
         "5": ["seren_vale", "kaelo_thorne"],
         "4": ["brakka_stoneheart", "ilyse_marrow", "corvin_ashby", "mira_flint"],
-        "3": ["tamsin_reed", "odo_brine", "pell_harrow"]
+        "3": ["tamsin_reed", "odo_brine", "pell_harrow", "wren_callow"]
       }
     },
     "radiant_dawn": {
-      "name": "Radiant Dawn", "type": "featured", "cost": 100,
+      "name": "Radiant Dawn",
+      "type": "featured",
+      "cost": 100,
       "desc": "Seren Vale answers more often. 50% of 5-stars are Seren; if not, the next one is.",
       "featured": {"5": "seren_vale", "4": ["mira_flint", "ilyse_marrow"]},
       "pool": {
         "5": ["seren_vale", "kaelo_thorne"],
         "4": ["brakka_stoneheart", "ilyse_marrow", "corvin_ashby", "mira_flint"],
-        "3": ["tamsin_reed", "odo_brine", "pell_harrow"]
+        "3": ["tamsin_reed", "odo_brine", "pell_harrow", "wren_callow"]
+      }
+    },
+    "gloam_echoes": {
+      "name": "Echoes of Gloamwell",
+      "type": "gloam",
+      "cost": 100,
+      "desc": "The Lanterns of Gloamwell. Unlocked by reaching Gloamwell (below B5F). Own pity counter.",
+      "pool": {
+        "5": ["vesper_nightbloom", "ashen_vael"],
+        "4": ["mossa_greenwick", "ilo_tideborn", "garran_hollowell", "lyra_lightcatcher"],
+        "3": ["bram_mudfoot", "nell_quillon", "fen_marlow", "pip_glimmer"]
       }
     }
   }

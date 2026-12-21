@@ -397,7 +397,7 @@ func _update_action() -> void:
 	action_btn.visible = true
 	match t:
 		">":
-			action_btn.text = "Go down ▼"
+			action_btn.text = ("To %s ▼" % Towns.display_name(lab.data.next_town)) if lab.data.has("next_town") else "Go down ▼"
 		"<":
 			action_btn.text = "Go up ▲"
 		"S":
@@ -575,11 +575,14 @@ func _on_arrive() -> void:
 				_set_msg("A healing spring. Your Lanterns feel restored.")
 				Game.save()
 		">":
-			_set_msg("Stairs lead down into the mist.")
+			if lab.data.has("next_town"):
+				_set_msg("Lights below... a town? Stairs down to %s." % Towns.display_name(lab.data.next_town))
+			else:
+				_set_msg("Stairs lead down into the mist.")
 		"<":
 			_set_msg("Stairs lead up.")
 		"S":
-			_set_msg("The way back to Lantern Harbor.")
+			_set_msg("The way back to %s." % Towns.display_name(Towns.of_floor(lab.floor_id)))
 	_update_action()
 	_refresh()
 
@@ -591,7 +594,9 @@ func _do_action() -> void:
 	var i := order.find(lab.floor_id)
 	match lab.tile(lab.pos):
 		">":
-			if i + 1 < order.size():
+			if lab.data.has("next_town"):
+				_enter_town(String(lab.data.next_town))
+			elif i + 1 < order.size():
 				Game.lab_enter_floor(order[i + 1], "<")
 				get_tree().reload_current_scene()
 			else:
@@ -604,6 +609,21 @@ func _do_action() -> void:
 			_return_to_town()
 
 
+func _enter_town(tid: String) -> void:
+	if busy:
+		return
+	var res := Game.reach_town(tid)
+	var t := Towns.town(tid)
+	var msg := "You made it to %s." % t.get("name", tid)
+	if res.first_time:
+		var banners := []
+		for b in t.get("banners", []):
+			banners.append(String(DataDB.banners()[b].name))
+		msg = "You found %s! %s New Kindle banner: %s. New gear at the Market." % [t.get("name", tid), t.get("sub", ""), ", ".join(banners)]
+	Game.last_result = {"town_msg": msg}
+	Game.goto("res://scenes/main.tscn")
+
+
 func _return_to_town() -> void:
 	if busy:
 		return
@@ -613,7 +633,7 @@ func _return_to_town() -> void:
 		parts.append("%d× %s" % [int(res.gear[item]), Gear.display_name(item)])
 	for item in res.haul:
 		parts.append("%d× %s" % [int(res.haul[item]), PlayerProfile.item_def(item).get("name", item)])
-	Game.last_result = {"town_msg": "Back in Lantern Harbor." + (" Brought back: " + ", ".join(parts) + "." if not parts.is_empty() else "")}
+	Game.last_result = {"town_msg": "Back in %s." % Towns.display_name(Game.profile.town) + (" Brought back: " + ", ".join(parts) + "." if not parts.is_empty() else "")}
 	Game.goto("res://scenes/main.tscn")
 
 

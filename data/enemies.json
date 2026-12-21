@@ -1,16 +1,23 @@
 {
-  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing). drops: materials (data/items.json) with a chance per kill. foe: true = roaming labyrinth FOE. gear_drops: equipment (data/gear.json) with a chance per kill (FOEs and bosses drop epics).",
+  "_doc": "The Hollow. Same format as characters. ai: 'default' (greedy damage), 'healer' (prefers healing). drops: materials (data/items.json) with a chance per kill. foe: true = roaming labyrinth FOE. art: placeholder sprite shape (hound, golem, wisp). art: placeholder sprite shape (hound, golem, wisp). gear_drops: equipment (data/gear.json) with a chance per kill (FOEs and bosses drop epics).",
   "enemies": {
     "mist_hound": {
-      "name": "Mist Hound", "class": "striker", "element": "gale", "ai": "default",
+      "name": "Mist Hound",
+      "class": "striker",
+      "element": "gale",
+      "ai": "default",
       "stats": {"hp": 55, "ap": 6, "mp": 5, "power": 14, "defense": 6, "initiative": 15, "jump": 2, "crit": 5},
       "resist": {"gale": 10},
       "skills": ["hound_bite"],
       "color": "#8a9bb0",
-      "drops": [{"item": "mist_fur", "chance": 0.6}]
+      "drops": [{"item": "mist_fur", "chance": 0.6}],
+      "art": "hound"
     },
     "hollow_archer": {
-      "name": "Hollow Archer", "class": "marksman", "element": "umbral", "ai": "default",
+      "name": "Hollow Archer",
+      "class": "marksman",
+      "element": "umbral",
+      "ai": "default",
       "stats": {"hp": 55, "ap": 6, "mp": 3, "power": 15, "defense": 8, "initiative": 11, "jump": 1, "crit": 5},
       "resist": {"umbral": 10},
       "skills": ["hollow_shot"],
@@ -18,7 +25,10 @@
       "drops": [{"item": "hollow_cloth", "chance": 0.6}]
     },
     "bog_shaman": {
-      "name": "Bog Shaman", "class": "warden", "element": "tide", "ai": "healer",
+      "name": "Bog Shaman",
+      "class": "warden",
+      "element": "tide",
+      "ai": "healer",
       "stats": {"hp": 65, "ap": 6, "mp": 3, "power": 14, "defense": 10, "initiative": 9, "jump": 1, "crit": 0},
       "resist": {"tide": 15},
       "skills": ["bog_bolt", "murk_heal"],
@@ -26,23 +36,35 @@
       "drops": [{"item": "bog_herb", "chance": 0.6}]
     },
     "shard_golem": {
-      "name": "Shard Golem", "class": "vanguard", "element": "stone", "ai": "default",
+      "name": "Shard Golem",
+      "class": "vanguard",
+      "element": "stone",
+      "ai": "default",
       "stats": {"hp": 150, "ap": 6, "mp": 2, "power": 14, "defense": 35, "initiative": 4, "jump": 1, "crit": 0},
       "resist": {"stone": 25, "gale": -15},
       "skills": ["golem_slam"],
       "color": "#7c7f86",
-      "drops": [{"item": "shard_chunk", "chance": 0.7}]
+      "drops": [{"item": "shard_chunk", "chance": 0.7}],
+      "art": "golem"
     },
     "cinder_wisp": {
-      "name": "Cinder Wisp", "class": "arcanist", "element": "flame", "ai": "default",
+      "name": "Cinder Wisp",
+      "class": "arcanist",
+      "element": "flame",
+      "ai": "default",
       "stats": {"hp": 45, "ap": 6, "mp": 4, "power": 18, "defense": 6, "initiative": 14, "jump": 3, "crit": 0},
       "resist": {"flame": 30, "tide": -20},
       "skills": ["wisp_flame"],
       "color": "#ff9f43",
-      "drops": [{"item": "cinder_ash", "chance": 0.6}]
+      "drops": [{"item": "cinder_ash", "chance": 0.6}],
+      "art": "wisp"
     },
     "mistwarden_ghal": {
-      "name": "Mistwarden Ghal", "class": "vanguard", "element": "umbral", "ai": "default", "boss": true,
+      "name": "Mistwarden Ghal",
+      "class": "vanguard",
+      "element": "umbral",
+      "ai": "default",
+      "boss": true,
       "stats": {"hp": 280, "ap": 7, "mp": 3, "power": 22, "defense": 22, "initiative": 12, "jump": 2, "crit": 5},
       "resist": {"umbral": 30, "radiant": -20},
       "skills": ["hush_blade", "mist_wave"],
@@ -51,7 +73,11 @@
       "gear_drops": [{"item": "mistblade", "chance": 0.15}]
     },
     "hush_stalker": {
-      "name": "Hush Stalker", "class": "striker", "element": "umbral", "ai": "default", "foe": true,
+      "name": "Hush Stalker",
+      "class": "striker",
+      "element": "umbral",
+      "ai": "default",
+      "foe": true,
       "stats": {"hp": 320, "ap": 7, "mp": 4, "power": 26, "defense": 20, "initiative": 13, "jump": 2, "crit": 10},
       "resist": {"umbral": 25, "radiant": -25},
       "skills": ["stalker_claw", "mist_wave"],
@@ -60,13 +86,202 @@
       "gear_drops": [{"item": "stalker_fang", "chance": 0.25}, {"item": "hushveil_cloak", "chance": 0.25}]
     },
     "archive_warden": {
-      "name": "Archive Warden", "class": "vanguard", "element": "tide", "ai": "default", "foe": true,
+      "name": "Archive Warden",
+      "class": "vanguard",
+      "element": "tide",
+      "ai": "default",
+      "foe": true,
       "stats": {"hp": 420, "ap": 7, "mp": 3, "power": 24, "defense": 28, "initiative": 9, "jump": 1, "crit": 5},
       "resist": {"tide": 30, "stone": -20},
       "skills": ["golem_slam", "tidal_crash"],
       "color": "#2a5068",
       "drops": [{"item": "hush_core", "chance": 1.0}, {"item": "drowned_crown", "chance": 0.25}],
       "gear_drops": [{"item": "tide_crown", "chance": 0.2}, {"item": "wardens_bulwark", "chance": 0.25}]
+    },
+    "glowmoth": {
+      "name": "Glowmoth",
+      "class": "arcanist",
+      "element": "gale",
+      "ai": "default",
+      "stats": {"hp": 45, "ap": 6, "mp": 4, "power": 17, "defense": 6, "initiative": 15, "jump": 3, "crit": 0},
+      "resist": {"gale": 15},
+      "skills": ["moth_dust"],
+      "color": "#d8e870",
+      "art": "wisp",
+      "drops": [{"item": "moth_wing", "chance": 0.6}]
+    },
+    "mire_crawler": {
+      "name": "Mire Crawler",
+      "class": "striker",
+      "element": "stone",
+      "ai": "default",
+      "stats": {"hp": 70, "ap": 6, "mp": 4, "power": 16, "defense": 12, "initiative": 12, "jump": 2, "crit": 0},
+      "resist": {"stone": 15},
+      "skills": ["crawler_bite"],
+      "color": "#7a6a48",
+      "art": "hound",
+      "drops": [{"item": "mire_scale", "chance": 0.6}]
+    },
+    "drowned_knight": {
+      "name": "Drowned Knight",
+      "class": "vanguard",
+      "element": "tide",
+      "ai": "default",
+      "stats": {"hp": 140, "ap": 6, "mp": 3, "power": 18, "defense": 24, "initiative": 5, "jump": 2, "crit": 0},
+      "resist": {"tide": 25, "stone": -15},
+      "skills": ["tide_slam"],
+      "color": "#3e6478",
+      "art": "golem",
+      "drops": [{"item": "drowned_iron", "chance": 0.6}]
+    },
+    "memory_eater": {
+      "name": "Memory Eater",
+      "class": "striker",
+      "element": "umbral",
+      "ai": "default",
+      "stats": {"hp": 75, "ap": 6, "mp": 4, "power": 22, "defense": 10, "initiative": 14, "jump": 2, "crit": 8},
+      "resist": {"umbral": 15},
+      "skills": ["mind_bite"],
+      "color": "#6a4a80",
+      "drops": [{"item": "lost_memory", "chance": 0.6}]
+    },
+    "gloam_seer": {
+      "name": "Gloam Seer",
+      "class": "warden",
+      "element": "umbral",
+      "ai": "healer",
+      "stats": {"hp": 70, "ap": 6, "mp": 3, "power": 15, "defense": 12, "initiative": 9, "jump": 1, "crit": 0},
+      "resist": {"umbral": 15},
+      "skills": ["gloom_bolt", "seer_mend"],
+      "color": "#507060",
+      "drops": [{"item": "glowmoss", "chance": 0.6}]
+    },
+    "ferry_wraith": {
+      "name": "Ferry Wraith",
+      "class": "striker",
+      "element": "umbral",
+      "ai": "default",
+      "stats": {"hp": 300, "ap": 7, "mp": 5, "power": 26, "defense": 18, "initiative": 14, "jump": 2, "crit": 10},
+      "resist": {"umbral": 25, "radiant": -25},
+      "skills": ["wraith_scythe", "mist_wave"],
+      "color": "#5a5a7a",
+      "foe": true,
+      "gear_drops": [{"item": "wraithcleaver", "chance": 0.25}],
+      "drops": [{"item": "hush_core", "chance": 1.0}]
+    },
+    "shard_colossus": {
+      "name": "Shard Colossus",
+      "class": "vanguard",
+      "element": "stone",
+      "ai": "default",
+      "stats": {"hp": 460, "ap": 7, "mp": 2, "power": 24, "defense": 34, "initiative": 5, "jump": 2, "crit": 0},
+      "resist": {"stone": 30, "gale": -20},
+      "skills": ["golem_slam", "quake_stomp"],
+      "color": "#8a8f9a",
+      "foe": true,
+      "gear_drops": [{"item": "colossus_plate", "chance": 0.25}],
+      "drops": [{"item": "hush_core", "chance": 1.0}]
+    },
+    "mistgate_sentinel": {
+      "name": "Mistgate Sentinel",
+      "class": "vanguard",
+      "element": "umbral",
+      "ai": "default",
+      "stats": {"hp": 520, "ap": 7, "mp": 3, "power": 26, "defense": 30, "initiative": 11, "jump": 2, "crit": 5},
+      "resist": {"umbral": 30, "radiant": -20},
+      "skills": ["hush_blade", "sentinel_beam", "mist_wave"],
+      "color": "#2a2440",
+      "foe": true,
+      "gear_drops": [{"item": "sentinel_eye", "chance": 0.25}],
+      "drops": [{"item": "hush_core", "chance": 1.0}, {"item": "gloam_core", "chance": 0.5}]
+    },
+    "mire_hydra": {
+      "name": "Mire Hydra",
+      "class": "arcanist",
+      "element": "tide",
+      "ai": "default",
+      "stats": {"hp": 420, "ap": 7, "mp": 3, "power": 26, "defense": 22, "initiative": 10, "jump": 1, "crit": 0},
+      "resist": {"tide": 30, "stone": -20},
+      "skills": ["hydra_bite", "tidal_crash", "bog_bolt"],
+      "color": "#2f6a5a",
+      "foe": true,
+      "gear_drops": [{"item": "hydra_scale", "chance": 0.25}],
+      "drops": [{"item": "gloam_core", "chance": 1.0}]
+    },
+    "gloam_tyrant": {
+      "name": "Gloam Tyrant",
+      "class": "vanguard",
+      "element": "umbral",
+      "ai": "default",
+      "stats": {"hp": 560, "ap": 7, "mp": 3, "power": 28, "defense": 32, "initiative": 12, "jump": 2, "crit": 5},
+      "resist": {"umbral": 30, "radiant": -20},
+      "skills": ["tyrant_cleave", "mist_wave", "golem_slam"],
+      "color": "#1e1830",
+      "foe": true,
+      "gear_drops": [{"item": "gloam_scepter", "chance": 0.2}, {"item": "tyrant_signet", "chance": 0.2}],
+      "drops": [{"item": "gloam_core", "chance": 1.0}]
+    },
+    "mist_packmother": {
+      "name": "Mist Packmother",
+      "class": "striker",
+      "element": "gale",
+      "ai": "default",
+      "stats": {"hp": 220, "ap": 7, "mp": 5, "power": 20, "defense": 14, "initiative": 16, "jump": 2, "crit": 8},
+      "resist": {"gale": 15},
+      "skills": ["hound_bite", "howl"],
+      "color": "#a8b8cc",
+      "boss": true,
+      "art": "hound",
+      "drops": [{"item": "mist_fur", "chance": 1.0}]
+    },
+    "hollow_marshal": {
+      "name": "Hollow Marshal",
+      "class": "marksman",
+      "element": "umbral",
+      "ai": "default",
+      "stats": {"hp": 240, "ap": 7, "mp": 3, "power": 22, "defense": 16, "initiative": 13, "jump": 2, "crit": 10},
+      "resist": {"umbral": 15},
+      "skills": ["hollow_shot", "marshal_volley", "pinning_arrow"],
+      "color": "#4a3f66",
+      "boss": true,
+      "drops": [{"item": "hollow_cloth", "chance": 1.0}]
+    },
+    "moth_matriarch": {
+      "name": "Moth Matriarch",
+      "class": "arcanist",
+      "element": "gale",
+      "ai": "default",
+      "stats": {"hp": 380, "ap": 7, "mp": 3, "power": 26, "defense": 18, "initiative": 14, "jump": 3, "crit": 0},
+      "resist": {"gale": 15},
+      "skills": ["moth_dust", "moth_swarm", "eclipse"],
+      "color": "#e8f090",
+      "boss": true,
+      "art": "wisp",
+      "drops": [{"item": "moth_wing", "chance": 1.0}]
+    },
+    "bell_knight": {
+      "name": "The Bell Knight",
+      "class": "vanguard",
+      "element": "tide",
+      "ai": "default",
+      "stats": {"hp": 650, "ap": 7, "mp": 2, "power": 28, "defense": 26, "initiative": 6, "jump": 1, "crit": 0},
+      "resist": {"tide": 30, "stone": -20},
+      "skills": ["tide_slam", "tidal_crash", "golem_slam"],
+      "color": "#2e5470",
+      "boss": true,
+      "drops": [{"item": "drowned_iron", "chance": 1.0}]
+    },
+    "the_unremembered": {
+      "name": "The Unremembered",
+      "class": "striker",
+      "element": "umbral",
+      "ai": "default",
+      "stats": {"hp": 420, "ap": 7, "mp": 4, "power": 24, "defense": 22, "initiative": 16, "jump": 2, "crit": 8},
+      "resist": {"umbral": 30, "radiant": -20},
+      "skills": ["wraith_scythe", "shadowstep", "mist_wave"],
+      "color": "#140f20",
+      "boss": true,
+      "drops": [{"item": "gloam_core", "chance": 1.0}]
     }
   }
 }

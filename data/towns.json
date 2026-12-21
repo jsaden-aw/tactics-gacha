@@ -1,0 +1,20 @@
+{
+  "_doc": "Towns, in the order you reach them. floors: the labyrinth floors below this town (the first one has the S exit back to town; the last floor's > leads to the next town). banners: Kindle banners unlocked when you reach the town. sky: town background gradient (top, middle, bottom).",
+  "order": ["lantern_harbor", "gloamwell"],
+  "towns": {
+    "lantern_harbor": {
+      "name": "Lantern Harbor",
+      "sub": "The lamps are being lit as the sun goes down.",
+      "floors": ["b1", "b2", "b3", "b4", "b5"],
+      "banners": ["standard", "radiant_dawn"],
+      "sky": ["#2a2347", "#6a3f62", "#c46a4a"]
+    },
+    "gloamwell": {
+      "name": "Gloamwell",
+      "sub": "A hidden town of glowmoss and lanterns, deep inside the Hush.",
+      "floors": ["b6", "b7", "b8", "b9", "b10"],
+      "banners": ["gloam_echoes"],
+      "sky": ["#0c1a24", "#1f3a44", "#4a7a6a"]
+    }
+  }
+}

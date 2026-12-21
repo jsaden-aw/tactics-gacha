@@ -12,7 +12,7 @@ In-game currency only — no real money anywhere.
 Install [Godot 4.3](https://godotengine.org/download/archive/4.3-stable/) (standard, not .NET),
 open `project.godot`, press F5.
 
-- **Town (Lantern Harbor):** Labyrinth, Story Isles, Kindle Shrine, Roster & Team (tap a Lantern
+- **Towns (Lantern Harbor, then Gloamwell below B5F):** Labyrinth, Boss Gates (3 per town, relic rewards), Kindle Shrine, Roster & Team (tap a Lantern
   → Talents), Inn (heal for Gold), Market (supplies, gear, selling). Equip gear from Roster & Team → Gear.
 - **Labyrinth (first person):** ▲/▼ to step, ↺/↻ to turn (or swipe; WASD/arrows/QE on PC),
   M = full map. The orb shows danger (blue → yellow → red = fight soon). Red dots = FOEs.
@@ -25,7 +25,7 @@ open `project.godot`, press F5.
 
 | Path | What |
 |------|------|
-| `data/*.json` | **All tweakable numbers**: characters, enemies, skills, stages (maps), labyrinth floors, items & shop, gear, talent trees, banners/odds, rules & economy |
+| `data/*.json` | **All tweakable numbers**: characters, enemies, skills, stages (maps), labyrinth floors, items & shop, gear, talent trees, towns, banners/odds, rules & economy |
 | `scripts/core/` | Combat rules, AI, gacha, save — pure logic, no scenes (runs headless) |
 | `scripts/ui/`, `scenes/` | Screens and the 3D battle view |
 | `tests/` | Automated tests (`test_*.gd`) |

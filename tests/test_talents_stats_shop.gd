@@ -3,31 +3,54 @@ extends TestCase
 
 func test_talent_points_and_tiers() -> void:
 	var t := {}
-	assert_eq(Talents.points_total(1), 0)
-	assert_eq(Talents.points_total(10), 5)
-	assert_true(Talents.can_learn("vanguard", 1, t, "iron_skin").begins_with("no talent points"))
+	assert_eq(Talents.points_total(1), 1, "1 point per level")
+	assert_eq(Talents.points_total(10), 10)
+	assert_eq(Talents.points_total(50, 5), 75, "max: level 50 + 5 copies")
+	assert_true(Talents.can_learn("vanguard", 0, t, "iron_skin").begins_with("no talent points"))
 	assert_eq(Talents.can_learn("vanguard", 10, t, "iron_skin"), "")
-	assert_true(Talents.can_learn("vanguard", 10, t, "stone_wall").begins_with("spend 3"), "tier 2 locked")
-	t["iron_skin"] = 3
-	assert_eq(Talents.can_learn("vanguard", 10, t, "iron_skin"), "already at max rank")
-	assert_eq(Talents.can_learn("vanguard", 10, t, "stone_wall"), "", "tier 2 open after 3 points")
-	assert_true(Talents.can_learn("vanguard", 10, t, "warlord").begins_with("spend 6"))
-	assert_eq(Talents.reset_cost(t), 100 + 25 * 3)
+	assert_eq(Talents.can_learn("vanguard", 10, t, "stone_wall"), "spend 5 more in Bulwark first", "tier 2 locked")
+	t["heavy_hands"] = 5
+	assert_eq(Talents.can_learn("vanguard", 20, t, "stone_wall"), "spend 5 more in Bulwark first", "points in another tree don't count")
+	t["iron_skin"] = 5
+	assert_eq(Talents.can_learn("vanguard", 20, t, "iron_skin"), "already at max rank")
+	assert_eq(Talents.can_learn("vanguard", 20, t, "stone_wall"), "", "tier 2 open after 5 points in the tree")
+	assert_eq(Talents.can_learn("vanguard", 50, t, "unbreakable"), "spend 25 more in Bulwark first")
+	assert_eq(Talents.can_learn("vanguard", 10, t, "stone_wall"), "no talent points left")
+	assert_eq(Talents.reset_cost(t), 100 + 10 * 10)
+
+
+func test_every_tree_holds_50_points() -> void:
+	for cls in Talents.cfg().trees:
+		var tr := Talents.tree(cls)
+		assert_eq(tr.branches.size(), 3, cls)
+		var ids := {}
+		for b in 3:
+			var total := 0
+			var tiers := {}
+			for t in tr.talents:
+				if int(t.branch) == b:
+					total += int(t.max)
+					tiers[int(t.tier)] = true
+			assert_eq(total, 50, "%s tree %d holds 50 points" % [cls, b])
+			assert_eq(tiers.size(), 7, "%s tree %d has 7 tiers" % [cls, b])
+		for t in tr.talents:
+			assert_false(ids.has(t.id), "%s duplicate talent %s" % [cls, t.id])
+			ids[t.id] = true
 
 
 func test_talents_change_unit_stats() -> void:
 	var base := BattleUnit.from_def("brakka_stoneheart", 10)
-	var tal := {"iron_skin": 2, "stone_wall": 1, "warlord": 1}
+	var tal := {"iron_skin": 2, "thick_hide": 1, "warlord": 1}
 	var u := BattleUnit.from_def("brakka_stoneheart", 10, 0, 0, tal)
-	assert_eq(u.max_hp, int(round(base.max_hp * 1.12)))
-	assert_eq(u.defense, base.defense + 5)
+	assert_eq(u.max_hp, int(round(base.max_hp * 1.04)))
+	assert_eq(u.defense, base.defense + 2)
 	assert_eq(u.base_ap, base.base_ap + 1)
 	assert_eq(u.hp, u.max_hp)
 
 
 func test_damage_and_range_talents_apply_in_battle() -> void:
 	var b := flat_battle(9, 1)
-	var a := BattleUnit.from_def("corvin_ashby", 10, 0, 0, {"far_sight": 1, "deadeye": 2})
+	var a := BattleUnit.from_def("corvin_ashby", 10, 0, 0, {"far_sight": 1, "deadeye": 3, "steady_aim": 5})
 	var e := BattleUnit.from_def("mist_hound", 1, 0, 1)
 	b.add_unit(a, Vector2i(0, 0))
 	b.add_unit(e, Vector2i(8, 0))
@@ -36,18 +59,18 @@ func test_damage_and_range_talents_apply_in_battle() -> void:
 	var m1 := Rules.damage_multiplier(plain, Vector2i(0, 0), 1, e, 1, "gale")
 	var m2 := Rules.damage_multiplier(a, Vector2i(0, 0), 1, e, 1, "gale")
 	var lvl_bonus := plain.dmg_bonus   # damage from levels (growth.damage_per_level); talents add on top
-	assert_near(m2.mult / m1.mult, (1.0 + lvl_bonus + 0.16) / (1.0 + lvl_bonus), 0.001, "Deadeye +16%")
+	assert_near(m2.mult / m1.mult, (1.0 + lvl_bonus + 0.11) / (1.0 + lvl_bonus), 0.001, "+11% damage")
 
 
 func test_start_shield_and_regen() -> void:
 	var b := flat_battle()
-	var w := BattleUnit.from_def("seren_vale", 10, 0, 0, {"sturdy": 3, "sanctuary": 1, "renewal": 1})
+	var w := BattleUnit.from_def("seren_vale", 10, 0, 0, {"sturdy_faith": 3, "sanctuary": 3, "haven": 5})
 	b.add_unit(w, Vector2i(0, 0))
 	b.add_unit(BattleUnit.from_def("mist_hound", 1, 0, 1), Vector2i(7, 7))
 	w.initiative = 99
 	w.hp = w.max_hp - 20
 	b.start()
-	assert_eq(w.status_value("shield"), 10, "shield at battle start")
+	assert_eq(w.status_value("shield"), 12, "shield at battle start")
 	assert_eq(w.hp, w.max_hp - 15, "regen 5 at turn start")
 
 
@@ -90,30 +113,30 @@ func test_burn_damage_credited_to_caster() -> void:
 
 func test_status_duration_talent() -> void:
 	var b := flat_battle()
-	var m := b.add_unit(BattleUnit.from_def("pell_harrow", 5, 0, 0, {"hardened": 3, "hunters_mark": 1}), Vector2i(0, 0))
+	var m := b.add_unit(BattleUnit.from_def("pell_harrow", 5, 0, 0, {"trapper": 1}), Vector2i(0, 0))
 	var e := b.add_unit(BattleUnit.from_def("shard_golem", 5, 0, 1), Vector2i(0, 4))
 	b.start()
 	m.ap = 99
 	b.cast(m, "scorch_arrow", e.pos)
 	for st in e.statuses:
 		if st.id == "burn":
-			assert_eq(int(st.duration), 3, "2 + 1 from Hunter's Mark")
+			assert_eq(int(st.duration), 3, "2 + 1 from Trapper")
 
 
 func test_profile_talents_learn_and_reset() -> void:
 	var p := PlayerProfile.new_game()
 	var id := "tamsin_reed"
-	assert_ne_str(p.learn_talent(id, "keen_edge"), "", "level 1 has no points")
-	p.owned[id].level = 8
-	assert_eq(p.learn_talent(id, "keen_edge"), "")
-	assert_eq(p.learn_talent(id, "keen_edge"), "")
+	assert_eq(p.learn_talent(id, "keen_edge"), "", "level 1 = 1 point")
+	assert_ne_str(p.learn_talent(id, "keen_edge"), "", "no second point at level 1")
+	p.owned[id].echo = 1
+	assert_eq(p.learn_talent(id, "keen_edge"), "", "a copy gives more points")
 	assert_eq(int(p.talents_of(id).keen_edge), 2)
 	assert_eq(p.party()[0].talents.keen_edge, 2, "party carries talents")
 	p.gold = 10
 	assert_false(p.reset_talents(id), "not enough gold")
 	p.gold = 1000
 	assert_true(p.reset_talents(id))
-	assert_eq(p.gold, 1000 - 150)
+	assert_eq(p.gold, 1000 - 120)
 	assert_true(p.talents_of(id).is_empty())
 
 

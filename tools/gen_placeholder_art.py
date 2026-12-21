@@ -139,11 +139,11 @@ def make(uid, d, enemy):
     cls = d.get("class", "striker")
     if not enemy:
         humanoid(dr, col, accent, cls)
-    elif uid == "mist_hound":
+    elif d.get("art") == "hound":
         hound(dr, col, accent)
-    elif uid == "shard_golem":
+    elif d.get("art") == "golem":
         golem(dr, col, accent)
-    elif uid == "cinder_wisp":
+    elif d.get("art") == "wisp":
         wisp(dr, col, accent)
     elif d.get("boss") or d.get("foe"):
         boss(dr, col, accent)

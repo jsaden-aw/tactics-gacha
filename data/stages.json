@@ -1,10 +1,12 @@
 {
-  "_doc": "Campaign stages. map: one string per row (row index = y, char index = x). Digits 0-9 = tile height, x = void (no tile). player_spawns: [x, y] in deploy order. enemies: id, pos [x, y], level. rewards: glints for first clear / replays, xp for every deployed Lantern, first_clear_gear: equipment given once (data/gear.json).",
-  "order": ["ferry_ruins", "cliffside_steps", "ghals_spire"],
+  "_doc": "Boss Gates: 3 hand-made boss fights per town (town = which town they belong to; open once you reach it, in order). map: one string per row (row index = y, char index = x). Digits 0-9 = tile height, x = void (no tile). player_spawns: [x, y] in deploy order. enemies: id, pos [x, y], level. rewards: glints for first clear / replays, xp for every deployed Lantern, first_clear_gear: equipment given once (data/gear.json). First clears give a relic (data/gear.json, slot relic).",
+  "order": ["ferry_ruins", "cliffside_steps", "ghals_spire", "moth_cathedral", "sunken_bell", "gloamheart_throne"],
   "stages": {
     "ferry_ruins": {
-      "name": "Ferry Ruins", "chapter": 1, "recommended_level": 1,
-      "intro": "The old skyferry dock. Mist Hounds have climbed up from the Hush.",
+      "name": "Ferry Ruins — the Packmother",
+      "chapter": 1,
+      "recommended_level": 4,
+      "intro": "The Mist Packmother leads her hounds up through the old skyferry dock.",
       "map": [
         "xx11111xxx",
         "x1111221xx",
@@ -18,16 +20,21 @@
       ],
       "player_spawns": [[1, 6], [1, 7], [2, 7], [2, 8]],
       "enemies": [
-        {"id": "mist_hound", "pos": [7, 1], "level": 1},
-        {"id": "mist_hound", "pos": [8, 2], "level": 1},
-        {"id": "hollow_archer", "pos": [7, 3], "level": 1}
+        {"id": "mist_packmother", "pos": [7, 2], "level": 5},
+        {"id": "mist_hound", "pos": [7, 1], "level": 3},
+        {"id": "mist_hound", "pos": [8, 3], "level": 3},
+        {"id": "hollow_archer", "pos": [6, 1], "level": 3}
       ],
-      "rewards": {"first_clear_glints": 300, "replay_glints": 15, "xp": 60, "first_clear_gear": ["padded_coat"]},
-      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 6}, {"type": "no_ko"}]
+      "rewards": {"first_clear_glints": 300, "replay_glints": 15, "xp": 150, "first_clear_gear": ["packmother_fang"]},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 6}, {"type": "no_ko"}],
+      "boss": true,
+      "town": "lantern_harbor"
     },
     "cliffside_steps": {
-      "name": "Cliffside Steps", "chapter": 1, "recommended_level": 5,
-      "intro": "The Hollow hold the high terraces. Climb, or be shot down.",
+      "name": "Cliffside Steps — the Hollow Marshal",
+      "chapter": 1,
+      "recommended_level": 9,
+      "intro": "The Hollow Marshal holds the high terraces with a company of archers.",
       "map": [
         "0001122333",
         "0011122334",
@@ -41,17 +48,21 @@
       ],
       "player_spawns": [[0, 6], [1, 7], [0, 8], [1, 8]],
       "enemies": [
-        {"id": "hollow_archer", "pos": [9, 1], "level": 3},
-        {"id": "hollow_archer", "pos": [8, 3], "level": 3},
-        {"id": "bog_shaman", "pos": [9, 4], "level": 3},
-        {"id": "shard_golem", "pos": [7, 2], "level": 3},
-        {"id": "mist_hound", "pos": [6, 5], "level": 3}
+        {"id": "hollow_marshal", "pos": [9, 2], "level": 9},
+        {"id": "hollow_archer", "pos": [8, 3], "level": 7},
+        {"id": "hollow_archer", "pos": [9, 0], "level": 7},
+        {"id": "bog_shaman", "pos": [9, 4], "level": 7}
       ],
-      "rewards": {"first_clear_glints": 300, "replay_glints": 15, "xp": 120, "first_clear_gear": ["wind_feather"]},
-      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 8}, {"type": "no_ko"}]
+      "rewards": {"first_clear_glints": 400, "replay_glints": 20, "xp": 400, "first_clear_gear": ["marshal_sigil"]},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 8}, {"type": "no_ko"}],
+      "boss": true,
+      "town": "lantern_harbor"
     },
     "ghals_spire": {
-      "name": "Ghal's Spire", "chapter": 1, "recommended_level": 9, "boss": true,
+      "name": "Ghal's Spire — Mistwarden Ghal",
+      "chapter": 1,
+      "recommended_level": 14,
+      "boss": true,
       "intro": "Mistwarden Ghal waits at the top of the spire, calling the Hush upward.",
       "map": [
         "xx1111111xx",
@@ -67,13 +78,99 @@
       ],
       "player_spawns": [[3, 9], [4, 9], [5, 9], [6, 9]],
       "enemies": [
-        {"id": "mistwarden_ghal", "pos": [5, 4], "level": 5},
-        {"id": "cinder_wisp", "pos": [3, 3], "level": 4},
-        {"id": "cinder_wisp", "pos": [7, 3], "level": 4},
-        {"id": "bog_shaman", "pos": [5, 2], "level": 5}
+        {"id": "mistwarden_ghal", "pos": [5, 4], "level": 14},
+        {"id": "cinder_wisp", "pos": [3, 3], "level": 11},
+        {"id": "cinder_wisp", "pos": [7, 3], "level": 11},
+        {"id": "bog_shaman", "pos": [5, 2], "level": 12}
       ],
-      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 200, "first_clear_gear": ["mistblade"]},
+      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 800, "first_clear_gear": ["ghal_mistheart"]},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 10}, {"type": "no_ko"}],
+      "town": "lantern_harbor"
+    },
+    "moth_cathedral": {
+      "name": "Moth Cathedral — the Matriarch",
+      "chapter": 2,
+      "recommended_level": 20,
+      "boss": true,
+      "town": "gloamwell",
+      "intro": "A ruined chapel full of glowing wings. The Moth Matriarch feeds on the lamplight of Gloamwell.",
+      "map": [
+        "xx111111xx",
+        "x11222211x",
+        "1122332211",
+        "1123443211",
+        "1123443211",
+        "1122332211",
+        "x11222211x",
+        "xx111111xx",
+        "xx111111xx"
+      ],
+      "player_spawns": [[3, 8], [4, 8], [5, 8], [6, 8]],
+      "enemies": [
+        {"id": "moth_matriarch", "pos": [4, 3], "level": 20},
+        {"id": "glowmoth", "pos": [2, 2], "level": 18},
+        {"id": "glowmoth", "pos": [7, 2], "level": 18},
+        {"id": "glowmoth", "pos": [5, 1], "level": 18}
+      ],
+      "rewards": {"first_clear_glints": 500, "replay_glints": 25, "xp": 1500, "first_clear_gear": ["matriarch_lamp"]},
       "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 10}, {"type": "no_ko"}]
+    },
+    "sunken_bell": {
+      "name": "The Sunken Bell — the Bell Knight",
+      "chapter": 2,
+      "recommended_level": 26,
+      "boss": true,
+      "town": "gloamwell",
+      "intro": "Under Gloamwell a drowned bell still rings. Its knight never stopped guarding it.",
+      "map": [
+        "0000000000",
+        "0111001110",
+        "0121001210",
+        "0111001110",
+        "0000000000",
+        "0011111100",
+        "0012222100",
+        "0011111100",
+        "0000000000"
+      ],
+      "player_spawns": [[3, 8], [4, 8], [5, 8], [6, 8]],
+      "enemies": [
+        {"id": "bell_knight", "pos": [4, 1], "level": 28},
+        {"id": "drowned_knight", "pos": [2, 2], "level": 26},
+        {"id": "drowned_knight", "pos": [7, 2], "level": 26},
+        {"id": "gloam_seer", "pos": [5, 0], "level": 26},
+        {"id": "memory_eater", "pos": [6, 0], "level": 25}
+      ],
+      "rewards": {"first_clear_glints": 600, "replay_glints": 30, "xp": 2500, "first_clear_gear": ["drowned_bell"]},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 12}, {"type": "no_ko"}]
+    },
+    "gloamheart_throne": {
+      "name": "Gloamheart Throne — the Unremembered",
+      "chapter": 2,
+      "recommended_level": 32,
+      "boss": true,
+      "town": "gloamwell",
+      "intro": "Something sits on the throne at the heart of the Hush. Nobody remembers its name, not even itself.",
+      "map": [
+        "x22222222x",
+        "2233333322",
+        "2234554322",
+        "2234554322",
+        "2233333322",
+        "x11111111x",
+        "1111111111",
+        "1100110011",
+        "1111111111"
+      ],
+      "player_spawns": [[2, 8], [3, 8], [6, 8], [7, 8]],
+      "enemies": [
+        {"id": "the_unremembered", "pos": [4, 2], "level": 31},
+        {"id": "memory_eater", "pos": [2, 3], "level": 28},
+        {"id": "memory_eater", "pos": [7, 3], "level": 28},
+        {"id": "gloam_seer", "pos": [5, 1], "level": 28}
+      ],
+      "rewards": {"first_clear_glints": 800, "replay_glints": 40, "xp": 4000, "first_clear_gear": ["name_remembered"]},
+      "objectives": [{"type": "win"}, {"type": "rounds_max", "value": 12}, {"type": "no_ko"}]
     }
   }
 }

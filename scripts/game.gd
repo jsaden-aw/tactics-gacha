@@ -88,12 +88,26 @@ func lab_enter_floor(floor_id: String, arrive_on: String) -> void:
 func start_dive(floor_id: String) -> void:
 	profile.start_dive(floor_id)
 	lab = null
-	var first := Labyrinth.floor_order().find(floor_id) == 0
-	lab_enter_floor(floor_id, "S" if first else "<")
+	var has_exit := Labyrinth.create(floor_id).find_tile("S").x >= 0
+	lab_enter_floor(floor_id, "S" if has_exit else "<")
 
 
+## Ends the dive in the town above the current floor.
 func end_dive(success: bool) -> Dictionary:
+	var floor_id: String = profile.expedition.get("floor", "")
 	var haul := profile.end_dive(success)
+	var t := Towns.of_floor(floor_id)
+	if t != "" and profile.towns.has(t):
+		profile.town = t
 	lab = null
 	save()
 	return haul
+
+
+## Walked down the last floor's stairs into the next town: the dive ends there.
+func reach_town(tid: String) -> Dictionary:
+	var res := profile.end_dive(true)
+	res["first_time"] = profile.unlock_town(tid)
+	lab = null
+	save()
+	return res

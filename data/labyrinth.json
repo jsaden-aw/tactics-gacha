@@ -1,6 +1,6 @@
 {
-  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you; escort = monsters that fight alongside the FOE. chests: contents by [x, y] (glints, item + count, or gear). rare_drops: chance per won fight to find one random rare gear piece from pool (data/gear.json). arena: colors + height variety for generated battle maps.",
-  "order": ["b1", "b2"],
+  "_doc": "The Hush Labyrinth. map legend: # wall, . floor, S exit to town (first floor below each town, see towns.json), < stairs up, > stairs down, T treasure chest, H healing spring. Rows = y, columns = x. danger: added per step (random in range); a fight starts at 100. encounters: weighted enemy groups. foes: visible roaming enemies; path = patrol waypoints (walked back and forth), chase = how far down a straight corridor they spot you; escort = monsters that fight alongside the FOE. chests: contents by [x, y] (glints, item + count, or gear). rare_drops: chance per won fight to find one random rare gear piece from pool (data/gear.json). arena: colors + height variety for generated battle maps. next_town: the floor's > stairs lead to that town (data/towns.json). next_town: the floor's > stairs lead to that town (data/towns.json).",
+  "order": ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10"],
   "floors": {
     "b1": {
       "name": "B1F — Sunken Ferryway",
@@ -21,20 +21,60 @@
       ],
       "danger": [5, 12],
       "encounters": [
-        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "mist_hound", "level": 2}, {"id": "mist_hound", "level": 1}]},
-        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 2}, {"id": "hollow_archer", "level": 2}, {"id": "hollow_archer", "level": 1}]},
-        {"weight": 2, "enemies": [{"id": "cinder_wisp", "level": 2}, {"id": "cinder_wisp", "level": 2}, {"id": "mist_hound", "level": 1}]},
-        {"weight": 1, "enemies": [{"id": "shard_golem", "level": 2}, {"id": "mist_hound", "level": 2}, {"id": "bog_shaman", "level": 1}]}
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mist_hound", "level": 2},
+            {"id": "mist_hound", "level": 2},
+            {"id": "mist_hound", "level": 1}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mist_hound", "level": 2},
+            {"id": "hollow_archer", "level": 2},
+            {"id": "hollow_archer", "level": 1}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "cinder_wisp", "level": 2},
+            {"id": "cinder_wisp", "level": 2},
+            {"id": "mist_hound", "level": 1}
+          ]
+        },
+        {
+          "weight": 1,
+          "enemies": [
+            {"id": "shard_golem", "level": 2},
+            {"id": "mist_hound", "level": 2},
+            {"id": "bog_shaman", "level": 1}
+          ]
+        }
       ],
       "foes": [
-        {"id": "hush_stalker", "level": 9, "path": [[2, 11], [11, 11]], "chase": 4,
-         "escort": [{"id": "mist_hound", "level": 6}, {"id": "mist_hound", "level": 6}]}
+        {
+          "id": "hush_stalker",
+          "level": 9,
+          "path": [[2, 11], [11, 11]],
+          "chase": 4,
+          "escort": [{"id": "mist_hound", "level": 6}, {"id": "mist_hound", "level": 6}]
+        }
       ],
-      "rare_drops": {"chance": 0.03, "pool": ["houndfang_blade", "hollow_longbow", "golemheart_maul", "cinder_rod", "bog_reliquary", "wind_feather"]},
-      "chests": {
-        "3,3": {"glints": 150},
-        "5,9": {"item": "sunken_coin", "count": 2}
+      "rare_drops": {
+        "chance": 0.03,
+        "pool": [
+          "houndfang_blade",
+          "hollow_longbow",
+          "golemheart_maul",
+          "cinder_rod",
+          "bog_reliquary",
+          "wind_feather"
+        ]
       },
+      "chests": {"3,3": {"glints": 150}, "5,9": {"item": "sunken_coin", "count": 2}},
       "arena": {"top": "#5d6f7a", "side": "#3c4650", "bg": "#1d2433", "max_height": 2}
     },
     "b2": {
@@ -56,20 +96,611 @@
       ],
       "danger": [6, 13],
       "encounters": [
-        {"weight": 3, "enemies": [{"id": "hollow_archer", "level": 5}, {"id": "hollow_archer", "level": 4}, {"id": "bog_shaman", "level": 4}, {"id": "mist_hound", "level": 4}]},
-        {"weight": 2, "enemies": [{"id": "shard_golem", "level": 5}, {"id": "cinder_wisp", "level": 4}, {"id": "cinder_wisp", "level": 4}]},
-        {"weight": 3, "enemies": [{"id": "mist_hound", "level": 5}, {"id": "mist_hound", "level": 4}, {"id": "mist_hound", "level": 4}, {"id": "hollow_archer", "level": 4}]}
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "hollow_archer", "level": 5},
+            {"id": "hollow_archer", "level": 4},
+            {"id": "bog_shaman", "level": 4},
+            {"id": "mist_hound", "level": 4}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "shard_golem", "level": 5},
+            {"id": "cinder_wisp", "level": 4},
+            {"id": "cinder_wisp", "level": 4}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mist_hound", "level": 5},
+            {"id": "mist_hound", "level": 4},
+            {"id": "mist_hound", "level": 4},
+            {"id": "hollow_archer", "level": 4}
+          ]
+        }
       ],
       "foes": [
-        {"id": "archive_warden", "level": 14, "path": [[7, 3], [7, 5], [11, 5]], "chase": 4,
-         "escort": [{"id": "bog_shaman", "level": 10}, {"id": "hollow_archer", "level": 10}, {"id": "hollow_archer", "level": 10}]}
+        {
+          "id": "archive_warden",
+          "level": 12,
+          "path": [[7, 3], [7, 5], [11, 5]],
+          "chase": 4,
+          "escort": [
+            {"id": "bog_shaman", "level": 9},
+            {"id": "hollow_archer", "level": 9},
+            {"id": "hollow_archer", "level": 9}
+          ]
+        }
       ],
-      "rare_drops": {"chance": 0.04, "pool": ["houndfang_blade", "hollow_longbow", "golemheart_maul", "cinder_rod", "bog_reliquary", "shardplate", "shadeleather", "archivist_robe", "wind_feather", "deep_coin"]},
-      "chests": {
-        "13,1": {"item": "archive_page", "count": 3},
-        "1,11": {"item": "sunken_coin", "count": 4}
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": [
+          "houndfang_blade",
+          "hollow_longbow",
+          "golemheart_maul",
+          "cinder_rod",
+          "bog_reliquary",
+          "shardplate",
+          "shadeleather",
+          "archivist_robe",
+          "wind_feather",
+          "deep_coin"
+        ]
       },
+      "chests": {"13,1": {"item": "archive_page", "count": 3}, "1,11": {"item": "sunken_coin", "count": 4}},
       "arena": {"top": "#4f6b78", "side": "#2c3e4a", "bg": "#111a26", "max_height": 3}
+    },
+    "b3": {
+      "name": "B3F — Lantern Graveyard",
+      "map": [
+        "###############",
+        "#<..#>........#",
+        "#.#.#########.#",
+        "#.#...#..H....#",
+        "#.#.#.#.#####.#",
+        "#...#...#.....#",
+        "###.#####.###.#",
+        "#.....#T#.#...#",
+        "#.###.#.#.#.#.#",
+        "#.#T..........#",
+        "#.#####.#.###.#",
+        "#.............#",
+        "###############"
+      ],
+      "danger": [6, 13],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "hollow_archer", "level": 8},
+            {"id": "hollow_archer", "level": 7},
+            {"id": "mist_hound", "level": 7},
+            {"id": "bog_shaman", "level": 6}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "shard_golem", "level": 8},
+            {"id": "cinder_wisp", "level": 7},
+            {"id": "cinder_wisp", "level": 7}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mist_hound", "level": 8},
+            {"id": "mist_hound", "level": 7},
+            {"id": "hollow_archer", "level": 7},
+            {"id": "mist_hound", "level": 6}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "ferry_wraith",
+          "level": 15,
+          "path": [[13, 9], [11, 7], [9, 5]],
+          "chase": 4,
+          "escort": [{"id": "hollow_archer", "level": 11}, {"id": "hollow_archer", "level": 11}]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": [
+          "houndfang_blade",
+          "hollow_longbow",
+          "golemheart_maul",
+          "cinder_rod",
+          "bog_reliquary",
+          "shardplate",
+          "shadeleather",
+          "archivist_robe",
+          "wind_feather",
+          "deep_coin"
+        ]
+      },
+      "chests": {"7,7": {"glints": 200}, "3,9": {"gear": "shadeleather"}},
+      "arena": {"top": "#5a6070", "side": "#363a48", "bg": "#161a24", "max_height": 3}
+    },
+    "b4": {
+      "name": "B4F — Shardfall Caverns",
+      "map": [
+        "###############",
+        "#<...........H#",
+        "#####.#####.#.#",
+        "#...#.......#.#",
+        "#.#.###.###.#.#",
+        "#.#...........#",
+        "#.#####.###.###",
+        "#..>#.......#T#",
+        "###.#.###.#.#.#",
+        "#T#.#.#...#...#",
+        "#.#.#.#.#.###.#",
+        "#.......#.....#",
+        "###############"
+      ],
+      "danger": [6, 13],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "shard_golem", "level": 11},
+            {"id": "cinder_wisp", "level": 10},
+            {"id": "cinder_wisp", "level": 10}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mist_hound", "level": 11},
+            {"id": "mist_hound", "level": 10},
+            {"id": "shard_golem", "level": 10},
+            {"id": "bog_shaman", "level": 9}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "cinder_wisp", "level": 11},
+            {"id": "cinder_wisp", "level": 10},
+            {"id": "hollow_archer", "level": 10},
+            {"id": "hollow_archer", "level": 9}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "shard_colossus",
+          "level": 21,
+          "path": [[9, 7], [11, 3], [7, 9]],
+          "chase": 4,
+          "escort": [
+            {"id": "cinder_wisp", "level": 17},
+            {"id": "cinder_wisp", "level": 17},
+            {"id": "hollow_archer", "level": 17}
+          ]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": [
+          "houndfang_blade",
+          "hollow_longbow",
+          "golemheart_maul",
+          "cinder_rod",
+          "bog_reliquary",
+          "shardplate",
+          "shadeleather",
+          "archivist_robe",
+          "wind_feather",
+          "deep_coin"
+        ]
+      },
+      "chests": {"1,9": {"glints": 250}, "13,7": {"item": "shard_chunk", "count": 6}},
+      "arena": {"top": "#6a6a78", "side": "#40404c", "bg": "#14141c", "max_height": 3}
+    },
+    "b5": {
+      "name": "B5F — The Mistgate",
+      "map": [
+        "###############",
+        "#<..#T.......>#",
+        "###.###.#######",
+        "#H#.#...#.....#",
+        "#.#.#.#.#.#.#.#",
+        "#.#.#.#T#.....#",
+        "#.#.#.###.#.###",
+        "#...#.....#...#",
+        "#.#.#.#####.#.#",
+        "#.....#.......#",
+        "#####.#.###.#.#",
+        "#.............#",
+        "###############"
+      ],
+      "danger": [7, 14],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "hollow_archer", "level": 14},
+            {"id": "hollow_archer", "level": 13},
+            {"id": "bog_shaman", "level": 13},
+            {"id": "mist_hound", "level": 13}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "shard_golem", "level": 14},
+            {"id": "shard_golem", "level": 13},
+            {"id": "cinder_wisp", "level": 13}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mist_hound", "level": 14},
+            {"id": "mist_hound", "level": 13},
+            {"id": "mist_hound", "level": 13},
+            {"id": "hollow_archer", "level": 12}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "mistgate_sentinel",
+          "level": 20,
+          "path": [[11, 1], [7, 2]],
+          "chase": 4,
+          "escort": [
+            {"id": "bog_shaman", "level": 16},
+            {"id": "hollow_archer", "level": 16},
+            {"id": "hollow_archer", "level": 16}
+          ]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": [
+          "houndfang_blade",
+          "hollow_longbow",
+          "golemheart_maul",
+          "cinder_rod",
+          "bog_reliquary",
+          "shardplate",
+          "shadeleather",
+          "archivist_robe",
+          "wind_feather",
+          "deep_coin"
+        ]
+      },
+      "chests": {"5,1": {"glints": 300}, "7,5": {"gear": "deep_coin"}},
+      "arena": {"top": "#4a4a66", "side": "#2a2a40", "bg": "#0e0e1a", "max_height": 3},
+      "next_town": "gloamwell"
+    },
+    "b6": {
+      "name": "B6F — Glowmoss Hollows",
+      "map": [
+        "###############",
+        "#S#.......#...#",
+        "#.#.#####.#.#.#",
+        "#...#...#.#T#.#",
+        "#######.#.###.#",
+        "#........H....#",
+        "#.#######.#.#.#",
+        "#.............#",
+        "#.#.###.###.#.#",
+        "#...#>#.......#",
+        "###.#.#.#####.#",
+        "#T....#.......#",
+        "###############"
+      ],
+      "danger": [6, 13],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "glowmoth", "level": 17},
+            {"id": "glowmoth", "level": 16},
+            {"id": "mire_crawler", "level": 16}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mire_crawler", "level": 17},
+            {"id": "mire_crawler", "level": 16},
+            {"id": "gloam_seer", "level": 15}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "glowmoth", "level": 16},
+            {"id": "mire_crawler", "level": 16},
+            {"id": "mire_crawler", "level": 15},
+            {"id": "gloam_seer", "level": 15}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "mire_hydra",
+          "level": 24,
+          "path": [[9, 7], [13, 5], [13, 7]],
+          "chase": 4,
+          "escort": [{"id": "mire_crawler", "level": 20}, {"id": "mire_crawler", "level": 20}]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": ["drowned_blade", "moth_bow", "glowmoss_staff", "gloam_mail", "duskhide", "memory_locket"]
+      },
+      "chests": {"1,11": {"glints": 300}, "11,3": {"item": "glowmoss", "count": 5}},
+      "arena": {"top": "#3a6a5a", "side": "#24443c", "bg": "#0a1a18", "max_height": 2}
+    },
+    "b7": {
+      "name": "B7F — Drowned Belltower",
+      "map": [
+        "###############",
+        "#<#H..........#",
+        "#.#.#.###.###.#",
+        "#.#.#...#.#>..#",
+        "#.#.#.#.#.###.#",
+        "#.#.#...#.#...#",
+        "#.#.#.###.#.#.#",
+        "#...#.#T....#.#",
+        "#.###.#####.#.#",
+        "#.....#.......#",
+        "#.#.#.#.###.#.#",
+        "#.#.....#T....#",
+        "###############"
+      ],
+      "danger": [6, 13],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "drowned_knight", "level": 22},
+            {"id": "memory_eater", "level": 21},
+            {"id": "memory_eater", "level": 21},
+            {"id": "memory_eater", "level": 21}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "glowmoth", "level": 22},
+            {"id": "glowmoth", "level": 21},
+            {"id": "drowned_knight", "level": 21},
+            {"id": "gloam_seer", "level": 20}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "memory_eater", "level": 22},
+            {"id": "memory_eater", "level": 21},
+            {"id": "mire_crawler", "level": 21},
+            {"id": "mire_crawler", "level": 20}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "ferry_wraith",
+          "level": 27,
+          "path": [[3, 5], [1, 11], [7, 11]],
+          "chase": 4,
+          "escort": [{"id": "memory_eater", "level": 23}, {"id": "memory_eater", "level": 23}]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": ["drowned_blade", "moth_bow", "glowmoss_staff", "gloam_mail", "duskhide", "memory_locket"]
+      },
+      "chests": {"7,7": {"glints": 350}, "9,11": {"gear": "duskhide"}},
+      "arena": {"top": "#3e5a6e", "side": "#26384a", "bg": "#0a141e", "max_height": 2}
+    },
+    "b8": {
+      "name": "B8F — Hall of Lost Names",
+      "map": [
+        "###############",
+        "#<.T#....H..#T#",
+        "###.#.#.###.#.#",
+        "#...#.#.#...#.#",
+        "#.#.#.#.#.#.#.#",
+        "#.#.....#.....#",
+        "#.###########.#",
+        "#...#...#...#.#",
+        "#.#.#.#.#.#.#.#",
+        "#.#.....#.#.#.#",
+        "#.#.#.#.#.#.#.#",
+        "#.........#>..#",
+        "###############"
+      ],
+      "danger": [7, 14],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "memory_eater", "level": 23},
+            {"id": "memory_eater", "level": 22},
+            {"id": "gloam_seer", "level": 22},
+            {"id": "glowmoth", "level": 22}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "drowned_knight", "level": 23},
+            {"id": "drowned_knight", "level": 22},
+            {"id": "gloam_seer", "level": 21}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "mire_crawler", "level": 23},
+            {"id": "glowmoth", "level": 22},
+            {"id": "glowmoth", "level": 22},
+            {"id": "memory_eater", "level": 21}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "shard_colossus",
+          "level": 35,
+          "path": [[3, 9], [7, 3], [1, 11]],
+          "chase": 4,
+          "escort": [
+            {"id": "gloam_seer", "level": 28},
+            {"id": "gloam_seer", "level": 28},
+            {"id": "memory_eater", "level": 28}
+          ]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": ["drowned_blade", "moth_bow", "glowmoss_staff", "gloam_mail", "duskhide", "memory_locket"]
+      },
+      "chests": {"13,1": {"glints": 400}, "3,1": {"item": "lost_memory", "count": 6}},
+      "arena": {"top": "#5a5070", "side": "#383048", "bg": "#120e1c", "max_height": 2}
+    },
+    "b9": {
+      "name": "B9F — The Moth Gardens",
+      "map": [
+        "###############",
+        "#<.T#H....#...#",
+        "###.#.#.#.#.#.#",
+        "#...#.....#.#>#",
+        "#.###.#.#.#.#.#",
+        "#.......#...#.#",
+        "#.#########.#.#",
+        "#.........#...#",
+        "#.###.###.###.#",
+        "#.#T....#.....#",
+        "#.###.#.#####.#",
+        "#.....#.......#",
+        "###############"
+      ],
+      "danger": [7, 14],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "glowmoth", "level": 26},
+            {"id": "glowmoth", "level": 25},
+            {"id": "glowmoth", "level": 25},
+            {"id": "gloam_seer", "level": 24}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "mire_crawler", "level": 26},
+            {"id": "mire_crawler", "level": 25},
+            {"id": "glowmoth", "level": 25},
+            {"id": "drowned_knight", "level": 24}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "memory_eater", "level": 26},
+            {"id": "memory_eater", "level": 25},
+            {"id": "glowmoth", "level": 25},
+            {"id": "gloam_seer", "level": 24}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "mire_hydra",
+          "level": 33,
+          "path": [[5, 7], [9, 9], [11, 7]],
+          "chase": 4,
+          "escort": [{"id": "glowmoth", "level": 29}, {"id": "glowmoth", "level": 29}, {"id": "glowmoth", "level": 29}]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": ["drowned_blade", "moth_bow", "glowmoss_staff", "gloam_mail", "duskhide", "memory_locket"]
+      },
+      "chests": {"3,9": {"glints": 450}, "3,1": {"gear": "memory_locket"}},
+      "arena": {"top": "#5a7a4a", "side": "#38502e", "bg": "#0e1a0a", "max_height": 3}
+    },
+    "b10": {
+      "name": "B10F — Gloamheart",
+      "map": [
+        "###############",
+        "#<....#>......#",
+        "#####.#.#.#.#.#",
+        "#H.T#.#...#...#",
+        "#.###.#.###.#.#",
+        "#.#...#.....#T#",
+        "#.#.#.###.#.###",
+        "#.......#.....#",
+        "#.#.###.#####.#",
+        "#.....#.......#",
+        "#.#.#########.#",
+        "#.#...........#",
+        "###############"
+      ],
+      "danger": [8, 15],
+      "encounters": [
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "drowned_knight", "level": 29},
+            {"id": "memory_eater", "level": 28},
+            {"id": "memory_eater", "level": 28},
+            {"id": "gloam_seer", "level": 27}
+          ]
+        },
+        {
+          "weight": 3,
+          "enemies": [
+            {"id": "glowmoth", "level": 29},
+            {"id": "glowmoth", "level": 28},
+            {"id": "mire_crawler", "level": 28},
+            {"id": "mire_crawler", "level": 28}
+          ]
+        },
+        {
+          "weight": 2,
+          "enemies": [
+            {"id": "drowned_knight", "level": 29},
+            {"id": "drowned_knight", "level": 28},
+            {"id": "gloam_seer", "level": 28},
+            {"id": "glowmoth", "level": 27}
+          ]
+        }
+      ],
+      "foes": [
+        {
+          "id": "gloam_tyrant",
+          "level": 36,
+          "path": [[1, 11], [3, 11], [1, 5]],
+          "chase": 4,
+          "escort": [
+            {"id": "drowned_knight", "level": 32},
+            {"id": "gloam_seer", "level": 32},
+            {"id": "memory_eater", "level": 32}
+          ]
+        }
+      ],
+      "rare_drops": {
+        "chance": 0.04,
+        "pool": ["drowned_blade", "moth_bow", "glowmoss_staff", "gloam_mail", "duskhide", "memory_locket"]
+      },
+      "chests": {"13,5": {"glints": 500}, "3,3": {"item": "gloam_core", "count": 1}},
+      "arena": {"top": "#3a2e50", "side": "#241c34", "bg": "#08060e", "max_height": 3}
     }
   },
   "rewards": {"xp_per_enemy_level": 8, "glints_per_enemy": 1, "gold_per_enemy_level": 4, "spring_heal": 0.4}

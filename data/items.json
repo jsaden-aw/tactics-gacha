@@ -1,21 +1,52 @@
 {
   "_doc": "items: materials, dropped by enemies or found in chests; sell at the Market for Gold (price each). shop: consumables bought with Gold and used from the Items menu in the Labyrinth. Effects: heal_one_pct (heal one Lantern by % of max HP), heal_all_pct, revive_pct (bring back a fallen Lantern at % HP), ward_steps (no random fights for N steps), return_town (go home keeping your bag).",
   "items": {
-    "mist_fur":      {"name": "Mist Fur",       "price": 6,  "desc": "Cold, damp fur from a Mist Hound."},
-    "hollow_cloth":  {"name": "Hollow Cloth",   "price": 7,  "desc": "A scrap of an empty robe."},
-    "bog_herb":      {"name": "Bog Herb",       "price": 8,  "desc": "Smells awful. Heals a little."},
-    "shard_chunk":   {"name": "Shard Chunk",    "price": 12, "desc": "A piece of a golem's crystal body."},
-    "cinder_ash":    {"name": "Cinder Ash",     "price": 9,  "desc": "Still warm."},
-    "sunken_coin":   {"name": "Sunken Coin",    "price": 25, "desc": "Money from a city the Hush forgot."},
-    "archive_page":  {"name": "Archive Page",   "price": 18, "desc": "Half-readable. Someone's memories."},
-    "hush_core":     {"name": "Hush Core",      "price": 80, "desc": "The heart of an FOE. Hums quietly."},
-    "drowned_crown": {"name": "Drowned Crown",  "price": 150, "desc": "Taken from the Archive's warden."}
+    "mist_fur": {"name": "Mist Fur", "price": 6, "desc": "Cold, damp fur from a Mist Hound."},
+    "hollow_cloth": {"name": "Hollow Cloth", "price": 7, "desc": "A scrap of an empty robe."},
+    "bog_herb": {"name": "Bog Herb", "price": 8, "desc": "Smells awful. Heals a little."},
+    "shard_chunk": {"name": "Shard Chunk", "price": 12, "desc": "A piece of a golem's crystal body."},
+    "cinder_ash": {"name": "Cinder Ash", "price": 9, "desc": "Still warm."},
+    "sunken_coin": {"name": "Sunken Coin", "price": 25, "desc": "Money from a city the Hush forgot."},
+    "archive_page": {"name": "Archive Page", "price": 18, "desc": "Half-readable. Someone's memories."},
+    "hush_core": {"name": "Hush Core", "price": 80, "desc": "The heart of an FOE. Hums quietly."},
+    "drowned_crown": {"name": "Drowned Crown", "price": 150, "desc": "Taken from the Archive's warden."},
+    "moth_wing": {"name": "Moth Wing", "price": 30, "desc": "Glows faintly in the dark."},
+    "mire_scale": {"name": "Mire Scale", "price": 32, "desc": "Slick and cold."},
+    "drowned_iron": {"name": "Drowned Iron", "price": 38, "desc": "Armor from a knight nobody remembers."},
+    "lost_memory": {"name": "Lost Memory", "price": 34, "desc": "A bead of someone's afternoon."},
+    "glowmoss": {"name": "Glowmoss", "price": 30, "desc": "Gloamwell's lamps run on it."},
+    "gloam_core": {"name": "Gloam Core", "price": 220, "desc": "The heart of a deep FOE. Warm, and humming."}
   },
   "shop": {
-    "mist_tonic":     {"name": "Mist Tonic",     "price": 60,  "desc": "Heals one Lantern for 50% of max HP.", "effect": {"heal_one_pct": 50}},
-    "grand_tonic":    {"name": "Grand Tonic",    "price": 180, "desc": "Heals the whole team for 40% of max HP.", "effect": {"heal_all_pct": 40}},
-    "revival_ember":  {"name": "Revival Ember",  "price": 200, "desc": "Brings a fallen Lantern back at 30% HP.", "effect": {"revive_pct": 30}},
-    "ward_incense":   {"name": "Ward Incense",   "price": 120, "desc": "No random fights for the next 30 steps. FOEs still roam.", "effect": {"ward_steps": 30}},
-    "return_lantern": {"name": "Return Lantern", "price": 100, "desc": "Instantly return to town from anywhere, keeping your bag.", "effect": {"return_town": 1}}
+    "mist_tonic": {
+      "name": "Mist Tonic",
+      "price": 60,
+      "desc": "Heals one Lantern for 50% of max HP.",
+      "effect": {"heal_one_pct": 50}
+    },
+    "grand_tonic": {
+      "name": "Grand Tonic",
+      "price": 180,
+      "desc": "Heals the whole team for 40% of max HP.",
+      "effect": {"heal_all_pct": 40}
+    },
+    "revival_ember": {
+      "name": "Revival Ember",
+      "price": 200,
+      "desc": "Brings a fallen Lantern back at 30% HP.",
+      "effect": {"revive_pct": 30}
+    },
+    "ward_incense": {
+      "name": "Ward Incense",
+      "price": 120,
+      "desc": "No random fights for the next 30 steps. FOEs still roam.",
+      "effect": {"ward_steps": 30}
+    },
+    "return_lantern": {
+      "name": "Return Lantern",
+      "price": 100,
+      "desc": "Instantly return to town from anywhere, keeping your bag.",
+      "effect": {"return_town": 1}
+    }
   }
 }

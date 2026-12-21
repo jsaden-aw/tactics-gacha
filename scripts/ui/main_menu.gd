@@ -1,16 +1,18 @@
 extends Control
-## Lantern Harbor: the town hub (menu-based, dusk).
+## The town hub (menu-based): the current town from data/towns.json.
 
 var _popup_layer: Control
 
 
 func _ready() -> void:
 	UIKit.setup_root(self)
+	var td := Towns.town(Game.profile.town)
+	var skyc: Array = td.get("sky", ["#2a2347", "#6a3f62", "#c46a4a"])
 	var sky := TextureRect.new()
 	var g := Gradient.new()
-	g.set_color(0, Color("#2a2347"))
-	g.set_color(1, Color("#c46a4a"))
-	g.add_point(0.55, Color("#6a3f62"))
+	g.set_color(0, Color(skyc[0]))
+	g.set_color(1, Color(skyc[2]))
+	g.add_point(0.55, Color(skyc[1]))
 	var gt := GradientTexture2D.new()
 	gt.gradient = g
 	gt.fill_from = Vector2(0, 0)
@@ -30,10 +32,10 @@ func _ready() -> void:
 	center.add_child(v)
 	add_child(center)
 
-	var title := UIKit.label("Driftlight", 50, UIKit.ACCENT)
+	var title := UIKit.label("Driftlight", 44, UIKit.ACCENT)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(title)
-	var sub := UIKit.label("Lantern Harbor — the lamps are being lit as the sun goes down.", 18, Color("#f3dcc8"))
+	var sub := UIKit.label("%s — %s" % [td.get("name", ""), td.get("sub", "")], 18, Color("#f3dcc8"))
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var info := UIKit.label("✦ %d Glints   ·   %d Gold   ·   %d Lanterns   ·   Team HP %s" % [p.glints, p.gold, p.owned.size(), _team_hp_text()], 18)
@@ -56,7 +58,7 @@ func _ready() -> void:
 	if not p.expedition.is_empty():
 		lab_text = "Resume dive (%s)" % String(Labyrinth.floors()[p.expedition.floor].name).get_slice(" ", 0)
 	grid.add_child(UIKit.button(lab_text, _labyrinth, 320, 66))
-	grid.add_child(UIKit.button("Story Isles", func(): Game.goto("res://scenes/campaign.tscn"), 320, 66))
+	grid.add_child(UIKit.button("Boss Gates", func(): Game.goto("res://scenes/campaign.tscn"), 320, 66))
 	grid.add_child(UIKit.button("Kindle Shrine", func(): Game.goto("res://scenes/kindle.tscn"), 320, 66))
 	grid.add_child(UIKit.button("Roster & Team", func(): Game.goto("res://scenes/roster.tscn"), 320, 66))
 	grid.add_child(UIKit.button("Inn (rest)", _inn, 320, 66))
@@ -65,6 +67,9 @@ func _ready() -> void:
 	var corner := HBoxContainer.new()
 	corner.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	corner.position = Vector2(-330, 12)
+	if p.towns.size() > 1:
+		corner.position = Vector2(-490, 12)
+		corner.add_child(UIKit.button("Travel", _travel, 150, 50))
 	corner.add_child(UIKit.button("Fullscreen", _toggle_fullscreen, 150, 50))
 	corner.add_child(UIKit.button("Reset save", _confirm_reset, 150, 50))
 	add_child(corner)
@@ -124,12 +129,39 @@ func _labyrinth() -> void:
 		return
 	var note := UIKit.label("Each step fills the danger orb; when it's red, a fight is close.\nRed dots on the map are FOEs: strong, they move when you move. Avoid them early!\nYour bag (drops) is lost if the whole party falls. Stairs take you back to town.", 16, UIKit.MUTED)
 	v.add_child(note)
-	var order := Labyrinth.floor_order()
-	for i in mini(p.deepest + 1, order.size()):
-		var fid: String = order[i]
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(640, 300)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var list := VBoxContainer.new()
+	list.add_theme_constant_override("separation", 8)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
+	v.add_child(scroll)
+	for fid in p.dive_floors():
 		var b := UIKit.button("Descend to " + String(Labyrinth.floors()[fid].name), func():
 			Game.start_dive(fid)
-			Game.goto("res://scenes/labyrinth.tscn"), 0, 62)
+			Game.goto("res://scenes/labyrinth.tscn"), 0, 58)
+		list.add_child(b)
+	var floors: Array = Towns.town(p.town).get("floors", [])
+	var last_floor: Dictionary = Labyrinth.floors().get(floors[-1], {}) if not floors.is_empty() else {}
+	if last_floor.has("next_town") and not p.towns.has(last_floor.next_town):
+		list.add_child(UIKit.label("Rumor: somewhere below %s there is another town." % String(last_floor.name).get_slice(" ", 0), 15, UIKit.MUTED))
+
+
+func _travel() -> void:
+	var p := Game.profile
+	var v := _popup("Skyferry")
+	v.add_child(UIKit.label("Ferries run between the towns you've found. Free.", 16, UIKit.MUTED))
+	if not p.expedition.is_empty():
+		v.add_child(UIKit.label("Finish your dive first.", 18))
+		return
+	for tid in p.towns:
+		var b := UIKit.button(Towns.display_name(tid) + ("  (you are here)" if tid == p.town else ""), func():
+			p.town = tid
+			Game.save()
+			_close_popup()
+			get_tree().reload_current_scene(), 0, 60)
+		b.disabled = tid == p.town
 		v.add_child(b)
 
 
@@ -224,11 +256,11 @@ func _market_gear(v: VBoxContainer, tab: String) -> void:
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 6)
 	scroll.add_child(list)
-	var ids: Array = Gear.shop_list() if tab == "gear" else p.gear.keys()
+	var ids: Array = Gear.shop_list(p.towns) if tab == "gear" else p.gear.keys().filter(func(g): return Gear.item(g).get("slot", "") != "relic")
 	if tab == "gear":
 		v.add_child(UIKit.label("Common gear. Rare gear drops from Labyrinth monsters; epics from FOEs and bosses. Equip in Roster & Team.", 15, UIKit.MUTED))
 	elif ids.is_empty():
-		v.add_child(UIKit.label("No spare gear. (Equipped gear can't be sold; unequip it first.)", 18))
+		v.add_child(UIKit.label("No spare gear. (Equipped gear can't be sold; unequip it first. Relics can't be sold.)", 18))
 		return
 	v.add_child(scroll)
 	for item in ids:
